@@ -70,16 +70,16 @@ Releases up to v0.22.0 used unversioned names (`aglv_linux_amd64.tar.gz`); `aglv
 Prefer Homebrew, Scoop, or a checksum-verified release archive above. If you do pipe the script, pin it to a commit you have read instead of the moving `main` branch:
 
 ```bash
-# Pinned to a reviewed commit; read it first: https://github.com/PermutationResearch/agent-ledger-viewer/blob/9f7d0b703d845f2c050e6fdcd68887414e2b1a3f/install.sh
-curl -fsSL "https://raw.githubusercontent.com/PermutationResearch/agent-ledger-viewer/9f7d0b703d845f2c050e6fdcd68887414e2b1a3f/install.sh" | bash
+# Pinned to a reviewed commit; read it first: https://github.com/PermutationResearch/agent-ledger-viewer/blob/d1a61fbe2a61b8f21292aa87931459162610f908/install.sh
+curl -fsSL "https://raw.githubusercontent.com/PermutationResearch/agent-ledger-viewer/d1a61fbe2a61b8f21292aa87931459162610f908/install.sh" | bash
 ```
 
 > **Warning:** `curl ... | bash` runs whatever the URL serves at that moment. The pinned form above cannot change under you; the `main` form can. `install.sh` downloads the release archive for your platform, verifies it against the release `checksums.txt`, and refuses to install on a mismatch.
 
 **Windows (PowerShell):**
 ```powershell
-# Pinned to a reviewed commit; read it first: https://github.com/PermutationResearch/agent-ledger-viewer/blob/9f7d0b703d845f2c050e6fdcd68887414e2b1a3f/install.ps1
-irm "https://raw.githubusercontent.com/PermutationResearch/agent-ledger-viewer/9f7d0b703d845f2c050e6fdcd68887414e2b1a3f/install.ps1" | iex
+# Pinned to a reviewed commit; read it first: https://github.com/PermutationResearch/agent-ledger-viewer/blob/d1a61fbe2a61b8f21292aa87931459162610f908/install.ps1
+irm "https://raw.githubusercontent.com/PermutationResearch/agent-ledger-viewer/d1a61fbe2a61b8f21292aa87931459162610f908/install.ps1" | iex
 ```
 > **Note:** The pinned installer above downloads the Windows release zip, verifies it against the release `checksums.txt` with `Get-FileHash`, and refuses anything that does not verify; no Go toolchain is needed. Pass `-Version v0.28.0` to pin a release or `-InstallDir` to choose the folder (default `%LOCALAPPDATA%\Programs\aglv`). Scoop installs the archive selected by its manifest. For best display, use Windows Terminal with a [Nerd Font](https://www.nerdfonts.com/).
 
@@ -4201,8 +4201,8 @@ The fastest way to get started. Detects your OS and architecture automatically.
 Prefer Homebrew, Scoop, or a checksum-verified release archive above. If you do pipe the script, pin it to a commit you have read instead of the moving `main` branch:
 
 ```bash
-# Pinned to a reviewed commit; read it first: https://github.com/PermutationResearch/agent-ledger-viewer/blob/9f7d0b703d845f2c050e6fdcd68887414e2b1a3f/install.sh
-curl -fsSL "https://raw.githubusercontent.com/PermutationResearch/agent-ledger-viewer/9f7d0b703d845f2c050e6fdcd68887414e2b1a3f/install.sh" | bash
+# Pinned to a reviewed commit; read it first: https://github.com/PermutationResearch/agent-ledger-viewer/blob/d1a61fbe2a61b8f21292aa87931459162610f908/install.sh
+curl -fsSL "https://raw.githubusercontent.com/PermutationResearch/agent-ledger-viewer/d1a61fbe2a61b8f21292aa87931459162610f908/install.sh" | bash
 ```
 
 > **Warning:** `curl ... | bash` runs whatever the URL serves at that moment. The pinned form above cannot change under you; the `main` form can. `install.sh` downloads the release archive for your platform, verifies it against the release `checksums.txt`, and refuses to install on a mismatch.
@@ -4211,8 +4211,8 @@ curl -fsSL "https://raw.githubusercontent.com/PermutationResearch/agent-ledger-v
 For Windows users using PowerShell:
 
 ```powershell
-# Pinned to a reviewed commit; read it first: https://github.com/PermutationResearch/agent-ledger-viewer/blob/9f7d0b703d845f2c050e6fdcd68887414e2b1a3f/install.ps1
-irm "https://raw.githubusercontent.com/PermutationResearch/agent-ledger-viewer/9f7d0b703d845f2c050e6fdcd68887414e2b1a3f/install.ps1" | iex
+# Pinned to a reviewed commit; read it first: https://github.com/PermutationResearch/agent-ledger-viewer/blob/d1a61fbe2a61b8f21292aa87931459162610f908/install.ps1
+irm "https://raw.githubusercontent.com/PermutationResearch/agent-ledger-viewer/d1a61fbe2a61b8f21292aa87931459162610f908/install.ps1" | iex
 ```
 
 **Requirements:**

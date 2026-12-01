@@ -12360,7 +12360,7 @@ func issueActionsSchema() map[string]interface{} {
 		"properties": map[string]interface{}{
 			"working_directory":  map[string]interface{}{"type": "string"},
 			"local_id":           map[string]interface{}{"type": "string"},
-			"tracker":            map[string]interface{}{"type": "string", "enum": []string{"br", "bd"}},
+			"tracker":            map[string]interface{}{"type": "string", "enum": []string{"agl", "bd"}},
 			"show":               issueCommandSchema(),
 			"claim":              issueCommandSchema(),
 			"unavailable_reason": map[string]interface{}{"type": "string"},

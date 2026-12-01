@@ -78,7 +78,7 @@ func TestIssueOriginsStyledTrackerCapabilities(t *testing.T) {
 			for _, flag := range strings.Fields(tc.flags) {
 				help += "printf '\\033[1m" + flag + "\\033[0m <VALUE>\\n'\n"
 			}
-			executable := filepath.Join(root, "br")
+			executable := filepath.Join(root, "agl")
 			if err := os.WriteFile(executable, []byte(help), 0o700); err != nil {
 				t.Fatal(err)
 			}

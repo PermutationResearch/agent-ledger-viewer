@@ -1633,7 +1633,7 @@ func TestCassSessionModalOptionsWorkspaceResolutionAndCachedSessionCount(t *test
 	if canDeriveWorkspaceFromTrackerOrigin(&model.IssueOrigin{TrackerDirectory: "/tmp"}) {
 		t.Fatal("[R2-B1] canDeriveWorkspaceFromTrackerOrigin(/tmp) returned true")
 	}
-	if !canDeriveWorkspaceFromTrackerOrigin(&model.IssueOrigin{TrackerDirectory: "/tmp/custom", Tracker: "br"}) {
+	if !canDeriveWorkspaceFromTrackerOrigin(&model.IssueOrigin{TrackerDirectory: "/tmp/custom", Tracker: "agl"}) {
 		t.Fatal("[R2-B1] canDeriveWorkspaceFromTrackerOrigin(with Tracker=br) returned false")
 	}
 

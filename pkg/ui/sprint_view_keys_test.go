@@ -864,8 +864,8 @@ func TestAlertsPanel_TabSwitchesToHygieneSuggestionsAndSupportsJumpAndCopy(t *te
 			WorkingDirectory: workDir,
 			TrackerDirectory: beadsDir,
 			Database:         dbPath,
-			Tracker:          "br",
-			Executable:       "br",
+			Tracker:          "agl",
+			Executable:       "agl",
 			SupportsClaim:    true,
 		}
 	}

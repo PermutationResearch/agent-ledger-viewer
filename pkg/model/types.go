@@ -86,7 +86,7 @@ func ShellQuote(value string) string {
 
 func (o *IssueOrigin) routeAvailable() bool {
 	return o != nil && o.Executable != "" && o.Database != "" && o.WorkingDirectory != "" &&
-		o.TrackerDirectory != "" && o.LocalID != "" && (o.Tracker == "br" || o.Tracker == "bd")
+		o.TrackerDirectory != "" && o.LocalID != "" && (o.Tracker == "agl" || o.Tracker == "bd")
 }
 
 // command uses only an established origin and literal argv. Read-only inspection
@@ -95,7 +95,7 @@ func (o *IssueOrigin) routeAvailable() bool {
 func (o *IssueOrigin) command(mutating bool, operation ...string) *IssueCommand {
 	args := []string{"env", "BEADS_DIR=" + o.TrackerDirectory, "BEADS_DB=" + o.Database, "BD_DB=" + o.Database,
 		o.Executable, "--db", o.Database}
-	if o.Tracker == "br" {
+	if o.Tracker == "agl" {
 		args = append(args, "--no-auto-import")
 		if !mutating {
 			args = append(args, "--no-auto-flush")

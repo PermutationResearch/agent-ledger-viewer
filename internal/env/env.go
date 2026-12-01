@@ -1,5 +1,5 @@
 // Package env provides a centralized registry for all environment variables
-// used by agent-ledger-viewer (BV_* and BEADS_*).
+// used by agent-ledger-viewer (AGLV_* and BEADS_*).
 //
 // Every call site in production code must read these variables through this
 // package rather than calling raw os.Getenv directly.

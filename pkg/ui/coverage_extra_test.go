@@ -36,7 +36,7 @@ type editorTrackerInvocation struct {
 func runEditorTrackerTestProcess() bool {
 	name := strings.TrimSuffix(filepath.Base(os.Args[0]), ".exe")
 	statePath, capture := os.Getenv("AGLV_TEST_TRACKER_STATE"), os.Getenv("AGLV_TEST_TRACKER_CAPTURE")
-	if (name != "br" && name != "bd") || statePath == "" || capture == "" {
+	if (name != "agl" && name != "bd") || statePath == "" || capture == "" {
 		return false
 	}
 	fail := func(err error) {
@@ -143,7 +143,7 @@ func runEditorTrackerTestProcess() bool {
 		if err := os.WriteFile(statePath, data, 0o600); err != nil {
 			fail(err)
 		}
-		if name == "br" && mode != "no-auto-flush" && mode != "export-fail" {
+		if name == "agl" && mode != "no-auto-flush" && mode != "export-fail" {
 			if err := os.WriteFile(filepath.Join(os.Getenv("BEADS_DIR"), "issues.jsonl"), append(data, '\n'), 0o600); err != nil {
 				fail(err)
 			}
@@ -287,14 +287,14 @@ func readEditorTrackerCalls(t *testing.T, path string) []editorTrackerInvocation
 }
 
 func TestTerminalEditorRequiresLiveAuthority(t *testing.T) {
-	issue, path, capture := installEditorTracker(t, "br")
+	issue, path, capture := installEditorTracker(t, "agl")
 	for _, test := range []struct {
 		name  string
 		alter func(*model.Issue)
 	}{
 		{"historical", func(i *model.Issue) { i.Origin = nil }},
 		{"partial", func(i *model.Issue) { i.Origin.ReadOnlyReason = "incomplete source" }},
-		{"relative executable", func(i *model.Issue) { i.Origin.Executable = "br" }},
+		{"relative executable", func(i *model.Issue) { i.Origin.Executable = "agl" }},
 		{"missing database", func(i *model.Issue) { i.Origin.Database = "" }},
 	} {
 		t.Run(test.name, func(t *testing.T) {
@@ -318,7 +318,7 @@ func TestTerminalEditorRequiresLiveAuthority(t *testing.T) {
 }
 
 func TestEditorReturnRejectsChangedAuthorityAndConflicts(t *testing.T) {
-	issue, path, capture := installEditorTracker(t, "br")
+	issue, path, capture := installEditorTracker(t, "agl")
 	for _, test := range []struct {
 		name  string
 		alter func(*Model, *editorExitMsg)
@@ -355,7 +355,7 @@ func TestEditorReturnRejectsChangedAuthorityAndConflicts(t *testing.T) {
 }
 
 func TestEditorNativeBoundRoutesAndRepeatedWorkspaceEdits(t *testing.T) {
-	for _, tracker := range []string{"br", "bd"} {
+	for _, tracker := range []string{"agl", "bd"} {
 		t.Run(tracker, func(t *testing.T) {
 			issue, path, capture := installEditorTracker(t, tracker)
 			origin := *issue.Origin
@@ -444,7 +444,7 @@ func TestEditorNativeBoundRoutesAndRepeatedWorkspaceEdits(t *testing.T) {
 					t.Fatalf("display ID or option consumed as native ID: %q", call.Args)
 				}
 				joined := strings.Join(call.Args, "\n")
-				if tracker == "br" && (!strings.Contains(joined, "--no-auto-import") || (strings.Contains(joined, "\nupdate\n") && strings.Contains(joined, "--no-auto-flush"))) {
+				if tracker == "agl" && (!strings.Contains(joined, "--no-auto-import") || (strings.Contains(joined, "\nupdate\n") && strings.Contains(joined, "--no-auto-flush"))) {
 					t.Fatalf("agl import/autoflush semantics lost: %q", call.Args)
 				}
 			}
@@ -455,7 +455,7 @@ func TestEditorNativeBoundRoutesAndRepeatedWorkspaceEdits(t *testing.T) {
 func TestEditorFailedSavesKeepDraftAndDoNotWrite(t *testing.T) {
 	for _, mode := range []string{"show-invalid", "show-wrong-id", "show-noisy", "update-fail", "live-conflict"} {
 		t.Run(mode, func(t *testing.T) {
-			issue, path, capture := installEditorTracker(t, "br")
+			issue, path, capture := installEditorTracker(t, "agl")
 			t.Setenv("AGLV_TEST_TRACKER_MODE", mode)
 			m := NewModel([]model.Issue{issue}, nil, path)
 			defer m.Stop()
@@ -492,7 +492,7 @@ func TestEditorFailedSavesKeepDraftAndDoNotWrite(t *testing.T) {
 }
 
 func TestEditorTrackerTimeoutIsBounded(t *testing.T) {
-	issue, _, _ := installEditorTracker(t, "br")
+	issue, _, _ := installEditorTracker(t, "agl")
 	t.Setenv("AGLV_TEST_TRACKER_MODE", "show-hang")
 	ctx, cancel := context.WithTimeout(context.Background(), 100*time.Millisecond)
 	start := time.Now()
@@ -505,7 +505,7 @@ func TestEditorTrackerTimeoutIsBounded(t *testing.T) {
 func TestEditorRevalidatesMetadataButKeepsCapturedExecutable(t *testing.T) {
 	for _, changedMetadata := range []bool{false, true} {
 		t.Run(fmt.Sprint(changedMetadata), func(t *testing.T) {
-			issue, path, capture := installEditorTracker(t, "br")
+			issue, path, capture := installEditorTracker(t, "agl")
 			// Mutation uses the selected absolute executable even after PATH no
 			// longer contains a tracker. A metadata route switch still fails.
 			t.Setenv("PATH", t.TempDir())
@@ -529,7 +529,7 @@ func TestEditorRevalidatesMetadataButKeepsCapturedExecutable(t *testing.T) {
 }
 
 func TestGUIEditorRejectsHistoricalSQLiteAndMismatchedSources(t *testing.T) {
-	issue, path, _ := installEditorTracker(t, "br")
+	issue, path, _ := installEditorTracker(t, "agl")
 	for _, test := range []struct {
 		name     string
 		path     string
@@ -560,7 +560,7 @@ func TestGUIEditorRejectsHistoricalSQLiteAndMismatchedSources(t *testing.T) {
 }
 
 func TestEditorExportFailureRequiresRealRetry(t *testing.T) {
-	for _, tracker := range []string{"br", "bd"} {
+	for _, tracker := range []string{"agl", "bd"} {
 		t.Run(tracker, func(t *testing.T) {
 			issue, path, _ := installEditorTracker(t, tracker)
 			t.Setenv("AGLV_TEST_TRACKER_MODE", "export-fail")
@@ -601,7 +601,7 @@ func TestEditorExportFailureRequiresRealRetry(t *testing.T) {
 }
 
 func TestEditorRevalidatesWorkspaceSelectionBeforeWriting(t *testing.T) {
-	issue, _, capture := installEditorTracker(t, "br")
+	issue, _, capture := installEditorTracker(t, "agl")
 	issue.ID = "api-" + issue.ID
 	for _, test := range []struct {
 		name   string
@@ -643,7 +643,7 @@ func TestEditorRevalidatesWorkspaceSelectionBeforeWriting(t *testing.T) {
 }
 
 func TestEditorSQLiteViewPreservesConfiguredAutoflush(t *testing.T) {
-	issue, path, capture := installEditorTracker(t, "br")
+	issue, path, capture := installEditorTracker(t, "agl")
 	t.Setenv("AGLV_TEST_TRACKER_MODE", "no-auto-flush")
 	before, err := os.ReadFile(path)
 	if err != nil {
@@ -723,7 +723,7 @@ func TestEditorSupersededWriteAndRetryCannotChangeNewSource(t *testing.T) {
 }
 
 func TestEditorExportRetryRevalidatesSource(t *testing.T) {
-	issue, path, capture := installEditorTracker(t, "br")
+	issue, path, capture := installEditorTracker(t, "agl")
 	m := NewModel([]model.Issue{issue}, nil, path)
 	defer m.Stop()
 	origin := *issue.Origin
@@ -739,7 +739,7 @@ func TestEditorExportRetryRevalidatesSource(t *testing.T) {
 }
 
 func TestEditorExportRetryRevalidatesWorkspaceRouteWithoutOldFields(t *testing.T) {
-	issue, path, capture := installEditorTracker(t, "br")
+	issue, path, capture := installEditorTracker(t, "agl")
 	m := NewModel([]model.Issue{issue}, nil, "")
 	defer m.Stop()
 	retargeted := false
@@ -791,7 +791,7 @@ func TestEditorExportRetryRevalidatesWorkspaceRouteWithoutOldFields(t *testing.T
 }
 
 func TestReloadRevalidatesLiveOriginAndCompleteness(t *testing.T) {
-	_, path, _ := installEditorTracker(t, "br")
+	_, path, _ := installEditorTracker(t, "agl")
 	for _, async := range []bool{false, true} {
 		load := func() reloadIssueData {
 			var loaded reloadIssueData
@@ -1558,7 +1558,7 @@ func TestOpenInEditorWithArguments(t *testing.T) {
 	// GUI editor arguments must be parsed without treating the entire command
 	// as an executable name (GitHub #47). The allowlisted GUI launch contract
 	// supplies only the target path; terminal editors retain user arguments.
-	issue, beadsFile, _ := installEditorTracker(t, "br")
+	issue, beadsFile, _ := installEditorTracker(t, "agl")
 	capture := installTestGUIEditor(t)
 	t.Setenv("EDITOR", "gedit --wait")
 
@@ -1838,7 +1838,7 @@ func TestOpenInEditorMissingAndGUI(t *testing.T) {
 
 	// Explicit verified source permits a GUI editor; the ambient .beads path
 	// never supplies authority for the earlier unbound historical view.
-	issue, beadsFile, _ := installEditorTracker(t, "br")
+	issue, beadsFile, _ := installEditorTracker(t, "agl")
 	m = NewModel([]model.Issue{issue}, nil, beadsFile)
 	m1 := m
 	t.Cleanup(m1.Stop)
@@ -2612,7 +2612,7 @@ Description.
 		t.Fatal(err)
 	}
 
-	issue, source, _ := installEditorTracker(t, "br")
+	issue, source, _ := installEditorTracker(t, "agl")
 	issue.ID, issue.Title, issue.Priority = "t1", "Test", 1
 	m := NewModel([]model.Issue{issue}, nil, source)
 	t.Cleanup(m.Stop)

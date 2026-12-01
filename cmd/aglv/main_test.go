@@ -3338,7 +3338,7 @@ func TestIssuesFingerprintDetectsContentChangesOrderIndependently(t *testing.T) 
 	// Metadata can move an identical issue set to another live tracker, or
 	// revoke writable authority, without changing serialized issue content.
 	withOrigin := []model.Issue{{ID: "A", Status: model.StatusOpen, Origin: &model.IssueOrigin{
-		LocalID: "local-A", Database: "/tracker/first.db", Tracker: "br", SupportsClaim: true,
+		LocalID: "local-A", Database: "/tracker/first.db", Tracker: "agl", SupportsClaim: true,
 	}}}
 	copyOrigin := withOrigin[0].Clone()
 	if issuesFingerprint(withOrigin) != issuesFingerprint([]model.Issue{copyOrigin}) {
@@ -9173,7 +9173,7 @@ exit 1
 	if err := os.MkdirAll(notReadyBeadsDir, 0o755); err != nil {
 		t.Fatal(err)
 	}
-	fakeBrPath := filepath.Join(fakeBinDir, "br")
+	fakeBrPath := filepath.Join(fakeBinDir, "agl")
 	if err := os.WriteFile(fakeBrPath, []byte("#!/usr/bin/env bash\necho \"--db --json --no-auto-import --no-auto-flush --claim\"\n"), 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -11177,7 +11177,7 @@ func TestWave29_Pass15AndGapClosures_CLI(t *testing.T) {
 		}
 		_ = liveDB.Close()
 		fakeBin := t.TempDir()
-		if err := os.WriteFile(filepath.Join(fakeBin, "br"), []byte("#!/usr/bin/env bash\necho \"--db --json --no-auto-import --no-auto-flush --claim\"\n"), 0o755); err != nil {
+		if err := os.WriteFile(filepath.Join(fakeBin, "agl"), []byte("#!/usr/bin/env bash\necho \"--db --json --no-auto-import --no-auto-flush --claim\"\n"), 0o755); err != nil {
 			t.Fatal(err)
 		}
 		t.Setenv("PATH", fakeBin+string(os.PathListSeparator)+os.Getenv("PATH"))
@@ -11412,16 +11412,16 @@ func TestWave30_Pass17AndLabelAndExportIntelligence(t *testing.T) {
 		issues := []model.Issue{
 			// Deferred parent (NOT itself ready) with an open ready child via DepParentChild.
 			{ID: "api-EPIC", Title: "Deferred container", Status: model.StatusDeferred, DeferUntil: &future, Priority: 1, IssueType: model.TypeEpic, SourceRepo: "api",
-				Origin: &model.IssueOrigin{LocalID: "EPIC", Tracker: "br", WorkingDirectory: "/ws/api", TrackerDirectory: "/ws/api/.beads", Database: "/ws/api/.beads/beads.db"}},
+				Origin: &model.IssueOrigin{LocalID: "EPIC", Tracker: "agl", WorkingDirectory: "/ws/api", TrackerDirectory: "/ws/api/.beads", Database: "/ws/api/.beads/beads.db"}},
 			{ID: "api-CHILD", Title: "Ready child task", Status: model.StatusOpen, Priority: 1, IssueType: model.TypeTask, SourceRepo: "api",
 				Dependencies: []*model.Dependency{{IssueID: "api-CHILD", DependsOnID: "api-EPIC", Type: model.DepParentChild}},
-				Origin:       &model.IssueOrigin{LocalID: "CHILD", Tracker: "br", WorkingDirectory: "/ws/api", TrackerDirectory: "/ws/api/.beads", Database: "/ws/api/.beads/beads.db"}},
+				Origin:       &model.IssueOrigin{LocalID: "CHILD", Tracker: "agl", WorkingDirectory: "/ws/api", TrackerDirectory: "/ws/api/.beads", Database: "/ws/api/.beads/beads.db"}},
 			{ID: "api-BLK", Title: "Open blocker", Status: model.StatusOpen, Priority: 2, IssueType: model.TypeTask, SourceRepo: "api",
-				Origin: &model.IssueOrigin{LocalID: "BLK", Tracker: "br", WorkingDirectory: "/ws/api", TrackerDirectory: "/ws/api/.beads", Database: "/ws/api/.beads/beads.db"}},
+				Origin: &model.IssueOrigin{LocalID: "BLK", Tracker: "agl", WorkingDirectory: "/ws/api", TrackerDirectory: "/ws/api/.beads", Database: "/ws/api/.beads/beads.db"}},
 			{ID: "api-RO", Title: "Read-only issue", Status: model.StatusOpen, Priority: 2, IssueType: model.TypeTask, SourceRepo: "api",
-				Origin: &model.IssueOrigin{LocalID: "RO", Tracker: "br", WorkingDirectory: "/ws/api", TrackerDirectory: "/ws/api/.beads", Database: "/ws/api/.beads/beads.db", ReadOnlyReason: "stale snapshot"}},
+				Origin: &model.IssueOrigin{LocalID: "RO", Tracker: "agl", WorkingDirectory: "/ws/api", TrackerDirectory: "/ws/api/.beads", Database: "/ws/api/.beads/beads.db", ReadOnlyReason: "stale snapshot"}},
 			{ID: "web-OTHER", Title: "Other repo issue", Status: model.StatusOpen, Priority: 2, IssueType: model.TypeTask, SourceRepo: "web",
-				Origin: &model.IssueOrigin{LocalID: "OTHER", Tracker: "br", WorkingDirectory: "/ws/web", TrackerDirectory: "/ws/web/.beads", Database: "/ws/web/.beads/beads.db"}},
+				Origin: &model.IssueOrigin{LocalID: "OTHER", Tracker: "agl", WorkingDirectory: "/ws/web", TrackerDirectory: "/ws/web/.beads", Database: "/ws/web/.beads/beads.db"}},
 		}
 
 		runCheck := func(spec string) struct {
@@ -11645,19 +11645,19 @@ func TestPass18_CLIRegressions(t *testing.T) {
 		issues := []model.Issue{
 			{
 				ID: "ws-a-1", Title: "A1", Status: model.StatusOpen, Priority: 1, IssueType: model.TypeTask, SourceRepo: "repoA",
-				Origin: &model.IssueOrigin{Tracker: "br", Database: "/tmp/a.db", WorkingDirectory: "/tmp/a", TrackerDirectory: "/tmp/a/.beads", Executable: "/usr/bin/br", LocalID: "a-1"},
+				Origin: &model.IssueOrigin{Tracker: "agl", Database: "/tmp/a.db", WorkingDirectory: "/tmp/a", TrackerDirectory: "/tmp/a/.beads", Executable: "/usr/bin/agl", LocalID: "a-1"},
 			},
 			{
 				ID: "ws-a-2", Title: "A2 mismatched exe", Status: model.StatusOpen, Priority: 1, IssueType: model.TypeTask, SourceRepo: "repoA",
-				Origin: &model.IssueOrigin{Tracker: "br", Database: "/tmp/a.db", WorkingDirectory: "/tmp/a", TrackerDirectory: "/tmp/a/.beads", Executable: "/opt/other/br", LocalID: "a-2"},
+				Origin: &model.IssueOrigin{Tracker: "agl", Database: "/tmp/a.db", WorkingDirectory: "/tmp/a", TrackerDirectory: "/tmp/a/.beads", Executable: "/opt/other/br", LocalID: "a-2"},
 			},
 			{
 				ID: "ws-b-1", Title: "B1 cross repo", Status: model.StatusOpen, Priority: 1, IssueType: model.TypeTask, SourceRepo: "repoB",
-				Origin: &model.IssueOrigin{Tracker: "br", Database: "/tmp/a.db", WorkingDirectory: "/tmp/a", TrackerDirectory: "/tmp/a/.beads", Executable: "/usr/bin/br", LocalID: "b-1"},
+				Origin: &model.IssueOrigin{Tracker: "agl", Database: "/tmp/a.db", WorkingDirectory: "/tmp/a", TrackerDirectory: "/tmp/a/.beads", Executable: "/usr/bin/agl", LocalID: "b-1"},
 			},
 			{
 				ID: "ws-a-3", Title: "A3 same tracker positive control", Status: model.StatusOpen, Priority: 1, IssueType: model.TypeTask, SourceRepo: "repoA",
-				Origin: &model.IssueOrigin{Tracker: "br", Database: "/tmp/a.db", WorkingDirectory: "/tmp/a", TrackerDirectory: "/tmp/a/.beads", Executable: "/usr/bin/br", LocalID: "a-3"},
+				Origin: &model.IssueOrigin{Tracker: "agl", Database: "/tmp/a.db", WorkingDirectory: "/tmp/a", TrackerDirectory: "/tmp/a/.beads", Executable: "/usr/bin/agl", LocalID: "a-3"},
 			},
 		}
 		var buf bytes.Buffer
@@ -11907,9 +11907,9 @@ func TestWave31_CLIRegressions(t *testing.T) {
 	t.Run("W31-5_RobotPlanClaimableNotReadyAndProvenActions", func(t *testing.T) {
 		issues := []model.Issue{
 			{ID: "PL-READY", Title: "Ready", Status: model.StatusOpen, Priority: 1, IssueType: model.TypeTask, CreatedAt: old, UpdatedAt: old,
-				Origin: &model.IssueOrigin{Tracker: "br", Database: "/tmp/repo/.beads/beads.db", Executable: "/usr/bin/br", WorkingDirectory: "/tmp/repo", TrackerDirectory: "/tmp/repo/.beads", LocalID: "PL-READY", SupportsClaim: true}},
+				Origin: &model.IssueOrigin{Tracker: "agl", Database: "/tmp/repo/.beads/beads.db", Executable: "/usr/bin/agl", WorkingDirectory: "/tmp/repo", TrackerDirectory: "/tmp/repo/.beads", LocalID: "PL-READY", SupportsClaim: true}},
 			{ID: "PL-SPEC", Title: "Needs spec", Status: model.StatusOpen, Priority: 1, IssueType: model.TypeTask, Labels: []string{"needs-spec"}, CreatedAt: old, UpdatedAt: old,
-				Origin: &model.IssueOrigin{Tracker: "br", Database: "/tmp/repo/.beads/beads.db", Executable: "/usr/bin/br", WorkingDirectory: "/tmp/repo", TrackerDirectory: "/tmp/repo/.beads", LocalID: "PL-SPEC", SupportsClaim: true}},
+				Origin: &model.IssueOrigin{Tracker: "agl", Database: "/tmp/repo/.beads/beads.db", Executable: "/usr/bin/agl", WorkingDirectory: "/tmp/repo", TrackerDirectory: "/tmp/repo/.beads", LocalID: "PL-SPEC", SupportsClaim: true}},
 		}
 		notReady := "needs-spec"
 		planFlag := true

@@ -786,14 +786,14 @@ func TestDocsParity_NoStaleBehaviourPhrases(t *testing.T) {
 	}
 }
 
-// bvEnvVarsInCode returns every BV_* environment variable name that appears
+// bvEnvVarsInCode returns every AGLV_* environment variable name that appears
 // as a string literal in non-test Go code, keyed by the first file naming it.
 func bvEnvVarsInCode(t *testing.T) map[string]string {
 	t.Helper()
 	root := filepath.Join("..", "..")
-	// Any BV_* string literal counts: most variables are read through named
+	// Any AGLV_* string literal counts: most variables are read through named
 	// constants (os.Getenv(EnvSemanticEmbedder)), so matching Getenv alone misses them.
-	re := regexp.MustCompile(`"(BV_[A-Z0-9_]+)"`)
+	re := regexp.MustCompile(`"(AGLV_[A-Z0-9_]+)"`)
 	found := map[string]string{}
 	for _, dir := range []string{"cmd", "pkg", "internal"} {
 		err := filepath.Walk(filepath.Join(root, dir), func(path string, info os.FileInfo, err error) error {
@@ -818,13 +818,13 @@ func bvEnvVarsInCode(t *testing.T) map[string]string {
 	return found
 }
 
-// TestDocsParity_EnvVarsDocumented (F2): every BV_* variable the code reads
+// TestDocsParity_EnvVarsDocumented (F2): every AGLV_* variable the code reads
 // has a row in the README environment table, and every documented row is
 // read by the code. Variables that are internal wiring between bv and its
 // own subprocesses are listed as exemptions with the reason.
 func TestDocsParity_EnvVarsDocumented(t *testing.T) {
 	readme := repoFile(t, "README.md")
-	rowRe := regexp.MustCompile("(?m)^\\| `(BV_[A-Z0-9_]+)`")
+	rowRe := regexp.MustCompile("(?m)^\\| `(AGLV_[A-Z0-9_]+)`")
 	documented := map[string]bool{}
 	for _, m := range rowRe.FindAllStringSubmatch(readme, -1) {
 		documented[m[1]] = true
@@ -836,7 +836,7 @@ func TestDocsParity_EnvVarsDocumented(t *testing.T) {
 	}
 	inCode := bvEnvVarsInCode(t)
 	if len(inCode) < 10 {
-		t.Fatalf("scanner found only %d BV_* variables; the walk is broken", len(inCode))
+		t.Fatalf("scanner found only %d AGLV_* variables; the walk is broken", len(inCode))
 	}
 	for name, file := range inCode {
 		if _, ok := exempt[name]; ok {
@@ -2145,7 +2145,7 @@ func TestDocsParity_RC40CrossDocumentTruthAndNegativeControls(t *testing.T) {
 		}
 	})
 
-	// 5. AGENTS.md zero raw os.Getenv("BV_*"/"BEADS_*") code examples + accurate stores/packages/jq.
+	// 5. AGENTS.md zero raw os.Getenv("AGLV_*"/"BEADS_*") code examples + accurate stores/packages/jq.
 	t.Run("agents_md_truth_and_no_raw_getenv_examples", func(t *testing.T) {
 		rawGetenvRe := regexp.MustCompile(`os\.Getenv\("(?:BV_|BEADS_)`)
 		checkAgentsDoc := func(agentsText string) error {
@@ -2153,7 +2153,7 @@ func TestDocsParity_RC40CrossDocumentTruthAndNegativeControls(t *testing.T) {
 				if !rawGetenvRe.MatchString(line) {
 					continue
 				}
-				// The rule sentence forbidding raw os.Getenv("BV_*") is allowed; code snippets calling it are forbidden.
+				// The rule sentence forbidding raw os.Getenv("AGLV_*") is allowed; code snippets calling it are forbidden.
 				if strings.Contains(line, "never call raw") {
 					continue
 				}

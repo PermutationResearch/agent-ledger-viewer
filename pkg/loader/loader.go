@@ -130,7 +130,7 @@ func installedTrackerCapabilities(tracker string) trackerCapabilities {
 			}
 			return false
 		}
-		if !has("--db") || !has("--json") || (tracker == "br" && (!has("--no-auto-import") || !has("--no-auto-flush"))) {
+		if !has("--db") || !has("--json") || (tracker == "agl" && (!has("--no-auto-import") || !has("--no-auto-flush"))) {
 			caps.Error = "installed tracker cannot bind the required explicit database route"
 		}
 		caps.Claim = has("--claim")
@@ -214,7 +214,7 @@ func resolveIssueOriginWithCapabilities(sourcePath string, capabilities func(str
 		return refuse("unsupported tracker backend: " + meta.Backend)
 	}
 	origin.WorkingDirectory = filepath.Dir(beadsDir)
-	origin.Tracker = "br"
+	origin.Tracker = "agl"
 	resolve := func(name string) (string, error) {
 		name = strings.TrimSpace(name)
 		if name == "" {

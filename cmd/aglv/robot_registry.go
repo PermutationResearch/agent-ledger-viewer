@@ -7215,7 +7215,7 @@ func handleRobotCheckDep(ctx RobotContext, cfg phaseThreeRobotHandlerConfig) err
 			// endpoint writability, and strict shared tracker origin (matching Issue.MutationAction).
 			canEmitEdgeCmd := canEmitCommand
 			cmdFrom, cmdTo := p.from, p.to
-			trackerCLI := "br"
+			trackerCLI := "agl"
 			if canEmitEdgeCmd && res.CrossRepo && ctx.SourceKind == "workspace" {
 				canEmitEdgeCmd = false
 			}

@@ -1836,7 +1836,7 @@ func TestGenerateMarkdown_IncludesPerIssueCommands(t *testing.T) {
 // by TestRobotActionRoutesLiveTrackers in the CLI integration suite.
 func markdownTestOrigin(id string) *model.IssueOrigin {
 	return &model.IssueOrigin{LocalID: id, WorkingDirectory: "/fixture repo", TrackerDirectory: "/fixture repo/.beads",
-		Database: "/fixture repo/.beads/beads.db", Executable: "/fixture/bin/br", Tracker: "br", SupportsClaim: true}
+		Database: "/fixture repo/.beads/beads.db", Executable: "/fixture/bin/agl", Tracker: "agl", SupportsClaim: true}
 }
 
 func TestMarkdownCommandsRequireReadinessAndAuthority(t *testing.T) {
@@ -2829,8 +2829,8 @@ func TestResolveReportOptionsAndGenerateReport_IncludeActionsPrecedence(t *testi
 			CreatedAt: now,
 			UpdatedAt: now,
 			Origin: &model.IssueOrigin{
-				Tracker:          "br",
-				Executable:       "/usr/local/bin/br",
+				Tracker:          "agl",
+				Executable:       "/usr/local/bin/agl",
 				Database:         filepath.Join(workDir, ".beads", "beads.db"),
 				TrackerDirectory: filepath.Join(workDir, ".beads"),
 				LocalID:          "act-1",
@@ -3057,8 +3057,8 @@ func TestGenerateHTMLAndReport_IncludeActionsAndNotReadyLabelsGating(t *testing.
 
 	originFor := func(id string) *model.IssueOrigin {
 		return &model.IssueOrigin{
-			Tracker:          "br",
-			Executable:       "/usr/local/bin/br",
+			Tracker:          "agl",
+			Executable:       "/usr/local/bin/agl",
 			Database:         filepath.Join(workDir, ".beads", "beads.db"),
 			TrackerDirectory: filepath.Join(workDir, ".beads"),
 			LocalID:          id,

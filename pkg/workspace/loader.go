@@ -663,7 +663,7 @@ func (l *AggregateLoader) loadSingleRepo(ctx context.Context, repo RepoConfig, k
 			loader.AttachIssueOrigins(probe, sourcePath, len(result.AuthorityWarnings) == 0)
 			probeOrigin = probe[0].Origin
 		}
-		if probeOrigin != nil && probeOrigin.Tracker == "br" && probeOrigin.Database != "" {
+		if probeOrigin != nil && probeOrigin.Tracker == "agl" && probeOrigin.Database != "" {
 			alreadyKnownCorrupt := false
 			for _, corruptDB := range corruptSQLitePaths {
 				if sameResolvedWorkspaceFilePath(probeOrigin.Database, corruptDB) {

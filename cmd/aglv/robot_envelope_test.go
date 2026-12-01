@@ -28,7 +28,7 @@ func TestRobotSuggestionsRequireCompleteLiveAuthority(t *testing.T) {
 			}
 			issues := []model.Issue{{ID: "display-a", Title: "Implement user authentication system", Status: model.StatusOpen}, {ID: "display-b", Title: "Implement user authentication system", Status: model.StatusOpen}}
 			for i := range issues {
-				issues[i].Origin = &model.IssueOrigin{LocalID: "local-" + issues[i].ID, WorkingDirectory: "/tracker", TrackerDirectory: "/tracker/.beads", Database: "/tracker/.beads/beads.db", Tracker: "br", Executable: "/tools/br"}
+				issues[i].Origin = &model.IssueOrigin{LocalID: "local-" + issues[i].ID, WorkingDirectory: "/tracker", TrackerDirectory: "/tracker/.beads", Database: "/tracker/.beads/beads.db", Tracker: "agl", Executable: "/tools/br"}
 			}
 			var output bytes.Buffer
 			ctx := RobotContext{Issues: issues, SourceAuthority: authority, Encoder: json.NewEncoder(&output)}

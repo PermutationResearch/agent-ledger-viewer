@@ -13,7 +13,7 @@ import (
 // and exported-state readback are covered by the CLI suggestion tests.
 func suggestionTestOrigin(id string) *model.IssueOrigin {
 	return &model.IssueOrigin{LocalID: id, WorkingDirectory: "/work/owner's repo", TrackerDirectory: "/work/owner's repo/.beads",
-		Database: "/work/owner's repo/.beads/beads.db", Tracker: "br", Executable: "/tools/br"}
+		Database: "/work/owner's repo/.beads/beads.db", Tracker: "agl", Executable: "/tools/br"}
 }
 
 func TestSuggestionMutationRoutes(t *testing.T) {

@@ -34,7 +34,7 @@ func TestEnv_AllVariablesRegistered(t *testing.T) {
 
 // TestEnv_NoRawGetenvInProductionCode: Vet-style test that fails when any
 // non-test Go code in cmd/, pkg/, or internal/ (outside internal/env itself)
-// calls os.Getenv or os.LookupEnv with a BV_* or BEADS_* variable directly
+// calls os.Getenv or os.LookupEnv with a AGLV_* or BEADS_* variable directly
 // instead of using internal/env.
 func TestEnv_NoRawGetenvInProductionCode(t *testing.T) {
 	root := filepath.Join("..", "..")
@@ -89,7 +89,7 @@ func TestEnv_NoRawGetenvInProductionCode(t *testing.T) {
 				}
 
 				// Check argument: string literal starting with BV_ or BEADS_, or
-				// any dynamic/constant identifier (which could hide BV_*/BEADS_*
+				// any dynamic/constant identifier (which could hide AGLV_*/BEADS_*
 				// names behind constants or helper parameters).
 				if lit, ok := call.Args[0].(*ast.BasicLit); ok && isStringLit(lit.Kind) {
 					rawVal := strings.Trim(lit.Value, `"`+"`")
@@ -114,7 +114,7 @@ func TestEnv_NoRawGetenvInProductionCode(t *testing.T) {
 	}
 
 	if len(violations) > 0 {
-		t.Errorf("found %d raw os.Getenv/LookupEnv call(s) for BV_*/BEADS_* outside internal/env:\n%s",
+		t.Errorf("found %d raw os.Getenv/LookupEnv call(s) for AGLV_*/BEADS_* outside internal/env:\n%s",
 			len(violations), strings.Join(violations, "\n"))
 	}
 }

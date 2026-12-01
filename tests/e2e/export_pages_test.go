@@ -158,7 +158,7 @@ func main() {
 `), 0o600); err != nil {
 					t.Fatal(err)
 				}
-				executable := filepath.Join(root, "bin", "br")
+				executable := filepath.Join(root, "bin", "agl")
 				if runtime.GOOS == "windows" {
 					executable += ".exe"
 				}

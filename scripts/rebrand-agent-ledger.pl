@@ -118,7 +118,18 @@ sub rebrand {
         s{"bv "}{"aglv "}g;
         s{(\\n)bv_(?=\d)}{$1aglv_}g;
         s{len\(env\) < 3 \|\| env\[:3\] != "BV_"}{len(env) < 5 || env[:5] != "AGLV_"}g;
-        s{\bBV_(?= prefix)}{AGLV_}g;
+        s{\bBV_(?= prefix|\[|\\?\*)}{AGLV_}g;
+        # The companion tracker. The viewer names the tracker it found (`agl`
+        # or the Go `bd`), looks for an executable of that name, and prints
+        # commands for it, so the name must change everywhere at once.
+        s{(\b[Tt]racker(?:CLI)?:?\s*(?::=|[!=]=|=)?\s*)"br"}{$1"agl"}g;
+        s{("?\bExecutable"?:?\s*(?:[!=]=|=)?\s*)"br"}{$1"agl"}g;
+        s{(installEditorTracker\(t, )"br"}{$1"agl"}g;
+        s{(\[\]string\{)"br"(, "bd"\})}{$1"agl"$2}g;
+        s{(filepath\.Join\([^()\n]*, )"br"\)}{$1"agl")}g;
+        s{(\bname [!=]= )"br"}{$1"agl"}g;
+        s{/bin/br"}{/bin/agl"}g;
+        s{("`" \+ `)br(` \+ "`")}{$1agl$2}g;
         s{("tool"\]?:?\s*(?:[!=]=\s*)?)"bv"}{$1"aglv"}g;
         s{(\[\]string\{)"bv"}{$1"aglv"}g;
         s{(\{Key: )"bv"}{$1"aglv"}g;

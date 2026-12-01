@@ -2145,7 +2145,7 @@ func TestRound1AuditRegressions(t *testing.T) {
 	// 4. FlowMatrix detail modal ('O' resolves flowDetailID instead of viewport swallowing),
 	// explicit non-issue view 'O' errors, AGLV_TEST_MODE unset-$EDITOR guard, and helpScroll dynamic clamp.
 	t.Run("FlowDetailEditorNonIssueViewsTestModeGuardAndHelpClamp", func(t *testing.T) {
-		trackedIssue, beadsFile, _ := installEditorTracker(t, "br")
+		trackedIssue, beadsFile, _ := installEditorTracker(t, "agl")
 		trackedIssue.Labels = []string{"frontend"}
 		blocker := model.Issue{
 			ID:        "B-1",
@@ -2478,7 +2478,7 @@ func TestRound2AuditRegressions(t *testing.T) {
 	// Defect 3.4: Ambient $EDITOR="xdg-open" and $VISUAL="code --wait" (without installTestGUIEditor)
 	// must NOT spawn any external process under AGLV_TEST_MODE=1.
 	t.Run("Defect3_4_AmbientGUIEditorBlockedUnderTestMode", func(t *testing.T) {
-		trackedIssue, beadsFile, _ := installEditorTracker(t, "br")
+		trackedIssue, beadsFile, _ := installEditorTracker(t, "agl")
 		fakeBin := t.TempDir()
 		sentinelPath := filepath.Join(t.TempDir(), "gui_editor_spawned")
 		for _, binName := range []string{"xdg-open", "code"} {
@@ -3773,8 +3773,8 @@ func TestWave10Round1AuditRegressions(t *testing.T) {
 				WorkingDirectory: exportDir,
 				TrackerDirectory: beadsDir,
 				Database:         dbPath,
-				Tracker:          "br",
-				Executable:       "br",
+				Tracker:          "agl",
+				Executable:       "agl",
 				SupportsClaim:    true,
 			}
 		}
@@ -3954,8 +3954,8 @@ func TestWave10Round2_ExportAuthorityTreeReloadAndBoardQuit(t *testing.T) {
 						WorkingDirectory: projDir,
 						TrackerDirectory: beadsDir,
 						Database:         dbPath,
-						Tracker:          "br",
-						Executable:       "br",
+						Tracker:          "agl",
+						Executable:       "agl",
 						SupportsClaim:    true,
 					},
 				},
@@ -5252,7 +5252,7 @@ func TestWave13Round1AuditRemediations(t *testing.T) {
 
 	// [B-1] SourceReloadResult Path/Degraded/Duration Propagation & Slow-Reload Auto-Background Promotion
 	t.Run("B1_SourceReloadResultPathDegradedDurationAndAutoPromotion", func(t *testing.T) {
-		liveIssue, jsonlPath, _ := installEditorTracker(t, "br")
+		liveIssue, jsonlPath, _ := installEditorTracker(t, "agl")
 		t.Setenv("AGLV_BACKGROUND_MODE", "")
 		t.Setenv("BEADS_DB", "")
 		beadsDir := filepath.Dir(jsonlPath)
@@ -11346,7 +11346,7 @@ func TestWave31_TUIRegressions(t *testing.T) {
 		for i := range m.issues {
 			if m.issues[i].ID == "ROOT" || m.issues[i].ID == "OTHER" {
 				m.issues[i].SourceRepo = "same"
-				m.issues[i].Origin = &model.IssueOrigin{Tracker: "br", Database: "/tmp/a.db", TrackerDirectory: "/tmp/a/.beads", Executable: "/usr/bin/br", LocalID: m.issues[i].ID}
+				m.issues[i].Origin = &model.IssueOrigin{Tracker: "agl", Database: "/tmp/a.db", TrackerDirectory: "/tmp/a/.beads", Executable: "/usr/bin/agl", LocalID: m.issues[i].ID}
 			}
 		}
 		if wsNoDir := m.evaluateGraphCheckDep("OTHER", "ROOT"); wsNoDir.Command != "" {

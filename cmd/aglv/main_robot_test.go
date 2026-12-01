@@ -29,7 +29,7 @@ func TestRobotNextSchemaRequiredFieldsMatchActualOutcomes(t *testing.T) {
 				// Explicit synthetic origin tests handler/schema agreement only;
 				// real loader/executable routing belongs to the live E2E suite.
 				issues[0].Origin = &model.IssueOrigin{LocalID: "test-1", WorkingDirectory: "/fixture", TrackerDirectory: "/fixture/.beads",
-					Database: "/fixture/.beads/beads.db", Tracker: "br", Executable: "/fixture/br", SupportsClaim: true}
+					Database: "/fixture/.beads/beads.db", Tracker: "agl", Executable: "/fixture/br", SupportsClaim: true}
 			}
 			source := RobotSourceReport{Status: "loaded", Valid: len(issues), Visible: len(issues)}
 			if name == "partial" {

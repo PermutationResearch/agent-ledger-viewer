@@ -33,15 +33,15 @@ const AgentBlurb = `<!-- bv-agent-instructions-v8 -->
 
 ## Beads Workflow Integration
 
-This project uses a Beads tracker—either the Go ` + "`" + `bd` + "`" + ` CLI or the Rust ` + "`" + `br` + "`" + ` CLI—for issue tracking, plus [agent-ledger-viewer](https://github.com/PermutationResearch/agent-ledger-viewer) (` + "`" + `aglv` + "`" + `) for graph-aware triage. Issues are stored in ` + "`" + `.beads/` + "`" + `. ` + "`" + `aglv` + "`" + ` auto-discovers supported JSONL exports, including ` + "`" + `.beads/issues.jsonl` + "`" + ` and legacy ` + "`" + `.beads/beads.jsonl` + "`" + `.
+This project uses a Beads tracker—either the Go ` + "`" + `bd` + "`" + ` CLI or the Rust ` + "`" + `agl` + "`" + ` CLI—for issue tracking, plus [agent-ledger-viewer](https://github.com/PermutationResearch/agent-ledger-viewer) (` + "`" + `aglv` + "`" + `) for graph-aware triage. Issues are stored in ` + "`" + `.beads/` + "`" + `. ` + "`" + `aglv` + "`" + ` auto-discovers supported JSONL exports, including ` + "`" + `.beads/issues.jsonl` + "`" + ` and legacy ` + "`" + `.beads/beads.jsonl` + "`" + `.
 
-**Choose the tracker CLI from this repository's instructions and configuration.** Use ` + "`" + `bd` + "`" + ` commands in a Go Beads workspace and ` + "`" + `br` + "`" + ` commands in a agent_ledger workspace. Do not run both trackers against the same workspace or infer the tracker solely from the JSONL filename.
+**Choose the tracker CLI from this repository's instructions and configuration.** Use ` + "`" + `bd` + "`" + ` commands in a Go Beads workspace and ` + "`" + `agl` + "`" + ` commands in a agent_ledger workspace. Do not run both trackers against the same workspace or infer the tracker solely from the JSONL filename.
 
 ### Using bv as an AI sidecar
 
 bv is a graph-aware triage engine for Beads projects. Instead of parsing .beads/issues.jsonl / .beads/beads.jsonl directly or hallucinating graph traversal, use robot flags for deterministic, dependency-aware outputs with precomputed metrics (PageRank, betweenness, critical path, cycles, HITS, eigenvector, k-core).
 
-**Scope boundary:** bv handles *what to work on* (triage, priority, planning). The selected tracker CLI (` + "`" + `bd` + "`" + ` or ` + "`" + `br` + "`" + `) handles creating, claiming, modifying, and closing beads.
+**Scope boundary:** bv handles *what to work on* (triage, priority, planning). The selected tracker CLI (` + "`" + `bd` + "`" + ` or ` + "`" + `agl` + "`" + `) handles creating, claiming, modifying, and closing beads.
 
 **CRITICAL: Use ONLY --robot-* flags. Bare aglv launches an interactive TUI that blocks your session.**
 
@@ -101,9 +101,9 @@ aglv --recipe high-impact --robot-triage       # Pre-filter: top PageRank scores
 
 Use exactly one command family, matching the tracker configured for the repository.
 
-#### Rust agent_ledger (` + "`" + `br` + "`" + `)
+#### Rust agent_ledger (` + "`" + `agl` + "`" + `)
 
-Use ` + "`" + `br` + "`" + ` 0.6.0 or newer when executing saved claim commands. It rechecks
+Use ` + "`" + `agl` + "`" + ` 0.6.0 or newer when executing saved claim commands. It rechecks
 deferred status and future ` + "`" + `defer_until` + "`" + ` values when the claim runs, so a
 recommendation captured before a deferral cannot bypass it. This requirement
 applies to executing tracker claims.

@@ -194,7 +194,7 @@ INSERT INTO dependencies VALUES ('job', 'blocker', 'blocks');`); err != nil {
 }
 
 func TestSQLiteReloadRetainsVerifiedMutationOrigin(t *testing.T) {
-	issue, _, _ := installEditorTracker(t, "br")
+	issue, _, _ := installEditorTracker(t, "agl")
 	path := issue.Origin.Database
 	if err := os.WriteFile(path, nil, 0o600); err != nil {
 		t.Fatal(err)

@@ -624,7 +624,7 @@ func editorOriginError(origin *model.IssueOrigin) error {
 	if origin.ReadOnlyReason != "" {
 		return fmt.Errorf("source is read-only: %s", origin.ReadOnlyReason)
 	}
-	if (origin.Tracker != "br" && origin.Tracker != "bd") || origin.LocalID == "" ||
+	if (origin.Tracker != "agl" && origin.Tracker != "bd") || origin.LocalID == "" ||
 		!filepath.IsAbs(origin.Executable) || !filepath.IsAbs(origin.WorkingDirectory) ||
 		!filepath.IsAbs(origin.TrackerDirectory) || !filepath.IsAbs(origin.Database) {
 		return fmt.Errorf("source has no complete, absolute tracker route")
@@ -654,7 +654,7 @@ func runEditorTracker(ctx context.Context, origin model.IssueOrigin, mutating bo
 		return nil, "", err
 	}
 	args := []string{"--db", origin.Database}
-	if origin.Tracker == "br" {
+	if origin.Tracker == "agl" {
 		args = append(args, "--no-auto-import")
 		if !mutating {
 			args = append(args, "--no-auto-flush")
@@ -997,7 +997,7 @@ func loadIssuesForReloadWithDegraded(path string, opts loader.ParseOptions, sour
 	}
 	loader.AttachIssueOrigins(loaded.Issues, path, complete)
 	if !isSQLiteReloadPath(path) && len(loaded.Issues) > 0 {
-		if orig := loaded.Issues[0].Origin; orig != nil && orig.Tracker == "br" && orig.Database != "" {
+		if orig := loaded.Issues[0].Origin; orig != nil && orig.Tracker == "agl" && orig.Database != "" {
 			sibSrc := datasource.DataSource{Type: datasource.SourceTypeSQLite, Path: orig.Database}
 			if datasource.ValidateSource(&sibSrc) != nil {
 				complete = false
@@ -10487,7 +10487,7 @@ func (m *Model) evaluateGraphCheckDep(fromID, toID string) *graphCheckDepResult 
 		canEmitCmd = false
 	}
 	cmdFrom, cmdTo := fromID, toID
-	trackerCLI := "br"
+	trackerCLI := "agl"
 	if canEmitCmd && (fromIss.Origin != nil || toIss.Origin != nil) {
 		o, pOrig := fromIss.Origin, toIss.Origin
 		if o == nil || pOrig == nil ||

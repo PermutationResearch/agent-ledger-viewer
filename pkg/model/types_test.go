@@ -51,7 +51,7 @@ func TestIssueActionsPreserveLiteralArguments(t *testing.T) {
 	issue := Issue{ID: "display-prefix-original", Origin: &IssueOrigin{
 		LocalID: "id'$(touch MUST_NOT_EXIST);`false`", WorkingDirectory: dir,
 		TrackerDirectory: filepath.Join(dir, ".beads"), Database: filepath.Join(dir, ".beads", "custom ' db"),
-		Tracker: "br", Executable: recorder, SupportsClaim: true,
+		Tracker: "agl", Executable: recorder, SupportsClaim: true,
 	}}
 	actions := issue.Actions(true)
 	labelCommand, reason := issue.MutationAction(MutationAddLabel, nil, "--force'$(touch MUST_NOT_EXIST);`false`")
@@ -109,7 +109,7 @@ func TestIssueActionsPreserveLiteralArguments(t *testing.T) {
 func TestMutationActionRequiresSameLiveTracker(t *testing.T) {
 	// Synthetic origin tests the pure argv builder; live tracker and loader
 	// behavior are exercised separately in tests/e2e.
-	issue := Issue{ID: "api-display-a", Origin: &IssueOrigin{LocalID: "a", Tracker: "br", Executable: "/tools/br",
+	issue := Issue{ID: "api-display-a", Origin: &IssueOrigin{LocalID: "a", Tracker: "agl", Executable: "/tools/br",
 		WorkingDirectory: "/repo", TrackerDirectory: "/repo/.beads", Database: "/repo/.beads/custom.db"}}
 	peer := issue.Clone()
 	peer.ID, peer.Origin.LocalID = "api-display-b", "b"
@@ -155,7 +155,7 @@ func TestMutationActionRequiresSameLiveTracker(t *testing.T) {
 
 func TestIssueOriginCannotBeImported(t *testing.T) {
 	var issue Issue
-	if err := json.Unmarshal([]byte(`{"id":"a","origin":{"LocalID":"other","Executable":"br","SupportsClaim":true}}`), &issue); err != nil {
+	if err := json.Unmarshal([]byte(`{"id":"a","origin":{"LocalID":"other","Executable":"agl","SupportsClaim":true}}`), &issue); err != nil {
 		t.Fatal(err)
 	}
 	if issue.Origin != nil || issue.Actions(true).Claim != nil {
@@ -1331,8 +1331,8 @@ func TestCloneIssues_DeepCopyParityAndSliceIsolation(t *testing.T) {
 				WorkingDirectory: "/repo",
 				TrackerDirectory: "/repo/.beads",
 				Database:         "/repo/.beads/beads.db",
-				Tracker:          "br",
-				Executable:       "/usr/bin/br",
+				Tracker:          "agl",
+				Executable:       "/usr/bin/agl",
 				SupportsClaim:    true,
 			},
 		},

@@ -544,7 +544,7 @@ func (r *LoadResult) bindOrigins(err error) {
 				loader.AttachIssueOrigins(probe, r.Source.Path, complete)
 				probeOrigin = probe[0].Origin
 			}
-			if probeOrigin != nil && probeOrigin.Tracker == "br" && probeOrigin.Database != "" {
+			if probeOrigin != nil && probeOrigin.Tracker == "agl" && probeOrigin.Database != "" {
 				alreadyKnownCorrupt := false
 				for _, corruptDB := range r.Report.corruptSQLitePaths {
 					if sameResolvedFilePath(probeOrigin.Database, corruptDB) {

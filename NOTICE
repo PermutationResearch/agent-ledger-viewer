@@ -19,8 +19,17 @@ Changes made in this fork are limited to naming:
   - repository, installer and self-update URLs point at this fork
   - references to the companion CLI use `agl` in place of `br`
 
+One line is removed rather than renamed: install.sh no longer suggests
+upstream's Homebrew tap, because this fork has none.
+
 Nothing written to disk is renamed: the `.beads/` and `.bv/` directories,
-`~/.config/bv`, and `bv-` issue ids are the same as upstream's.
+`~/.config/bv`, and `bv-` issue ids are the same as upstream's. The heading of
+the instruction block aglv writes into AGENTS.md still reads "Using bv as an AI
+sidecar", because that phrase is how blocks written by older versions are
+recognised.
+
+There are no release archives for this fork yet, so install.sh and
+`aglv --update` have nothing to download until a release is cut here.
 
 scripts/rebrand-agent-ledger.pl applies these changes and lists exactly what
 it rewrites and what it leaves alone.

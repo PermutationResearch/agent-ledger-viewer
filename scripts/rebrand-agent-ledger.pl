@@ -168,8 +168,9 @@ sub rebrand {
             s{${before}bv(?=[ \t]+[a-z]|'s\b)}{aglv}g;
             # ...and where a capitalised word, the end of a line, Markdown
             # emphasis or sentence punctuation follows. A quoted "bv" is a
-            # directory name and stays.
-            s{(?<![\w./<:=#"`'-])bv(?=[ \t]+[A-Z]|[ \t]*$|\*\*|[.,;:)!?](?:\s|$))}{aglv}mg;
+            # directory name and stays, and so does `bv, 1` or `bv: 1`, which
+            # is an issue id split by punctuation in a search fixture.
+            s{(?<![\w./<:=#"`'-])bv(?![,:]\s*\d)(?=[ \t]+[A-Z]|[ \t]*$|\*\*|[.,;:)!?](?:\s|$))}{aglv}mg;
         }
         s{(\bfor )"bv"}{$1"aglv"}g;
     } else {

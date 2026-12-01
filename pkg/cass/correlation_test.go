@@ -1196,8 +1196,8 @@ func TestSearchByIDInWorkspace_RejectsSeparatorSplitsAndDecrementsTotalFound(t *
 		"dotted bv.1",
 		"spaced bv 1",
 		"slashed bv/1",
-		"punctuated aglv, 1",
-		"colon aglv: 1",
+		"punctuated bv, 1",
+		"colon bv: 1",
 	}
 	for _, snippet := range falseSnippets {
 		searcher := NewSearcher(detector)

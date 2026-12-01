@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-REPO_OWNER="Dicklesworthstone"
+REPO_OWNER="PermutationResearch"
 REPO_NAME="agent-ledger-viewer"
 BIN_NAME="aglv"
 MIN_GO_VERSION="1.26.11"
@@ -1020,9 +1020,6 @@ main() {
         try_go_install
         check_path_and_warn "$INSTALL_DIR"
         print_info "Run '$BIN_NAME' in any beads project to view issues."
-        echo ""
-        echo "Tip: You can also install via Homebrew:"
-        echo "  brew install dicklesworthstone/tap/bv"
         exit 0
     fi
 
@@ -1039,9 +1036,6 @@ main() {
     if try_binary_install "$platform"; then
         check_path_and_warn "$INSTALL_DIR"
         print_info "Run '$BIN_NAME' in any beads project to view issues."
-        echo ""
-        echo "Tip: You can also install via Homebrew:"
-        echo "  brew install dicklesworthstone/tap/bv"
         exit 0
     fi
 

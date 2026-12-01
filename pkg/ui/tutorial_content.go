@@ -764,7 +764,7 @@ func structuredTutorialPages() []StructuredTutorialPage {
 				Spacer{Lines: 1},
 				Section{Title: "Step 1: Find Available Work"},
 				Code{Text: "agl ready  # Show actionable issues"},
-				Paragraph{Text: "Or in bv: press r to filter to ready issues (or a for Actionable tracks)."},
+				Paragraph{Text: "Or in aglv: press r to filter to ready issues (or a for Actionable tracks)."},
 				Spacer{Lines: 1},
 				Section{Title: "Step 2: Review & Claim"},
 				Bullet{Items: []string{

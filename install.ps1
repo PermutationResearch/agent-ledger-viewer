@@ -45,7 +45,7 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
-$REPO_OWNER = "Dicklesworthstone"
+$REPO_OWNER = "PermutationResearch"
 $REPO_NAME = "agent-ledger-viewer"
 $MODULE = "github.com/$REPO_OWNER/$REPO_NAME"
 $BIN_NAME = "aglv"

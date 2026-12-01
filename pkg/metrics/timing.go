@@ -1,4 +1,4 @@
-// Package metrics provides performance instrumentation for bv.
+// Package metrics provides performance instrumentation for aglv.
 //
 // This package enables visibility into performance characteristics:
 // - Timing metrics for hot paths (cycle detection, triage, etc.)

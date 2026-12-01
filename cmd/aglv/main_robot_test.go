@@ -139,7 +139,7 @@ func buildTestBinary(t *testing.T) string {
 	cmd.Dir = "." // build current package
 	cmd.Env = append(os.Environ(), "CGO_ENABLED=0")
 	if out, err := cmd.CombinedOutput(); err != nil {
-		t.Fatalf("build bv: %v, out=%s", err, string(out))
+		t.Fatalf("build aglv: %v, out=%s", err, string(out))
 	}
 	return exe
 }

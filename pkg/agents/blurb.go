@@ -72,7 +72,7 @@ aglv --robot-triage --format toon --stats
 
 By default, ` + "`" + `triage.recommendations` + "`" + ` and ` + "`" + `triage.quick_ref.top_picks` + "`" + ` surface ready, actionable leaf work (pass ` + "`" + `--robot-include-inactive` + "`" + ` to inspect blocked, deferred, parked, or umbrella epic items; assigned ` + "`" + `in_progress` + "`" + ` items remain marked ` + "`" + `claimable=false` + "`" + `). A suggested action records its original local ID, working directory, and tracker route. Use that route rather than a namespaced display ID or an unrelated current directory. Inspect current tracker state before execution: analysis does not reserve work or guarantee that a later claim succeeds.
 
-#### Other bv Commands
+#### Other aglv Commands
 
 | Command | Returns |
 |---------|---------|
@@ -128,7 +128,7 @@ bd create "..." -t task -p 2 --json
 bd update <id> --claim --json         # Atomically claim work
 bd close <id> --json
 bd dep add <issue> <depends-on>
-bd export -o .beads/issues.jsonl        # Refresh the compatibility export read by bv
+bd export -o .beads/issues.jsonl        # Refresh the compatibility export read by aglv
 ` + "```" + `
 
 ### Workflow Pattern
@@ -138,7 +138,7 @@ bd export -o .beads/issues.jsonl        # Refresh the compatibility export read 
 3. **Claim**: Use ` + "`" + `agl update <id> --claim --json` + "`" + ` or ` + "`" + `bd update <id> --claim --json` + "`" + `
 4. **Work**: Implement the task
 5. **Complete**: Use the selected tracker's ` + "`" + `close` + "`" + ` command
-6. **Refresh for bv**: Run ` + "`" + `agl sync --flush-only` + "`" + ` or the ` + "`" + `bd export` + "`" + ` command above so the JSONL export is current
+6. **Refresh for aglv**: Run ` + "`" + `agl sync --flush-only` + "`" + ` or the ` + "`" + `bd export` + "`" + ` command above so the JSONL export is current
 
 ### Key Concepts
 

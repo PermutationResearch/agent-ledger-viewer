@@ -427,7 +427,7 @@ func TestRobotFlagsOutputJSON(t *testing.T) {
 	bin := filepath.Join(tmpDir, "bv")
 	build := exec.Command("go", "build", "-C", repoRoot(t), "-o", bin, "./cmd/aglv")
 	if out, err := build.CombinedOutput(); err != nil {
-		t.Fatalf("failed to build bv: %v\n%s", err, out)
+		t.Fatalf("failed to build aglv: %v\n%s", err, out)
 	}
 
 	run := func(args ...string) []byte {
@@ -733,7 +733,7 @@ func TestUnknownCommandErrorSuggestsNearestCommand(t *testing.T) {
 			name: "canonical robot command typo",
 			args: []string{"robot-triag", "--json"},
 			want: []string{
-				`unknown command "robot-triag" for "bv"`,
+				`unknown command "robot-triag" for "aglv"`,
 				"Did you mean `aglv robot-triage --json`?",
 				"Canonical flag form: `aglv --robot-triage --format json`.",
 				"aglv robot-capabilities --json",
@@ -743,7 +743,7 @@ func TestUnknownCommandErrorSuggestsNearestCommand(t *testing.T) {
 			name: "canonical value command typo preserves args",
 			args: []string{"robot-relatd", "A", "--json"},
 			want: []string{
-				`unknown command "robot-relatd" for "bv"`,
+				`unknown command "robot-relatd" for "aglv"`,
 				"Did you mean `aglv robot-related A --json`?",
 				"Canonical flag form: `aglv --robot-related A --format json`.",
 			},
@@ -752,7 +752,7 @@ func TestUnknownCommandErrorSuggestsNearestCommand(t *testing.T) {
 			name: "canonical value command typo quotes shell metacharacters",
 			args: []string{"robot-relatd", "A>B", "--json"},
 			want: []string{
-				`unknown command "robot-relatd" for "bv"`,
+				`unknown command "robot-relatd" for "aglv"`,
 				"Did you mean `aglv robot-related 'A>B' --json`?",
 				"Canonical flag form: `aglv --robot-related 'A>B' --format json`.",
 			},
@@ -761,7 +761,7 @@ func TestUnknownCommandErrorSuggestsNearestCommand(t *testing.T) {
 			name: "agent alias typo preserves args",
 			args: []string{"schem", "triage", "--json"},
 			want: []string{
-				`unknown command "schem" for "bv"`,
+				`unknown command "schem" for "aglv"`,
 				"Did you mean `aglv schema triage --json`?",
 			},
 		},

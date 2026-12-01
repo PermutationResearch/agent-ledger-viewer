@@ -3375,7 +3375,7 @@ const defaultRobotHistoryTimeout = 10 * time.Second
 
 // robotHistoryShutdownGrace bounds how long a timed-out triage invocation
 // waits for a directly spawned, context-bound git child to be killed and
-// reaped. Returning as soon as the deadline fires can let the short-lived bv
+// reaped. Returning as soon as the deadline fires can let the short-lived aglv
 // process exit before exec.CommandContext's cancellation path finishes.
 const robotHistoryShutdownGrace = 2 * time.Second
 
@@ -3499,7 +3499,7 @@ func generateTriageHistoryBounded(workDir, beadsPath, asOfCommit string, skipFee
 	case <-histCtx.Done():
 		// Cancel explicitly before the deferred cancellation, then give the
 		// report goroutine a bounded opportunity to finish cmd.Wait and reap a
-		// directly spawned, context-killed git child before this short-lived bv
+		// directly spawned, context-killed git child before this short-lived aglv
 		// process exits.
 		cancel()
 		shutdownTimer := time.NewTimer(robotHistoryShutdownGrace)

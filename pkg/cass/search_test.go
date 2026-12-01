@@ -30,7 +30,7 @@ func TestSearchOptions_Defaults(t *testing.T) {
 }
 
 func TestSearcher_CassWireResponse(t *testing.T) {
-	// This is the producer's wire shape, not a marshaled bv SearchResponse.
+	// This is the producer's wire shape, not a marshaled aglv SearchResponse.
 	output := []byte(`{"hits":[{"source_path":"/sessions/one.jsonl","line_number":42,"agent":"codex","title":"OAuth repair","score":33.5,"content":"Refresh token timeout","created_at":1788322597432,"workspace":"/work/api"}],"count":1,"total_matches":3,"hits_clamped":true,"budget":{"elapsed_ms":9}}`)
 	resp := NewSearcher(NewDetector()).parseResponse(output, 12)
 	if resp.Meta.Error != "" || len(resp.Results) != 1 {

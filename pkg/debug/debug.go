@@ -1,4 +1,4 @@
-// Package debug provides conditional debug logging for bv.
+// Package debug provides conditional debug logging for aglv.
 //
 // Debug logging is enabled by setting the AGLV_DEBUG environment variable:
 //

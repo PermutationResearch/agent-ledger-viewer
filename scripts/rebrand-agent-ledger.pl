@@ -45,7 +45,8 @@ my $before = qr/(?<![\w.\/<:=#-])/;
 
 # A Go file that has a variable named `bv`: `bv :=`, `bv = x`, `var bv`,
 # `(bv, err)`, `f(bv)`, `bv Type` in a parameter list, `range bv`, `bv.Field`.
-my $GO_BINDS_BV = qr/\bbv\s*:?=[^=]|\bvar bv\b|[(,]\s*bv(?:\s+[\w*\[\].]+)?\s*[,)]|\brange bv\b|\bbv\.[A-Za-z]/;
+# Erring towards "has one" only costs a few renames in comments.
+my $GO_BINDS_BV = qr/\bbv\s*(?::=|[!=<>]=|=[^=]|,\s*\w+\s*:?=|\[|\.[A-Za-z])|\bvar bv\b|[(,&*!]\s*bv(?:\s+[\w*\[\].]+)?\s*[,)]|\brange bv\b/;
 
 sub rebrand {
     my ($text, $is_go, $is_prose) = @_;
@@ -70,6 +71,10 @@ sub rebrand {
     # --- repositories and module path -------------------------------------
     s{Dicklesworthstone/beads_viewer}{PermutationResearch/agent-ledger-viewer}g;
     s{Dicklesworthstone/beads_rust}{PermutationResearch/agent-ledger}g;
+    # install.sh and install.ps1 keep the owner on its own line.
+    s{(\bREPO_OWNER\s*=\s*")Dicklesworthstone"}{$1PermutationResearch"}g;
+    # This fork has no Homebrew tap; the tip would install upstream's bv.
+    s{^[ \t]*echo ""\n[ \t]*echo "Tip: You can also install via Homebrew:"\n[ \t]*echo "  brew install dicklesworthstone/tap/bv"\n}{}mg;
 
     # --- product names -----------------------------------------------------
     s{\bbeads_viewer\b}{agent-ledger-viewer}g;
@@ -159,7 +164,14 @@ sub rebrand {
         # `bv` followed by a word is the command, wherever it sits (this is
         # what reaches multi-line raw strings such as the agent blurb). Decided
         # after the rules above so a second run reaches the same answer.
-        s{${before}bv(?=[ \t]+[a-z]|'s\b)}{aglv}g unless $_ =~ $GO_BINDS_BV;
+        unless ($_ =~ $GO_BINDS_BV) {
+            s{${before}bv(?=[ \t]+[a-z]|'s\b)}{aglv}g;
+            # ...and where a capitalised word, the end of a line, Markdown
+            # emphasis or sentence punctuation follows. A quoted "bv" is a
+            # directory name and stays.
+            s{(?<![\w./<:=#"`'-])bv(?=[ \t]+[A-Z]|[ \t]*$|\*\*|[.,;:)!?](?:\s|$))}{aglv}mg;
+        }
+        s{(\bfor )"bv"}{$1"aglv"}g;
     } else {
         s{`bv`}{`aglv`}g;
         s{`br`}{`agl`}g;

@@ -1,4 +1,4 @@
-// Package export provides data export functionality for bv.
+// Package export provides data export functionality for aglv.
 //
 // This file implements Cloudflare wrangler CLI integration for deploying
 // static sites to Cloudflare Pages. It follows safety-first principles:

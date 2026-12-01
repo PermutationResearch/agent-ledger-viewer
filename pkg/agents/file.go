@@ -33,7 +33,7 @@ type lockedAgentFile struct {
 }
 
 // lockAgentFileForMutation opens and locks the exact file whose bytes will be
-// transformed. The lock serializes cooperating bv processes. Snapshot checks
+// transformed. The lock serializes cooperating aglv processes. Snapshot checks
 // also reject changes already visible before commit, but no portable pathname
 // operation can exclude a lock-ignoring editor in the final verify/rename gap.
 func lockAgentFileForMutation(filePath string) (*lockedAgentFile, error) {
@@ -80,7 +80,7 @@ func lockAgentFileForMutation(filePath string) (*lockedAgentFile, error) {
 			return nil, fmt.Errorf("refusing to replace non-regular agent file %q", mutationPath)
 		}
 		if !os.SameFile(beforeInfo, pathInfo) {
-			// A prior atomic bv save can leave a waiter holding the displaced
+			// A prior atomic aglv save can leave a waiter holding the displaced
 			// inode. Reopen the current pathname before reading stale bytes while
 			// the overall deadline is still live.
 			closeLocked()
@@ -89,7 +89,7 @@ func lockAgentFileForMutation(filePath string) (*lockedAgentFile, error) {
 		if requestedInfo.Mode()&os.ModeSymlink == 0 && !os.SameFile(requestedInfo, beforeInfo) {
 			// The requested final component started as a regular file but was
 			// redirected during symlink resolution. Never let that race turn a
-			// privileged bv edit into a read or write through attacker-chosen data.
+			// privileged aglv edit into a read or write through attacker-chosen data.
 			closeLocked()
 			return nil, fmt.Errorf("%w: requested regular file changed during path resolution", errAgentFileChanged)
 		}
@@ -580,7 +580,7 @@ func writeFileDirectExclusive(filePath string, content []byte) error {
 // writeVerifiedReplacement writes and syncs a complete same-directory temp
 // file, copies the source's platform metadata, verifies the locked source, and
 // atomically commits through the platform replacement primitive. Cooperating
-// bv writers stay serialized for the entire operation. A process that ignores
+// aglv writers stay serialized for the entire operation. A process that ignores
 // that coordination can still race the final pathname operation, so the
 // verification is deliberately described as best-effort rather than a
 // portable compare-and-swap guarantee.

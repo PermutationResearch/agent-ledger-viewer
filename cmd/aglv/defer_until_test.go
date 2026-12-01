@@ -16,7 +16,7 @@ import (
 )
 
 // Issue #191: `--recipe actionable` (filters.actionable: true) must hide a
-// bead whose defer_until is still in the future — the closest bv analog to
+// bead whose defer_until is still in the future — the closest aglv analog to
 // `agl ready` — while an elapsed or absent deferral keeps it visible.
 func TestApplyRecipeFilters_ActionableHonoursDeferUntil(t *testing.T) {
 	// The fixture and CLI must share a clock even when the build environment

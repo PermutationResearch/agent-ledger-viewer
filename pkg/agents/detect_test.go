@@ -628,7 +628,7 @@ func TestDetectAgentFileWithLegacyBlurb(t *testing.T) {
 
 ### Using bv as an AI sidecar
 
-bv can help AI agents with task management.
+aglv can help AI agents with task management.
 
 **Available robot flags**:
 - ` + "`--robot-insights`" + ` - Deep analysis
@@ -666,13 +666,13 @@ func TestDetectAgentFileNotFalsePositive(t *testing.T) {
 	// This mimics current AGENTS.md which has header + robot flags but NOT the legacy end phrase
 	notLegacyContent := `### Using bv as an AI sidecar
 
-bv is a graph-aware triage engine for Beads projects.
+aglv is a graph-aware triage engine for Beads projects.
 
 **Commands:**
 - ` + "`--robot-insights`" + ` - Full metrics
 - ` + "`--robot-plan`" + ` - Parallel execution tracks
 
-Use bv instead of parsing beads.jsonl.
+Use aglv instead of parsing beads.jsonl.
 `
 
 	agentsPath := filepath.Join(tmpDir, "AGENTS.md")

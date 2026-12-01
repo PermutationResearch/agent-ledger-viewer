@@ -27,7 +27,7 @@ var (
 
 func TestMain(m *testing.M) {
 	// The post-export hook fixture reuses this native executable on every OS.
-	// Dispatch only its exact argv before test setup could build bv recursively.
+	// Dispatch only its exact argv before test setup could build aglv recursively.
 	if len(os.Args) == 3 && os.Args[1] == "--bv-e2e-rename-completed-pages" {
 		if err := renameCompletedPagesExport(os.Args[2]); err != nil {
 			fmt.Fprintln(os.Stderr, err)
@@ -96,7 +96,7 @@ func detectScriptTUICapability(bvPath string) (bool, string) {
 		return false, "aglv binary path is empty"
 	}
 
-	// Smoke check: can we start bv under `script` and auto-close quickly?
+	// Smoke check: can we start aglv under `script` and auto-close quickly?
 	// If this fails, script-based TUI tests should skip immediately rather than
 	// waiting out their per-test timeouts (common in CI/PTY mismatch scenarios).
 	tempDir, err := os.MkdirTemp("", "bv-e2e-tui-cap-*")
@@ -200,7 +200,7 @@ func skipIfNoScript(t *testing.T) {
 	}
 }
 
-// scriptTUICommand creates an exec.Cmd that runs the bv binary under `script`
+// scriptTUICommand creates an exec.Cmd that runs the aglv binary under `script`
 // to provide a pseudo-TTY for TUI tests. This handles OS-specific differences:
 // - macOS: script -q /dev/null <cmd> [args...]
 // - Linux: script -q -c "<cmd> [args...]" /dev/null
@@ -403,10 +403,10 @@ func (l *DetailedLogger) report() {
 }
 
 // ============================================================================
-// BV Command Runner - Run bv with robot flags
+// BV Command Runner - Run aglv with robot flags
 // ============================================================================
 
-// runBVCommand runs the bv binary with the given arguments and returns stdout.
+// runBVCommand runs the aglv binary with the given arguments and returns stdout.
 // It automatically sets up the working directory and environment.
 func runBVCommand(t *testing.T, workDir string, args ...string) ([]byte, error) {
 	t.Helper()
@@ -439,7 +439,7 @@ func runBVCommand(t *testing.T, workDir string, args ...string) ([]byte, error) 
 	return stdout.Bytes(), nil
 }
 
-// runBVCommandJSON runs the bv binary and parses the JSON output into result.
+// runBVCommandJSON runs the aglv binary and parses the JSON output into result.
 func runBVCommandJSON(t *testing.T, workDir string, result any, args ...string) error {
 	t.Helper()
 

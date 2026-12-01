@@ -39,9 +39,9 @@ This project uses a Beads tracker—either the Go ` + "`" + `bd` + "`" + ` CLI o
 
 ### Using bv as an AI sidecar
 
-bv is a graph-aware triage engine for Beads projects. Instead of parsing .beads/issues.jsonl / .beads/beads.jsonl directly or hallucinating graph traversal, use robot flags for deterministic, dependency-aware outputs with precomputed metrics (PageRank, betweenness, critical path, cycles, HITS, eigenvector, k-core).
+aglv is a graph-aware triage engine for Beads projects. Instead of parsing .beads/issues.jsonl / .beads/beads.jsonl directly or hallucinating graph traversal, use robot flags for deterministic, dependency-aware outputs with precomputed metrics (PageRank, betweenness, critical path, cycles, HITS, eigenvector, k-core).
 
-**Scope boundary:** bv handles *what to work on* (triage, priority, planning). The selected tracker CLI (` + "`" + `bd` + "`" + ` or ` + "`" + `agl` + "`" + `) handles creating, claiming, modifying, and closing beads.
+**Scope boundary:** aglv handles *what to work on* (triage, priority, planning). The selected tracker CLI (` + "`" + `bd` + "`" + ` or ` + "`" + `agl` + "`" + `) handles creating, claiming, modifying, and closing beads.
 
 **CRITICAL: Use ONLY --robot-* flags. Bare aglv launches an interactive TUI that blocks your session.**
 
@@ -254,7 +254,7 @@ func ContainsAnyBlurb(content string) bool {
 
 // GetBlurbVersion returns the highest version advertised by standalone markers
 // outside fenced Markdown. Taking the maximum prevents an older first block
-// from hiding a later blurb written by a newer bv binary.
+// from hiding a later blurb written by a newer aglv binary.
 func GetBlurbVersion(content string) int {
 	maxVersion := 0
 	for _, marker := range scanBlurbMarkers(content) {

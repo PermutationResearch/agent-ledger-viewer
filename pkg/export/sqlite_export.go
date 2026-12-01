@@ -27,7 +27,7 @@ import (
 	_ "modernc.org/sqlite"
 )
 
-// SQLiteExporter exports bv data to a SQLite database for static deployment.
+// SQLiteExporter exports aglv data to a SQLite database for static deployment.
 type SQLiteExporter struct {
 	Issues        []*model.Issue
 	Deps          []*model.Dependency

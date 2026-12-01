@@ -218,7 +218,7 @@ func TestSourceInstallVerifiesBuiltToolchain(t *testing.T) {
 					t.Fatal(err)
 				}
 			}
-			installed := filepath.Join(installDir, "bv")
+			installed := filepath.Join(installDir, "aglv")
 			if err := os.WriteFile(installed, []byte("existing installation\n"), 0o700); err != nil {
 				t.Fatal(err)
 			}
@@ -363,10 +363,10 @@ func TestSourceInstallTarballFallbackStampsSourceVersion(t *testing.T) {
 		dir := t.TempDir()
 		buildDir := filepath.Join(dir, "build")
 		installDir := filepath.Join(dir, "install")
-		fixturePkg := filepath.Join(buildDir, "srcpkg", "beads_viewer-main")
+		fixturePkg := filepath.Join(buildDir, "srcpkg", "agent-ledger-viewer-main")
 		for _, p := range []string{
 			filepath.Join(fixturePkg, "pkg", "version"),
-			filepath.Join(fixturePkg, "cmd", "bv"),
+			filepath.Join(fixturePkg, "cmd", "aglv"),
 			installDir,
 		} {
 			if err := os.MkdirAll(p, 0o700); err != nil {
@@ -392,7 +392,7 @@ func main() {
 	fmt.Println(version.Version)
 }
 `
-		if err := os.WriteFile(filepath.Join(fixturePkg, "cmd", "bv", "main.go"), []byte(stubMain), 0o600); err != nil {
+		if err := os.WriteFile(filepath.Join(fixturePkg, "cmd", "aglv", "main.go"), []byte(stubMain), 0o600); err != nil {
 			t.Fatal(err)
 		}
 		setup := `
@@ -400,7 +400,7 @@ ensure_go() { printf '1.26.11'; }
 make_tmp_dir() { printf '%s\n' "$BUILD_FIXTURE"; }
 git() { return 1; }
 download_file() {
-    tar -czf "$2" -C "$BUILD_FIXTURE/srcpkg" beads_viewer-main
+    tar -czf "$2" -C "$BUILD_FIXTURE/srcpkg" agent-ledger-viewer-main
 }`
 		out, stderr, code := runInstallFunc(t, []string{
 			"BUILD_FIXTURE=" + buildDir,
@@ -410,9 +410,9 @@ download_file() {
 		if code != 0 {
 			t.Fatalf("try_go_install tarball fallback failed: exit=%d out=%s stderr=%s", code, out, stderr)
 		}
-		verOut, err := exec.Command(filepath.Join(installDir, "bv")).CombinedOutput()
+		verOut, err := exec.Command(filepath.Join(installDir, "aglv")).CombinedOutput()
 		if err != nil {
-			t.Fatalf("execute built bv: %v (%s)", err, verOut)
+			t.Fatalf("execute built aglv: %v (%s)", err, verOut)
 		}
 		gotVer := strings.TrimSpace(string(verOut))
 		if !strings.HasSuffix(gotVer, "-source") || gotVer == "v0.0.0-source" {
@@ -427,7 +427,7 @@ download_file() {
 		fixturePkg := filepath.Join(buildDir, "srcpkg", "agent-ledger-viewer-0.25.0")
 		for _, p := range []string{
 			filepath.Join(fixturePkg, "pkg", "version"),
-			filepath.Join(fixturePkg, "cmd", "bv"),
+			filepath.Join(fixturePkg, "cmd", "aglv"),
 			installDir,
 		} {
 			if err := os.MkdirAll(p, 0o700); err != nil {
@@ -453,7 +453,7 @@ func main() {
 	fmt.Println(version.Version)
 }
 `
-		if err := os.WriteFile(filepath.Join(fixturePkg, "cmd", "bv", "main.go"), []byte(stubMain), 0o600); err != nil {
+		if err := os.WriteFile(filepath.Join(fixturePkg, "cmd", "aglv", "main.go"), []byte(stubMain), 0o600); err != nil {
 			t.Fatal(err)
 		}
 		setup := `
@@ -471,9 +471,9 @@ download_file() {
 		if code != 0 {
 			t.Fatalf("try_go_install --version v0.25.0 failed: exit=%d out=%s stderr=%s", code, out, stderr)
 		}
-		verOut, err := exec.Command(filepath.Join(installDir, "bv")).CombinedOutput()
+		verOut, err := exec.Command(filepath.Join(installDir, "aglv")).CombinedOutput()
 		if err != nil {
-			t.Fatalf("execute built bv: %v (%s)", err, verOut)
+			t.Fatalf("execute built aglv: %v (%s)", err, verOut)
 		}
 		if gotVer := strings.TrimSpace(string(verOut)); gotVer != "v0.25.0" {
 			t.Fatalf("expected pinned --version v0.25.0 binary to report v0.25.0, got %q", gotVer)
@@ -730,13 +730,13 @@ install_go_from_pkg() { echo "UNEXPECTED_PKG" >&2; return 99; }`
 	// 4. try_binary_install scrubs AGLV_ROBOT, AGLV_OUTPUT_FORMAT, and TOON_DEFAULT_FORMAT before running --version.
 	stageDir := t.TempDir()
 	installDir := t.TempDir()
-	binScript := "#!/bin/sh\nif [ -n \"${AGLV_ROBOT:-}\" ] || [ -n \"${AGLV_OUTPUT_FORMAT:-}\" ] || [ -n \"${TOON_DEFAULT_FORMAT:-}\" ]; then\n  printf '{\"tool\":\"bv\",\"version\":\"v0.26.1\"}\\n'\n  exit 0\nfi\nprintf 'bv v0.26.1\\n'\n"
-	binFile := filepath.Join(stageDir, "bv")
+	binScript := "#!/bin/sh\nif [ -n \"${AGLV_ROBOT:-}\" ] || [ -n \"${AGLV_OUTPUT_FORMAT:-}\" ] || [ -n \"${TOON_DEFAULT_FORMAT:-}\" ]; then\n  printf '{\"tool\":\"aglv\",\"version\":\"v0.26.1\"}\\n'\n  exit 0\nfi\nprintf 'aglv v0.26.1\\n'\n"
+	binFile := filepath.Join(stageDir, "aglv")
 	if err := os.WriteFile(binFile, []byte(binScript), 0o755); err != nil {
 		t.Fatal(err)
 	}
 	archiveFile := filepath.Join(stageDir, "aglv_0.26.1_linux_amd64.tar.gz")
-	tarCmd := exec.Command("tar", "-czf", archiveFile, "-C", stageDir, "bv")
+	tarCmd := exec.Command("tar", "-czf", archiveFile, "-C", stageDir, "aglv")
 	if tarOut, err := tarCmd.CombinedOutput(); err != nil {
 		t.Fatalf("tar archive: %v\n%s", err, tarOut)
 	}
@@ -770,7 +770,7 @@ download_file() {
 	if code != 0 {
 		t.Fatalf("try_binary_install failed under AGLV_ROBOT=1/AGLV_OUTPUT_FORMAT=json: exit=%d out=%q stderr=%s", code, out, stderr)
 	}
-	if _, err := os.Stat(filepath.Join(installDir, "bv")); err != nil {
-		t.Fatalf("expected installed binary at %s/bv: %v", installDir, err)
+	if _, err := os.Stat(filepath.Join(installDir, "aglv")); err != nil {
+		t.Fatalf("expected installed binary at %s/aglv: %v", installDir, err)
 	}
 }

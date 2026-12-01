@@ -56,7 +56,7 @@ func writeRecipeFile(t *testing.T, dir, name, content string) string {
 	return path
 }
 
-// runBVSplit runs bv and returns stdout and stderr separately along with the
+// runBVSplit runs aglv and returns stdout and stderr separately along with the
 // exit error, for tests that must inspect diagnostics on both outcomes.
 func runBVSplit(t *testing.T, dir string, args ...string) (string, string, error) {
 	t.Helper()
@@ -892,7 +892,7 @@ func TestRecipeTUIPresentationAndReset(t *testing.T) {
 	defer cancel()
 	cmd := scriptTUICommand(ctx, buildBvBinary(t), "--recipe", "presentation")
 	// A piped test runner supplies a zero-sized terminal to script. Give the
-	// actual PTY dimensions, as a terminal emulator would, before bv starts.
+	// actual PTY dimensions, as a terminal emulator would, before aglv starts.
 	if runtime.GOOS == "linux" {
 		for i, arg := range cmd.Args {
 			if arg == "-c" && i+1 < len(cmd.Args) {

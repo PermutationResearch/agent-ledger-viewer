@@ -1274,7 +1274,7 @@ func expandFloat(set bool, idx []int32, vals []float64, nodes []string) map[stri
 	m := make(map[string]float64, len(idx))
 	for i, ni := range idx {
 		// ni >= 0 guards a corrupt/hand-edited cache file with a negative sparse
-		// index: nodes[-1] would panic and crash the whole bv command. A bad cache
+		// index: nodes[-1] would panic and crash the whole aglv command. A bad cache
 		// must degrade to a miss, never panic.
 		if ni >= 0 && int(ni) < len(nodes) && i < len(vals) {
 			m[nodes[ni]] = vals[i]
@@ -1779,7 +1779,7 @@ func getRobotDiskCachedStatsWithClock(fullKey string, clock func() time.Time) (s
 	// a reader sees either the old complete entry or the new complete entry,
 	// never a torn write. Decoding touches exactly one entry — the whole point
 	// of the v3 layout (issue #192): the v2 single file made every lookup
-	// decode every entry for every repo this user runs bv in.
+	// decode every entry for every repo this user runs aglv in.
 	f, err := os.Open(path)
 	if err != nil {
 		return nil, false, false

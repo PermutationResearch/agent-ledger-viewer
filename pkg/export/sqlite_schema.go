@@ -114,7 +114,7 @@ func createCoreTables(tx *sql.Tx) error {
 
 // createMetricsTables creates tables for computed graph metrics.
 func createMetricsTables(tx *sql.Tx) error {
-	// Issue metrics - computed by bv analysis
+	// Issue metrics - computed by aglv analysis
 	metricsSQL := `
 		CREATE TABLE IF NOT EXISTS issue_metrics (
 			issue_id TEXT PRIMARY KEY,

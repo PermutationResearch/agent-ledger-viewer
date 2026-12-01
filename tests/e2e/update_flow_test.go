@@ -48,7 +48,7 @@ func TestVersionFlag_IncludesBuildInfo(t *testing.T) {
 	output := string(out)
 
 	// Should include "bv" name
-	if !strings.Contains(strings.ToLower(output), "bv") {
+	if !strings.Contains(strings.ToLower(output), "aglv") {
 		t.Errorf("expected 'bv' in version output, got: %s", output)
 	}
 }

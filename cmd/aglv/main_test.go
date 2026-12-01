@@ -423,7 +423,7 @@ func TestRobotFlagsOutputJSON(t *testing.T) {
 		t.Fatalf("write beads dir: %v", err)
 	}
 
-	// Build a temporary bv binary using the repo module
+	// Build a temporary aglv binary using the repo module
 	bin := filepath.Join(tmpDir, "bv")
 	build := exec.Command("go", "build", "-C", repoRoot(t), "-o", bin, "./cmd/aglv")
 	if out, err := build.CombinedOutput(); err != nil {
@@ -5769,7 +5769,7 @@ func TestWave8CLIRobotHooksWorkspaceAndScopingParity(t *testing.T) {
 }
 
 // TestMain isolates HOME and XDG_CONFIG_HOME for every cmd/aglv test (and the
-// bv binaries they exec, which inherit the environment) so nothing can write
+// aglv binaries they exec, which inherit the environment) so nothing can write
 // into the real ~/.config/bv (H3). The teardown fails the package if the real
 // directory changed during the run.
 func TestMain(m *testing.M) {
@@ -6038,7 +6038,7 @@ func TestRobotCommitLookupAndScoping(t *testing.T) {
 		t.Fatalf("expected tombstoned bead commit to correlate to bv-tomb with is_orphan=false, got %+v", tombRes)
 	}
 
-	// 4e. Genuine code orphan touching auth.go rescues probable_beads (bv-1) and AGLV_ROBOT=1 bv commit <sha> works without --json
+	// 4e. Genuine code orphan touching auth.go rescues probable_beads (bv-1) and AGLV_ROBOT=1 aglv commit <sha> works without --json
 	rescueCmd := exec.Command(exe, "commit", rescuedOrphanSHA)
 	rescueCmd.Dir = tmpDir
 	rescueCmd.Env = append(os.Environ(), "AGLV_ROBOT=1", "AGLV_NO_BROWSER=1", "AGLV_TEST_MODE=1")
@@ -7998,7 +7998,7 @@ func TestWave15Round1_AuditRemediations(t *testing.T) {
 	t.Setenv("HOME", home)
 	t.Setenv("XDG_CONFIG_HOME", xdg)
 	if v, ok := loadThemeFromUserConfig(); ok || v != "" {
-		t.Fatalf("expected strict XDG_CONFIG_HOME isolation when %s/bv/config.yaml is absent, got (%q, %v)", xdg, v, ok)
+		t.Fatalf("expected strict XDG_CONFIG_HOME isolation when %s/aglv/config.yaml is absent, got (%q, %v)", xdg, v, ok)
 	}
 	t.Setenv("XDG_CONFIG_HOME", "")
 
@@ -8571,7 +8571,7 @@ func TestWave16_TrackD_CLIRobotScopingWorkspaceAsOfAndHooks(t *testing.T) {
 		t.Fatalf("expected human text from bare --robot-help, err=%v stderr=%s out=%s", err, helpErr, helpOut)
 	}
 
-	// 2. --limit / --robot-max-results across list commands + bv impact --limit + --robot-drift --severity + --baseline-info --json + --save-baseline --as-of guard
+	// 2. --limit / --robot-max-results across list commands + aglv impact --limit + --robot-drift --severity + --baseline-info --json + --save-baseline --as-of guard
 	gitRepo := t.TempDir()
 	if err := os.MkdirAll(filepath.Join(gitRepo, ".beads"), 0o755); err != nil {
 		t.Fatal(err)
@@ -8742,7 +8742,7 @@ func TestWave16_TrackD_CLIRobotScopingWorkspaceAsOfAndHooks(t *testing.T) {
 	if _, _, badModErr := runCommandWithTimeout(t, gitRepo, exe, "--robot-burndown", "sp-2", "--robot-max-results", "1"); badModErr == nil {
 		t.Fatal("expected --robot-burndown --robot-max-results to be rejected by modifierRules")
 	}
-	// bv capacity --limit 1 --json & --robot-label-flow --robot-max-results 1
+	// aglv capacity --limit 1 --json & --robot-label-flow --robot-max-results 1
 	if capOut, capErr, err := runCommandWithTimeout(t, gitRepo, exe, "capacity", "--limit", "1", "--json"); err != nil || !strings.Contains(capOut, `"actionable"`) {
 		t.Fatalf("aglv capacity --limit 1 --json failed: err=%v stderr=%s out=%s", err, capErr, capOut)
 	}

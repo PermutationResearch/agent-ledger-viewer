@@ -88,7 +88,7 @@ type AtRiskItem struct {
 // the sprint and returns the flagged beads sorted by ID. Blockers are resolved
 // against the full issue list, so a blocker outside the sprint still counts.
 //
-// bv keeps no status-transition history, so "blocked since" is approximated by
+// aglv keeps no status-transition history, so "blocked since" is approximated by
 // the most recent known change relevant to the block: the bead's own last
 // update or the creation of an open blocking dependency, whichever is later.
 // This is a lower bound on the blocked duration; it never overstates it.

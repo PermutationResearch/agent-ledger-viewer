@@ -610,7 +610,7 @@ func (t IssueType) IsValid() bool {
 	return t != ""
 }
 
-// IsKnownType returns true if the issue type is one of the standard bv types.
+// IsKnownType returns true if the issue type is one of the standard aglv types.
 // This is used for sorting and icon selection, not validation.
 func (t IssueType) IsKnownType() bool {
 	switch t {

@@ -1,4 +1,4 @@
-// Package hooks provides a hook system for bv export automation.
+// Package hooks provides a hook system for aglv export automation.
 // Hooks are configured via .bv/hooks.yaml and run at specific points
 // in the export pipeline (pre-export, post-export).
 package hooks

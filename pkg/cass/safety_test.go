@@ -19,7 +19,7 @@ import (
 // =============================================================================
 // SCENARIO 1: No cass Binary
 // Environment: cass not in PATH
-// Expected: All bv functionality works exactly as before
+// Expected: All aglv functionality works exactly as before
 // =============================================================================
 
 func TestSafety_NoCassBinary_DetectorReturnsNotInstalled(t *testing.T) {
@@ -727,7 +727,7 @@ func TestSafety_StartupTime_SearcherCreationFast(t *testing.T) {
 // =============================================================================
 
 func TestSafety_EndToEnd_InvisibilityGuarantee(t *testing.T) {
-	// This test verifies the core promise: bv behaves identically whether
+	// This test verifies the core promise: aglv behaves identically whether
 	// cass is installed or not, UNLESS cass actually returns useful results.
 
 	scenarios := []struct {

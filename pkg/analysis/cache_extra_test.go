@@ -230,7 +230,7 @@ func TestRobotDiskCache_VersionGate(t *testing.T) {
 
 // TestExpandFloatIntNegativeIndexNoPanic guards a corrupt/hand-edited cache file
 // with a NEGATIVE sparse index: it must degrade (drop the bad entry) rather than
-// panic on nodes[-1] and crash the whole bv command.
+// panic on nodes[-1] and crash the whole aglv command.
 func TestExpandFloatIntNegativeIndexNoPanic(t *testing.T) {
 	defer func() {
 		if r := recover(); r != nil {

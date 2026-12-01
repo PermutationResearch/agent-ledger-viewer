@@ -26,7 +26,7 @@ func isClosedLikeStatus(status model.Status) bool {
 // excluded (issue #199), as are the closed-like statuses.
 //
 // The one deliberate difference from `agl ready` is in_progress: `agl ready`
-// hides it because it is already claimed, while bv keeps it in the actionable
+// hides it because it is already claimed, while aglv keeps it in the actionable
 // set because it is live work (health counts, blockers_to_clear and the
 // "Continue work" recommendations all rely on that). The claimable surfaces
 // (top_picks / --robot-next / quick_wins) still exclude it via

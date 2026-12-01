@@ -987,7 +987,7 @@ func TestWriteReplacementRejectsConcurrentByteChange(t *testing.T) {
 	}
 	defer locked.close()
 
-	// A lock-ignoring writer changes a byte while bv holds its cooperative
+	// A lock-ignoring writer changes a byte while aglv holds its cooperative
 	// process lock. Byte verification must still refuse to overwrite the edit.
 	editor, err := os.OpenFile(filePath, os.O_WRONLY, 0)
 	if err != nil {

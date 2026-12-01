@@ -145,7 +145,7 @@ func TestCheckUpdateAvailable_NoUpdateNeeded(t *testing.T) {
 // ============================================================================
 
 func TestExtractBinary_NoBinaryInArchive(t *testing.T) {
-	// Create archive without bv binary
+	// Create archive without aglv binary
 	var archiveBuf bytes.Buffer
 	gzw := gzip.NewWriter(&archiveBuf)
 	tw := tar.NewWriter(gzw)
@@ -179,7 +179,7 @@ func TestExtractBinary_NoBinaryInArchive(t *testing.T) {
 }
 
 func TestExtractBinary_NestedPath(t *testing.T) {
-	// Create archive with nested bv binary
+	// Create archive with nested aglv binary
 	content := []byte("nested binary")
 	var archiveBuf bytes.Buffer
 	gzw := gzip.NewWriter(&archiveBuf)
@@ -203,7 +203,7 @@ func TestExtractBinary_NestedPath(t *testing.T) {
 		t.Fatalf("write archive: %v", err)
 	}
 
-	// Should find bv even in nested path
+	// Should find aglv even in nested path
 	err := extractBinary(archivePath, destPath)
 	if err != nil {
 		t.Fatalf("extractBinary failed: %v", err)

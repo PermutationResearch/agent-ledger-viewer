@@ -133,7 +133,7 @@ Install the dated compiler and target, cache the locked dependencies, and
 provide the two release binaries using `WASM_BINDGEN` and `WASM_OPT`. The
 build itself makes no network requests. Manual artifact fetches must identify
 this project honestly in `User-Agent` (for example
-`beads_viewer-agent (+https://github.com/PermutationResearch/agent-ledger-viewer)`,
+`agent-ledger-viewer-agent (+https://github.com/PermutationResearch/agent-ledger-viewer)`,
 matching the self-updater's `agent-ledger-viewer-update-check` and
 `agent-ledger-viewer-updater` client identifiers in `pkg/updater/updater.go`; never
 impersonate another product's or company's client). The reviewed upstream archives

@@ -42,7 +42,7 @@ func init() {
 // lipgloss.SetHasDarkBackground. Any other value ("auto", "", unrecognized)
 // clears the override and leaves lipgloss's auto-detection in charge.
 //
-// Pinning the GLOBAL renderer is the load-bearing part: most bv styles are
+// Pinning the GLOBAL renderer is the load-bearing part: most aglv styles are
 // built with the package-level lipgloss.NewStyle(), and markdown rendering
 // branches on the global lipgloss.HasDarkBackground(), so overriding only a
 // per-model renderer (as DefaultTheme does) leaves the majority of adaptive

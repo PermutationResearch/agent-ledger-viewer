@@ -17,7 +17,7 @@ import (
 	"github.com/PermutationResearch/agent-ledger-viewer/pkg/loader"
 )
 
-// isIssueFileName reports whether a JSONL file name is one bv may load as the
+// isIssueFileName reports whether a JSONL file name is one aglv may load as the
 // issue set. The allowlist is loader.PreferredJSONLNames (issues.jsonl,
 // beads.jsonl, beads.base.jsonl); explicit overrides (BEADS_DB, --db) bypass
 // discovery entirely and are not subject to it.

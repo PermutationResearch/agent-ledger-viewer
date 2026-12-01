@@ -59,7 +59,7 @@ func (d AgentFileDetection) HasDuplicateBlurbs() bool {
 }
 
 // HasFutureBlurb reports that the file contains instructions written by a
-// newer bv binary. Older binaries must never normalize or downgrade them.
+// newer aglv binary. Older binaries must never normalize or downgrade them.
 func (d AgentFileDetection) HasFutureBlurb() bool {
 	return d.HasBlurb && d.BlurbVersion > BlurbVersion
 }

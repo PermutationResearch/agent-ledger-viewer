@@ -2200,7 +2200,7 @@ func TestGetBeadsDir_IgnoresPoisonedAmbientGitEnvironment(t *testing.T) {
 	if out, err := exec.Command("git", "-C", realRoot, "worktree", "add", "-b", "wt-branch", worktreeDir).CombinedOutput(); err != nil {
 		t.Fatalf("git worktree add: %v (%s)", err, string(out))
 	}
-	wtSub := filepath.Join(worktreeDir, "cmd", "bv")
+	wtSub := filepath.Join(worktreeDir, "cmd", "aglv")
 	if err := os.MkdirAll(wtSub, 0o755); err != nil {
 		t.Fatal(err)
 	}

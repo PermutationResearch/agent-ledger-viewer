@@ -479,7 +479,7 @@ func TestCheckAgentFileCmd_ParentDirectoryDetection(t *testing.T) {
 
 	t.Run("parent with outdated v3 blurb offers upgrade of parent AGENTS.md", func(t *testing.T) {
 		root := t.TempDir()
-		subDir := filepath.Join(root, "cmd", "bv")
+		subDir := filepath.Join(root, "cmd", "aglv")
 		if err := os.MkdirAll(subDir, 0o755); err != nil {
 			t.Fatal(err)
 		}

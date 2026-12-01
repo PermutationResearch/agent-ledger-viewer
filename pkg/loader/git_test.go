@@ -1479,7 +1479,7 @@ func TestGitLoader_SubdirectoryCwdSubprocess(t *testing.T) {
 	payload := `{"id":"CWD-SUB-1","title":"Loaded from nested CWD","status":"open","priority":1,"issue_type":"task"}` + "\n"
 	commitGitLoaderFixture(t, repoDir, ".beads/issues.jsonl", payload, "cwd subdir fixture")
 
-	subDir := filepath.Join(repoDir, "cmd", "bv")
+	subDir := filepath.Join(repoDir, "cmd", "aglv")
 	if err := os.MkdirAll(subDir, 0o755); err != nil {
 		t.Fatalf("mkdir cmd/aglv: %v", err)
 	}

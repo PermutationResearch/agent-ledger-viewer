@@ -753,7 +753,7 @@ func TestNeedsUpdate(t *testing.T) {
 }
 
 func TestAgentBlurbContent(t *testing.T) {
-	// Verify blurb contains essential bd, br, and bv commands.
+	// Verify blurb contains essential bd, br, and aglv commands.
 	essentials := []string{
 		"agl ready --json",
 		"agl list --status=open --json",
@@ -1347,7 +1347,7 @@ Use these flags:
 
 ### Using bv as an AI sidecar
 
-bv is a graph-aware triage engine for Beads projects.
+aglv is a graph-aware triage engine for Beads projects.
 
 **Available robot flags**:
 | Command | Returns |
@@ -1355,7 +1355,7 @@ bv is a graph-aware triage engine for Beads projects.
 | --robot-insights | Full metrics: PageRank, betweenness, HITS |
 | --robot-plan | Parallel execution tracks |
 
-Use bv instead of parsing beads.jsonl—it computes PageRank deterministically.
+Use aglv instead of parsing beads.jsonl—it computes PageRank deterministically.
 `,
 			expected: false,
 		},

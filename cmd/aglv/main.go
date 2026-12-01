@@ -739,11 +739,11 @@ func rewriteAgentIntentCommand(args []string) ([]string, bool) {
 // pure translation keeps the network-facing update machinery in pkg/updater
 // while giving agents and humans a discoverable, sibling-consistent verb.
 //
-//	bv upgrade                -> --update
-//	bv upgrade --yes/-y       -> --update --yes
-//	bv upgrade --check        -> --check-update   (is a newer version available?)
-//	bv upgrade --dry-run      -> --update-dry-run (what would be downloaded/verified)
-//	bv upgrade --rollback     -> --rollback       (restore the previous binary)
+//	aglv upgrade                -> --update
+//	aglv upgrade --yes/-y       -> --update --yes
+//	aglv upgrade --check        -> --check-update   (is a newer version available?)
+//	aglv upgrade --dry-run      -> --update-dry-run (what would be downloaded/verified)
+//	aglv upgrade --rollback     -> --rollback       (restore the previous binary)
 //
 // Bare-word aliases (check/dry-run/rollback/yes/force) are accepted too so the
 // command reads naturally either way. Unrecognized tokens are passed through so
@@ -2433,7 +2433,7 @@ func main() {
 			exitCLI(0)
 		}
 
-		// Handle --update-dry-run (bv upgrade --dry-run): report exactly what an
+		// Handle --update-dry-run (aglv upgrade --dry-run): report exactly what an
 		// update would fetch/verify/install without touching the running binary.
 		if *updateDryRunFlag {
 			release, err := updater.GetLatestRelease()

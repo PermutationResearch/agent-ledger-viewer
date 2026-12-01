@@ -182,7 +182,7 @@ func loadIssuesWithMode(repoPath string, silent bool) (result LoadResult, err er
 	}
 
 	// bd/Dolt workspaces (#189): the issue data lives in a Dolt database that
-	// bv cannot read directly, so route through the bd bridge added for #141.
+	// aglv cannot read directly, so route through the bd bridge added for #141.
 	// It refreshes the compatibility export at .beads/issues.jsonl via
 	// `bd export` when possible and errors loudly when no export exists —
 	// instead of silently reporting an empty project.

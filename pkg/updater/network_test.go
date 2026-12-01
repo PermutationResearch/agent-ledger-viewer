@@ -430,7 +430,7 @@ func TestUpdater_OptOutEnvAndConfig(t *testing.T) {
 		t.Fatal("AGLV_NO_UPDATE_CHECK=0 must not count as an opt-out")
 	}
 
-	// AGLV_NO_SAVED_CONFIG makes bv ignore config.yaml entirely.
+	// AGLV_NO_SAVED_CONFIG makes aglv ignore config.yaml entirely.
 	writeUpdaterConfig(t, configDir, "updates:\n  check: false\n  use_token: true\n")
 	t.Setenv(envNoSavedConfig, "1")
 	prefs := LoadPreferences()

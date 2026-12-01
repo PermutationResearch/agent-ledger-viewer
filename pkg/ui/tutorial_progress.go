@@ -13,7 +13,7 @@ import (
 )
 
 // savedConfigDisabled reports whether AGLV_NO_SAVED_CONFIG is set, in which case
-// bv neither reads nor writes anything under the user config directory.
+// aglv neither reads nor writes anything under the user config directory.
 func savedConfigDisabled() bool {
 	return env.NoSavedConfig.Get() != ""
 }
@@ -145,7 +145,7 @@ func (m *tutorialProgressManager) Save() error {
 	}
 
 	// Write atomically via unique same-directory temp file to avoid races
-	// between concurrent bv instances saving tutorial progress.
+	// between concurrent aglv instances saving tutorial progress.
 	tmpFile, err := os.CreateTemp(dir, ".tutorial-progress-*.tmp")
 	if err != nil {
 		return err

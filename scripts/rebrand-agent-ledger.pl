@@ -43,6 +43,10 @@ sub hold { push @held, $_[0]; return "\x{1}H" . $#held . "\x{2}"; }
 # Characters that may not sit directly before a command name.
 my $before = qr/(?<![\w.\/<:=#-])/;
 
+# A Go file that has a variable named `bv`: `bv :=`, `bv = x`, `var bv`,
+# `(bv, err)`, `f(bv)`, `bv Type` in a parameter list, `range bv`, `bv.Field`.
+my $GO_BINDS_BV = qr/\bbv\s*:?=[^=]|\bvar bv\b|[(,]\s*bv(?:\s+[\w*\[\].]+)?\s*[,)]|\brange bv\b|\bbv\.[A-Za-z]/;
+
 sub rebrand {
     my ($text, $is_go, $is_prose) = @_;
     local $_ = $text;
@@ -54,7 +58,9 @@ sub rebrand {
     # --- hold: upstream history and on-disk identifiers -------------------
     s{((?:https?://)?github\.com/Dicklesworthstone/beads_(?:rust|viewer)/(?:issues|pull|discussions|commit)/[\w.#-]*)}{hold($1)}ge;
     s{\b(beads_(?:rust|viewer)#\d+)}{hold($1)}ge;
-    s{\b(beads_(?:rust|viewer)-[a-z0-9]{3,5}(?:\.\d+)*)(?![\w-])}{hold($1)}ge;
+    # beads_rust-ab12 is an upstream issue id; beads_viewer-main is a source
+    # archive directory and is renamed with the repository.
+    s{\b(beads_rust-(?!main\b)[a-z0-9]{3,5}(?:\.\d+)*)(?![\w-])}{hold($1)}ge;
     s{((?:issue[_-])?prefix\W{1,4})(br|bv)\b}{$1 . hold($2)}ge;
     # Phrases that identify instruction blocks upstream `bv` wrote into
     # people's AGENTS.md files before blocks carried a version marker. The
@@ -95,6 +101,14 @@ sub rebrand {
         s{${before}br(?=[ \t]+(?:--?[a-z]|(?!(?:string|bool|byte|error|struct|interface|func|map|chan|rune|any|float\d*|u?int\d*)\b)[a-z]{3,}))}{agl}g;
         # Repeat: one pass rewrites only the first `bv` in each string.
         1 while s{(["`'][^"`'\n]*?)${before}bv(?=[ \t]+[a-z]{2,})}{$1aglv}g;
+        # Installer test fixtures: the built binary, its source directory and
+        # the archive member.
+        s{(Join\((?:installDir|stageDir), )"bv"\)}{$1"aglv")}g;
+        s{("cmd", )"bv"}{$1"aglv"}g;
+        s{("-C", stageDir, )"bv"\)}{$1"aglv")}g;
+        s{(\bbuilt |%s/)bv\b}{$1aglv}g;
+        s{\\"bv\\"}{\\"aglv\\"}g;
+        s{(strings\.Contains\([^,\n]+, )"bv"\)}{$1"aglv")}g;
         # Where the program states its own name: cobra `Use`, the `tool`
         # field of robot output, suggested command lines, the binary looked
         # for inside a release archive, and `--version` output.
@@ -141,6 +155,11 @@ sub rebrand {
         s{\*\*bv\*\*}{**aglv**}g;
         # a Markdown code span built inside a Go raw string: ` + "`" + `bv` + "`" + `
         s{("`" \+ `)bv(` \+ "`")}{$1aglv$2}g;
+        # A Go file with no variable named `bv` can take the plain rule: any
+        # `bv` followed by a word is the command, wherever it sits (this is
+        # what reaches multi-line raw strings such as the agent blurb). Decided
+        # after the rules above so a second run reaches the same answer.
+        s{${before}bv(?=[ \t]+[a-z]|'s\b)}{aglv}g unless $_ =~ $GO_BINDS_BV;
     } else {
         s{`bv`}{`aglv`}g;
         s{`br`}{`agl`}g;

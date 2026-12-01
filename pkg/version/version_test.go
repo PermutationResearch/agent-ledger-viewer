@@ -116,7 +116,7 @@ func TestFallbackHasVPrefix(t *testing.T) {
 }
 
 // The flake declares both a compiler version and an application version. Bind
-// this invariant to the bv derivation's named release value, not the first
+// this invariant to the aglv derivation's named release value, not the first
 // attribute called "version" anywhere in the file.
 func flakeBVVersion(flake []byte) (string, error) {
 	bindings := regexp.MustCompile(`(?m)^\s*bvVersion\s*=\s*"([^"]+)"\s*;`).FindAllSubmatch(flake, -1)

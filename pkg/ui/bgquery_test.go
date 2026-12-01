@@ -8,7 +8,7 @@ import (
 // Issue #202: a light-themed Windows console rendered with the dark palette.
 // termenv's Windows backgroundColor() is `return ANSIColor(0)`, so
 // lipgloss.HasDarkBackground() answers "dark" for every Windows terminal and
-// bv had no other signal. These cover the reply parsing, which is kept free of
+// aglv had no other signal. These cover the reply parsing, which is kept free of
 // build tags so it is checked on every platform rather than only the one where
 // the query can run.
 func TestParseOSCBackgroundIsDark(t *testing.T) {

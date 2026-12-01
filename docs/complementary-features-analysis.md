@@ -23,7 +23,7 @@
 
 ### Gap 1: Multi-Agent Coordination (CRITICAL)
 
-bv is "agent-first" but implicitly assumes **single agent** operation. In practice:
+aglv is "agent-first" but implicitly assumes **single agent** operation. In practice:
 - Multiple AI agents may work on the same project simultaneously
 - Agents need to avoid stepping on each other
 - Work should be partitioned efficiently
@@ -93,7 +93,7 @@ Intelligence is scattered across multiple commands:
 
 ### Gap 4: Proactive Alerts & Anomaly Detection
 
-Current features are **reactive** (agent asks, bv answers). No **proactive** intelligence:
+Current features are **reactive** (agent asks, aglv answers). No **proactive** intelligence:
 - No "this issue has been in_progress for 2 weeks with no commits"
 - No "label X velocity dropped 50% this week"
 - No "closing bv-42 will unblock 8 downstream issues"
@@ -154,11 +154,11 @@ Enable multiple AI agents to work on the same project without conflicts.
 
 **Robot commands:**
 ```bash
-bv --robot-agents                    # List active agents
-bv --robot-claim bv-42               # Claim a bead
-bv --robot-release bv-42             # Release a claim
-bv --robot-conflicts                 # Check for conflicts
-bv --robot-partition --agents=3      # Recommend work split for 3 agents
+aglv --robot-agents                    # List active agents
+aglv --robot-claim bv-42               # Claim a bead
+aglv --robot-release bv-42             # Release a claim
+aglv --robot-conflicts                 # Check for conflicts
+aglv --robot-partition --agents=3      # Recommend work split for 3 agents
 ```
 
 **Data model:**
@@ -199,12 +199,12 @@ Add time dimension for planning and projections.
 
 **Robot commands:**
 ```bash
-bv --robot-sprint                    # Current sprint status
-bv --robot-sprint create "v0.12" --start=2025-01-01 --end=2025-01-15
-bv --robot-forecast bv-42            # ETA for specific bead
-bv --robot-forecast --label=backend  # ETA for all backend work
-bv --robot-burndown                  # Burndown data (JSON)
-bv --robot-capacity --agents=2       # Project completion with 2 agents
+aglv --robot-sprint                    # Current sprint status
+aglv --robot-sprint create "v0.12" --start=2025-01-01 --end=2025-01-15
+aglv --robot-forecast bv-42            # ETA for specific bead
+aglv --robot-forecast --label=backend  # ETA for all backend work
+aglv --robot-burndown                  # Burndown data (JSON)
+aglv --robot-capacity --agents=2       # Project completion with 2 agents
 ```
 
 **ETA calculation:**
@@ -294,9 +294,9 @@ Background analysis that surfaces issues without being asked.
 
 **Robot command:**
 ```bash
-bv --robot-alerts                    # All current alerts
-bv --robot-alerts --severity=warning # Filter by severity
-bv --robot-alerts --type=stale       # Filter by type
+aglv --robot-alerts                    # All current alerts
+aglv --robot-alerts --severity=warning # Filter by severity
+aglv --robot-alerts --type=stale       # Filter by type
 ```
 
 **Configuration:**
@@ -329,13 +329,13 @@ Make the computed graph visible.
 
 **Robot commands:**
 ```bash
-bv --robot-graph                     # Full graph as DOT
-bv --robot-graph --format=ascii      # ASCII art
-bv --robot-graph --format=mermaid    # Mermaid syntax
-bv --robot-graph --label=backend     # Filter to label
-bv --robot-graph --root=bv-42        # Subgraph from root
-bv --robot-graph --depth=2           # Limit depth
-bv --robot-graph --highlight=critical-path
+aglv --robot-graph                     # Full graph as DOT
+aglv --robot-graph --format=ascii      # ASCII art
+aglv --robot-graph --format=mermaid    # Mermaid syntax
+aglv --robot-graph --label=backend     # Filter to label
+aglv --robot-graph --root=bv-42        # Subgraph from root
+aglv --robot-graph --depth=2           # Limit depth
+aglv --robot-graph --highlight=critical-path
 ```
 
 **ASCII example:**
@@ -375,9 +375,9 @@ Intelligent recommendations to improve project hygiene.
 
 **Robot command:**
 ```bash
-bv --robot-suggest                   # All suggestions
-bv --robot-suggest bv-42             # Suggestions for specific bead
-bv --robot-suggest --type=dependency # Only dependency suggestions
+aglv --robot-suggest                   # All suggestions
+aglv --robot-suggest bv-42             # Suggestions for specific bead
+aglv --robot-suggest --type=dependency # Only dependency suggestions
 ```
 
 **Integration points:**
@@ -394,7 +394,7 @@ bv --robot-suggest --type=dependency # Only dependency suggestions
 | Agent Swarm Protocol | P1 | Critical for multi-agent workflows |
 | Unified Triage | P1 | Immediate value, synthesizes existing work |
 | Sprint & Forecast | P2 | Adds time dimension, builds on velocity |
-| Proactive Alerts | P2 | Makes bv proactive, not just reactive |
+| Proactive Alerts | P2 | Makes aglv proactive, not just reactive |
 | Graph Visualization | P2 | Makes invisible graph tangible |
 | Smart Suggestions | P3 | Nice to have, requires semantic search |
 

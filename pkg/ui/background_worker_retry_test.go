@@ -16,7 +16,7 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 	_ "modernc.org/sqlite"
 
-	"github.com/Dicklesworthstone/beads_viewer/pkg/watcher"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/watcher"
 )
 
 func loadRetryWorker(t *testing.T) *BackgroundWorker {

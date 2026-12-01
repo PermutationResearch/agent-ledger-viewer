@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Dicklesworthstone/beads_viewer/pkg/model"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/model"
 	"github.com/charmbracelet/lipgloss"
 )
 
@@ -943,7 +943,7 @@ func TestVisibleRangePerformance(t *testing.T) {
 
 // TestSaveState tests the saveState method
 func TestSaveState(t *testing.T) {
-	t.Setenv("BV_NO_SAVED_CONFIG", "")
+	t.Setenv("AGLV_NO_SAVED_CONFIG", "")
 	// Create temp directory for test
 	tmpDir := t.TempDir()
 	beadsDir := filepath.Join(tmpDir, ".beads")
@@ -1007,7 +1007,7 @@ func TestSaveState(t *testing.T) {
 
 // TestSaveStateOnlyNonDefault verifies that only non-default states are saved
 func TestSaveStateOnlyNonDefault(t *testing.T) {
-	t.Setenv("BV_NO_SAVED_CONFIG", "")
+	t.Setenv("AGLV_NO_SAVED_CONFIG", "")
 	tmpDir := t.TempDir()
 	beadsDir := filepath.Join(tmpDir, ".beads")
 
@@ -1146,8 +1146,8 @@ func TestSaveState_GatedByNoSavedConfigAndReadOnly(t *testing.T) {
 			Dependencies: []*model.Dependency{{IssueID: "child-1", DependsOnID: "root-1", Type: model.DepParentChild}}},
 	}
 
-	t.Run("BV_NO_SAVED_CONFIG skips saveState", func(t *testing.T) {
-		t.Setenv("BV_NO_SAVED_CONFIG", "1")
+	t.Run("AGLV_NO_SAVED_CONFIG skips saveState", func(t *testing.T) {
+		t.Setenv("AGLV_NO_SAVED_CONFIG", "1")
 		beadsDir := filepath.Join(t.TempDir(), ".beads")
 		theme := DefaultTheme(lipgloss.NewRenderer(nil))
 		tree := NewTreeModel(theme)
@@ -1157,7 +1157,7 @@ func TestSaveState_GatedByNoSavedConfigAndReadOnly(t *testing.T) {
 
 		statePath := filepath.Join(beadsDir, "tree-state.json")
 		if _, err := os.Stat(statePath); !os.IsNotExist(err) {
-			t.Fatalf("expected no tree-state.json when BV_NO_SAVED_CONFIG=1, stat err=%v", err)
+			t.Fatalf("expected no tree-state.json when AGLV_NO_SAVED_CONFIG=1, stat err=%v", err)
 		}
 	})
 
@@ -1183,7 +1183,7 @@ func TestSaveState_GatedByNoSavedConfigAndReadOnly(t *testing.T) {
 
 // TestLoadState tests that loadState correctly restores expand/collapse state
 func TestLoadState(t *testing.T) {
-	t.Setenv("BV_NO_SAVED_CONFIG", "")
+	t.Setenv("AGLV_NO_SAVED_CONFIG", "")
 	tmpDir := t.TempDir()
 	beadsDir := filepath.Join(tmpDir, ".beads")
 	if err := os.MkdirAll(beadsDir, 0755); err != nil {
@@ -1280,7 +1280,7 @@ func TestLoadStateNoFile(t *testing.T) {
 
 // TestLoadStateCorrupted tests that corrupted state file uses defaults
 func TestLoadStateCorrupted(t *testing.T) {
-	t.Setenv("BV_NO_SAVED_CONFIG", "")
+	t.Setenv("AGLV_NO_SAVED_CONFIG", "")
 	tmpDir := t.TempDir()
 	beadsDir := filepath.Join(tmpDir, ".beads")
 	if err := os.MkdirAll(beadsDir, 0755); err != nil {
@@ -1314,7 +1314,7 @@ func TestLoadStateCorrupted(t *testing.T) {
 }
 
 func TestLoadStateUnsupportedVersion(t *testing.T) {
-	t.Setenv("BV_NO_SAVED_CONFIG", "")
+	t.Setenv("AGLV_NO_SAVED_CONFIG", "")
 	tmpDir := t.TempDir()
 	beadsDir := filepath.Join(tmpDir, ".beads")
 	if err := os.MkdirAll(beadsDir, 0755); err != nil {
@@ -1352,7 +1352,7 @@ func TestLoadStateUnsupportedVersion(t *testing.T) {
 
 // TestLoadStateStaleIDs tests that stale IDs in state file are ignored
 func TestLoadStateStaleIDs(t *testing.T) {
-	t.Setenv("BV_NO_SAVED_CONFIG", "")
+	t.Setenv("AGLV_NO_SAVED_CONFIG", "")
 	tmpDir := t.TempDir()
 	beadsDir := filepath.Join(tmpDir, ".beads")
 	if err := os.MkdirAll(beadsDir, 0755); err != nil {
@@ -2004,7 +2004,7 @@ func TestTreeModeBlockingWaveDAGLinearBoundAndPerformance(t *testing.T) {
 }
 
 func TestTreeModeBlockingPreservesHierarchyStateAndDiskFile(t *testing.T) {
-	t.Setenv("BV_NO_SAVED_CONFIG", "")
+	t.Setenv("AGLV_NO_SAVED_CONFIG", "")
 	beadsDir := filepath.Join(t.TempDir(), ".beads")
 	if err := os.MkdirAll(beadsDir, 0o755); err != nil {
 		t.Fatal(err)

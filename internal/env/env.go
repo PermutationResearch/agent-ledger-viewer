@@ -1,5 +1,5 @@
 // Package env provides a centralized registry for all environment variables
-// used by beads_viewer (BV_* and BEADS_*).
+// used by agent-ledger-viewer (BV_* and BEADS_*).
 //
 // Every call site in production code must read these variables through this
 // package rather than calling raw os.Getenv directly.
@@ -69,211 +69,211 @@ var (
 	})
 
 	BackgroundMode = register(Var{
-		Name:        "BV_BACKGROUND_MODE",
+		Name:        "AGLV_BACKGROUND_MODE",
 		Description: "Startup default for the background snapshot worker (`1` on, `0` off). At runtime the TUI promotes itself to the worker after any synchronous reload that takes 1 s or longer; `0` pins synchronous reload and disables that promotion.",
 		Default:     "sync at startup, auto-promote after a slow reload",
 	})
 
 	BuildHybridWasm = register(Var{
-		Name:        "BV_BUILD_HYBRID_WASM",
+		Name:        "AGLV_BUILD_HYBRID_WASM",
 		Description: "Set to `1` to build the hybrid search WASM scorer during `--export-pages` (requires wasm-pack).",
 		Default:     "(skip)",
 	})
 
 	CassSearchTimeoutMS = register(Var{
-		Name:        "BV_CASS_SEARCH_TIMEOUT_MS",
+		Name:        "AGLV_CASS_SEARCH_TIMEOUT_MS",
 		Description: "Time budget in milliseconds for `--robot-cass` and the TUI's cass session lookup (`V`), shared by all of its searches. Raise it when cass searches are slow on a large archive or a loaded host.",
 		Default:     "`3000`",
 	})
 
 	CacheDir = register(Var{
-		Name:        "BV_CACHE_DIR",
+		Name:        "AGLV_CACHE_DIR",
 		Description: "Base directory for the disk caches (`analysis_cache/` and correlation caches live under it).",
 		Default:     "`<user cache dir>/bv`",
 	})
 
 	DebounceMS = register(Var{
-		Name:        "BV_DEBOUNCE_MS",
+		Name:        "AGLV_DEBOUNCE_MS",
 		Description: "Debounce window (milliseconds) for live reload events in background mode.",
 		Default:     "`200`",
 	})
 
 	Debug = register(Var{
-		Name:        "BV_DEBUG",
-		Description: "Any value: write `[BV_DEBUG]` diagnostics to stderr.",
+		Name:        "AGLV_DEBUG",
+		Description: "Any value: write `[AGLV_DEBUG]` diagnostics to stderr.",
 		Default:     "(off)",
 	})
 
 	ForcePoll = register(Var{
-		Name:        "BV_FORCE_POLL",
-		Description: "Alias for `BV_FORCE_POLLING`.",
+		Name:        "AGLV_FORCE_POLL",
+		Description: "Alias for `AGLV_FORCE_POLLING`.",
 		Default:     "(auto)",
 	})
 
 	ForcePolling = register(Var{
-		Name:        "BV_FORCE_POLLING",
+		Name:        "AGLV_FORCE_POLLING",
 		Description: "Force polling-based live reload (useful on NFS/SMB/SSHFS/FUSE or any setup where filesystem events are unreliable) (`1`/`0`).",
 		Default:     "(auto)",
 	})
 
 	FreshnessStaleS = register(Var{
-		Name:        "BV_FRESHNESS_STALE_S",
+		Name:        "AGLV_FRESHNESS_STALE_S",
 		Description: "Snapshot staleness critical threshold (seconds).",
 		Default:     "`120`",
 	})
 
 	FreshnessWarnS = register(Var{
-		Name:        "BV_FRESHNESS_WARN_S",
+		Name:        "AGLV_FRESHNESS_WARN_S",
 		Description: "Snapshot staleness warning threshold (seconds).",
 		Default:     "`30`",
 	})
 
 	HeartbeatIntervalS = register(Var{
-		Name:        "BV_HEARTBEAT_INTERVAL_S",
+		Name:        "AGLV_HEARTBEAT_INTERVAL_S",
 		Description: "Background worker heartbeat interval (seconds).",
 		Default:     "`5`",
 	})
 
 	HybridWasmDir = register(Var{
-		Name:        "BV_HYBRID_WASM_DIR",
+		Name:        "AGLV_HYBRID_WASM_DIR",
 		Description: "Directory containing pre-built `bv_hybrid_scorer` WASM artifacts (`bv_hybrid_scorer.js` and `bv_hybrid_scorer_bg.wasm`) to bundle during `--export-pages`.",
 		Default:     "`.bv/wasm/hybrid`",
 	})
 
 	InsightsMapLimit = register(Var{
-		Name:        "BV_INSIGHTS_MAP_LIMIT",
+		Name:        "AGLV_INSIGHTS_MAP_LIMIT",
 		Description: "Positive entry limit for each `--robot-insights` metric map; zero or invalid values use the default.",
 		Default:     "`200`",
 	})
 
 	MaxLineSizeMB = register(Var{
-		Name:        "BV_MAX_LINE_SIZE_MB",
+		Name:        "AGLV_MAX_LINE_SIZE_MB",
 		Description: "Max JSONL line size in MB (lines larger than this are skipped with a warning). Applies to the TUI, the background worker, and robot loads.",
 		Default:     "`10`",
 	})
 
 	Metrics = register(Var{
-		Name:        "BV_METRICS",
+		Name:        "AGLV_METRICS",
 		Description: "Set to `0` to disable internal timing metrics collection (`--robot-metrics`).",
 		Default:     "(enabled)",
 	})
 
 	NoBackgroundQuery = register(Var{
-		Name:        "BV_NO_BG_QUERY",
-		Description: "Any non-empty value skips bv's Windows Terminal background-color query; the existing terminal-color fallback remains in use. No effect on other platforms.",
+		Name:        "AGLV_NO_BG_QUERY",
+		Description: "Any non-empty value skips aglv's Windows Terminal background-color query; the existing terminal-color fallback remains in use. No effect on other platforms.",
 		Default:     "(unset)",
 	})
 
 	NoBrowser = register(Var{
-		Name:        "BV_NO_BROWSER",
+		Name:        "AGLV_NO_BROWSER",
 		Description: "Any value: never open a browser after exports or deployments.",
 		Default:     "(unset)",
 	})
 
 	NoCache = register(Var{
-		Name:        "BV_NO_CACHE",
+		Name:        "AGLV_NO_CACHE",
 		Description: "Set to `1` to bypass the robot analysis and correlation disk caches (`--no-cache` sets it).",
 		Default:     "(cache on)",
 	})
 
 	NoGitignore = register(Var{
-		Name:        "BV_NO_GITIGNORE",
+		Name:        "AGLV_NO_GITIGNORE",
 		Description: "Disable automatic ignore-file management for `.bv/` entirely (any non-empty value). See [Automatic `.bv/` ignore handling](#automatic-bv-ignore-handling).",
 		Default:     "(enabled)",
 	})
 
 	NoSavedConfig = register(Var{
-		Name:        "BV_NO_SAVED_CONFIG",
+		Name:        "AGLV_NO_SAVED_CONFIG",
 		Description: "Any non-empty value disables saved deployment configuration (`--pages`), user-level saved preferences, and user recipe defaults unless explicitly specified.",
 		Default:     "(unset)",
 	})
 
 	NoUpdateCheck = register(Var{
-		Name:        "BV_NO_UPDATE_CHECK",
+		Name:        "AGLV_NO_UPDATE_CHECK",
 		Description: "Skip the TUI's startup release check with `1`/`true`/`yes`/`on`; `0`/`false`/`no`/`off` enables it. Nonempty values override `updates.check` in user config (case-insensitive, trimmed); invalid values skip the check, and empty values preserve config. Explicit `--check-update` / `--update` still work.",
 		Default:     "(check on)",
 	})
 
 	OutputFormat = register(Var{
-		Name:        "BV_OUTPUT_FORMAT",
+		Name:        "AGLV_OUTPUT_FORMAT",
 		Description: "Default robot output format: `json` or `toon` (overridden by `--format`).",
 		Default:     "`json`",
 	})
 
 	Phase2TimeoutS = register(Var{
-		Name:        "BV_PHASE2_TIMEOUT_S",
+		Name:        "AGLV_PHASE2_TIMEOUT_S",
 		Description: "Override per-metric Phase 2 timeouts (seconds).",
 		Default:     "(size-based)",
 	})
 
 	PollInterval = register(Var{
-		Name:        "BV_POLL_INTERVAL",
+		Name:        "AGLV_POLL_INTERVAL",
 		Description: "Polling interval for fallback/forced-polling file watching (Go duration like `500ms`/`2s` or integer milliseconds).",
 		Default:     "`2s`",
 	})
 
 	PrettyJSON = register(Var{
-		Name:        "BV_PRETTY_JSON",
+		Name:        "AGLV_PRETTY_JSON",
 		Description: "Set to `1` for indented JSON output.",
 		Default:     "(compact)",
 	})
 
 	Robot = register(Var{
-		Name:        "BV_ROBOT",
+		Name:        "AGLV_ROBOT",
 		Description: "Set to `1` to force robot mode (clean stdout, JSON logs, disk cache on). Every `--robot-*` flag sets it.",
 		Default:     "(unset)",
 	})
 
 	RobotHistoryTimeoutMS = register(Var{
-		Name:        "BV_ROBOT_HISTORY_TIMEOUT_MS",
+		Name:        "AGLV_ROBOT_HISTORY_TIMEOUT_MS",
 		Description: "Bound on the git-history prologue of `--robot-triage` in milliseconds; `0` = unbounded.",
 		Default:     "`10000`",
 	})
 
 	RobotNotReadyLabels = register(Var{
-		Name:        "BV_ROBOT_NOT_READY_LABELS",
+		Name:        "AGLV_ROBOT_NOT_READY_LABELS",
 		Description: "Comma-separated labels marking a bead not-ready; excluded from claimable `--robot-next`/`--robot-triage`/`--robot-plan`/TUI top picks (`--robot-not-ready-labels` overrides).",
 		Default:     "(none)",
 	})
 
 	SearchMode = register(Var{
-		Name:        "BV_SEARCH_MODE",
+		Name:        "AGLV_SEARCH_MODE",
 		Description: "Default search mode: `text` or `hybrid` (`--search-mode` overrides).",
 		Default:     "`text`",
 	})
 
 	SearchPreset = register(Var{
-		Name:        "BV_SEARCH_PRESET",
+		Name:        "AGLV_SEARCH_PRESET",
 		Description: "Default hybrid preset: `default`, `bug-hunting`, `sprint-planning`, `impact-first`, `text-only`; setting one implies hybrid mode.",
 		Default:     "`default`",
 	})
 
 	SearchWeights = register(Var{
-		Name:        "BV_SEARCH_WEIGHTS",
+		Name:        "AGLV_SEARCH_WEIGHTS",
 		Description: "JSON weight map for hybrid search; overrides the preset.",
 		Default:     "(preset)",
 	})
 
 	SemanticDim = register(Var{
-		Name:        "BV_SEMANTIC_DIM",
+		Name:        "AGLV_SEMANTIC_DIM",
 		Description: "Embedding dimension for the hashed search index.",
 		Default:     "`384`",
 	})
 
 	SemanticEmbedder = register(Var{
-		Name:        "BV_SEMANTIC_EMBEDDER",
-		Description: "Embedding provider for `bv --search` and TUI search. Only `hash` (FNV-1a keyword feature hashing) is implemented; `python-sentence-transformers` and `openai` are reserved names that fail with \"not implemented\".",
+		Name:        "AGLV_SEMANTIC_EMBEDDER",
+		Description: "Embedding provider for `aglv --search` and TUI search. Only `hash` (FNV-1a keyword feature hashing) is implemented; `python-sentence-transformers` and `openai` are reserved names that fail with \"not implemented\".",
 		Default:     "`hash`",
 	})
 
 	SemanticModel = register(Var{
-		Name:        "BV_SEMANTIC_MODEL",
+		Name:        "AGLV_SEMANTIC_MODEL",
 		Description: "Model identifier folded into the `hash` embedder's FNV-1a token seed and search index cache filename (and reserved for future non-hash providers).",
 		Default:     "(empty)",
 	})
 
 	SkipPhase2 = register(Var{
-		Name:        "BV_SKIP_PHASE2",
+		Name:        "AGLV_SKIP_PHASE2",
 		Description: "Skip all Phase 2 graph metrics (centrality, cycles, critical path, k-core, articulation points, slack) (`1`/`0`).",
 		Default:     "(disabled)",
 	})
@@ -285,20 +285,20 @@ var (
 	})
 
 	TestMode = register(Var{
-		Name:        "BV_TEST_MODE",
+		Name:        "AGLV_TEST_MODE",
 		Description: "Any value: test harness mode; suppresses browser opening, terminal capability queries, and the background worker's idle GC tuning.",
 		Default:     "(unset)",
 	})
 
 	Theme = register(Var{
-		Name:        "BV_THEME",
+		Name:        "AGLV_THEME",
 		Description: "Pin the TUI palette: `light` or `dark` (overridden by `--theme`).",
 		Default:     "(auto-detect)",
 	})
 
 	ToonDefaultFormat = register(Var{
 		Name:        "TOON_DEFAULT_FORMAT",
-		Description: "Fallback robot output format (`json` or `toon`) when `--format` and `BV_OUTPUT_FORMAT` are unset.",
+		Description: "Fallback robot output format (`json` or `toon`) when `--format` and `AGLV_OUTPUT_FORMAT` are unset.",
 		Default:     "(unset)",
 	})
 
@@ -321,37 +321,37 @@ var (
 	})
 
 	TUIAutocloseMS = register(Var{
-		Name:        "BV_TUI_AUTOCLOSE_MS",
+		Name:        "AGLV_TUI_AUTOCLOSE_MS",
 		Description: "Quit the TUI automatically after this many milliseconds (for automated tests).",
 		Default:     "(unset)",
 	})
 
 	UpdateUseToken = register(Var{
-		Name:        "BV_UPDATE_USE_TOKEN",
+		Name:        "AGLV_UPDATE_USE_TOKEN",
 		Description: "Allow update checks and `--update` to send ambient `GITHUB_TOKEN` / `GH_TOKEN` only to the exact HTTPS origins api.github.com and github.com with `1`/`true`/`yes`/`on`; `0`/`false`/`no`/`off` denies it. Cross-origin redirects receive no token. Nonempty values override `updates.use_token` in user config (case-insensitive, trimmed); invalid values deny token use, and empty values preserve config.",
 		Default:     "(never sent)",
 	})
 
 	WatchdogIntervalS = register(Var{
-		Name:        "BV_WATCHDOG_INTERVAL_S",
+		Name:        "AGLV_WATCHDOG_INTERVAL_S",
 		Description: "Background worker watchdog interval (seconds).",
 		Default:     "`10`",
 	})
 
 	WorkerLogLevel = register(Var{
-		Name:        "BV_WORKER_LOG_LEVEL",
+		Name:        "AGLV_WORKER_LOG_LEVEL",
 		Description: "Log level for the background snapshot worker (`none`, `error`, `warn`, `info`, `debug`, `trace`).",
 		Default:     "`none`",
 	})
 
 	WorkerMetrics = register(Var{
-		Name:        "BV_WORKER_METRICS",
+		Name:        "AGLV_WORKER_METRICS",
 		Description: "Truthy value: the background worker records its own metrics.",
 		Default:     "(off)",
 	})
 
 	WorkerTrace = register(Var{
-		Name:        "BV_WORKER_TRACE",
+		Name:        "AGLV_WORKER_TRACE",
 		Description: "Path to a trace file the background worker appends to.",
 		Default:     "(off)",
 	})

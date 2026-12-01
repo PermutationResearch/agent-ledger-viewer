@@ -14,19 +14,19 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Dicklesworthstone/beads_viewer/pkg/analysis"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/model"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/analysis"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/model"
 
 	_ "modernc.org/sqlite"
 )
 
 func TestRobotActionRoutesLiveTrackers(t *testing.T) {
-	br, err := exec.LookPath("br")
+	br, err := exec.LookPath("agl")
 	if err != nil {
 		t.Skip("live tracker proof requires installed br; renderer units are not a substitute")
 	}
 	bv := buildBvBinary(t)
-	if control := os.Getenv("BV_ACTION_TEST_BINARY"); control != "" {
+	if control := os.Getenv("AGLV_ACTION_TEST_BINARY"); control != "" {
 		bv = control // Explicit old-binary negative control against this same fixture.
 	}
 	root := t.TempDir()
@@ -41,7 +41,7 @@ func TestRobotActionRoutesLiveTrackers(t *testing.T) {
 				environment = append(environment, item)
 			}
 		}
-		return append(environment, "SOURCE_DATE_EPOCH=1788472800", "BV_NO_GITIGNORE=1")
+		return append(environment, "SOURCE_DATE_EPOCH=1788472800", "AGLV_NO_GITIGNORE=1")
 	}
 	tracker := func(dir string, args ...string) []byte {
 		t.Helper()
@@ -72,7 +72,7 @@ func TestRobotActionRoutesLiveTrackers(t *testing.T) {
 			t.Fatal(err)
 		}
 		tracker(dir, "init", "--prefix", "same", "--json")
-		tracker(dir, "show", "same-1", "--json") // A real br database with the imported ID.
+		tracker(dir, "show", "same-1", "--json") // A real agl database with the imported ID.
 	}
 	repos := []string{filepath.Join(root, "a repo ' $"), filepath.Join(root, "b repo")}
 	for i, dir := range repos {
@@ -92,7 +92,7 @@ func TestRobotActionRoutesLiveTrackers(t *testing.T) {
 		out, err := cmd.Output()
 		t.Logf("bv=%q cwd=%q argv=%q exit=%v stderr=%s stdout=%s", bv, dir, args, err, stderr.String(), out)
 		if err != nil {
-			t.Fatalf("bv failed: %v", err)
+			t.Fatalf("aglv failed: %v", err)
 		}
 		return out
 	}
@@ -543,10 +543,10 @@ func TestRobotActionRoutesLiveTrackers(t *testing.T) {
 		out, err := cmd.CombinedOutput()
 		t.Logf("stale claim argv%q exit%v out%s", command.Argv, err, out)
 		if err == nil {
-			// br refuses `--claim` on a closed issue from 0.5.12 (beads_rust#497);
+			// agl refuses `--claim` on a closed issue from 0.5.12 (beads_rust#497);
 			// older releases reopen it. Only the current contract is a failure.
 			if version := trackerVersion(t, br); !versionAtLeast(version, 0, 5, 12) {
-				t.Skipf("installed br %s predates the closed-claim refusal (beads_rust#497, v0.5.12); fixture reopened, not a bv defect", version)
+				t.Skipf("installed br %s predates the closed-claim refusal (beads_rust#497, v0.5.12); fixture reopened, not a aglv defect", version)
 			}
 			t.Fatal("installed tracker accepted claim of now-closed issue")
 		}
@@ -558,16 +558,16 @@ func TestRobotActionRoutesLiveTrackers(t *testing.T) {
 }
 
 // trackerVersion returns the installed tracker's version string ("0.5.12") from
-// `br --version` ("br 0.5.12").
+// `agl --version` ("br 0.5.12").
 func trackerVersion(t *testing.T, br string) string {
 	t.Helper()
 	out, err := exec.Command(br, "--version").Output()
 	if err != nil {
-		t.Fatalf("br --version: %v", err)
+		t.Fatalf("agl --version: %v", err)
 	}
 	fields := strings.Fields(string(out))
 	if len(fields) == 0 {
-		t.Fatalf("br --version printed nothing")
+		t.Fatalf("agl --version printed nothing")
 	}
 	return fields[len(fields)-1]
 }
@@ -605,7 +605,7 @@ func TestVersionAtLeast(t *testing.T) {
 			t.Errorf("versionAtLeast(%q, 0.5.12) = %v, want %v", tc.version, got, tc.want)
 		}
 	}
-	if br, err := exec.LookPath("br"); err == nil {
+	if br, err := exec.LookPath("agl"); err == nil {
 		version := trackerVersion(t, br)
 		if !regexp.MustCompile(`^v?\d+\.\d+\.\d+`).MatchString(version) {
 			t.Fatalf("trackerVersion(%s) = %q, want major.minor.patch", br, version)
@@ -918,7 +918,7 @@ func TestRobotScoping_DependencyAuthority(t *testing.T) {
 
 func TestRobotScoping_InsightsCandidates(t *testing.T) {
 	bv := buildBvBinary(t)
-	if control := os.Getenv("BV_INSIGHTS_TEST_BINARY"); control != "" {
+	if control := os.Getenv("AGLV_INSIGHTS_TEST_BINARY"); control != "" {
 		bv = control // Run the same assertions against a retained original binary.
 	}
 	dir := t.TempDir()
@@ -1465,7 +1465,7 @@ func TestWave13_RecipeScopingTopologyVelocityAndForecast(t *testing.T) {
 	// 4. --emit-script --recipe actionable preserves Unblocks count on A.
 	scriptCmd := exec.Command(bv, "--emit-script", "--label", "backend", "--recipe", "actionable")
 	scriptCmd.Dir = dir
-	scriptCmd.Env = append(os.Environ(), "BV_NO_SAVED_CONFIG=1", "SOURCE_DATE_EPOCH=1786752000")
+	scriptCmd.Env = append(os.Environ(), "AGLV_NO_SAVED_CONFIG=1", "SOURCE_DATE_EPOCH=1786752000")
 	scriptOut, err := scriptCmd.CombinedOutput()
 	if err != nil {
 		t.Fatalf("emit-script failed: %v\n%s", err, string(scriptOut))

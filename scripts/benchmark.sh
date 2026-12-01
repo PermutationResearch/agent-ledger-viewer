@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# benchmark.sh: the tracked bv benchmarks, their baseline, and the regression
+# benchmark.sh: the tracked aglv benchmarks, their baseline, and the regression
 # comparison used by scripts/release_gate.sh stage 8.
 #
 # Usage:
@@ -71,7 +71,7 @@ prepare_dataset() {
   mkdir -p "$dataset_dir/.beads"
   cp "$DATASET" "$dataset_dir/.beads/issues.jsonl"
   export BEADS_DIR="$dataset_dir/.beads"
-  export BV_NO_UPDATE_CHECK=1 BV_NO_BROWSER=1 BV_TEST_MODE=1 BV_NO_SAVED_CONFIG=1
+  export AGLV_NO_UPDATE_CHECK=1 AGLV_NO_BROWSER=1 AGLV_TEST_MODE=1 AGLV_NO_SAVED_CONFIG=1
 }
 
 provenance_header() {
@@ -81,7 +81,7 @@ provenance_header() {
   [ -n "$cpu" ] || cpu="$(uname -p 2>/dev/null || echo unknown)"
   os="$(uname -sr 2>/dev/null || echo unknown)"
   cat <<EOF
-# bv benchmark baseline
+# aglv benchmark baseline
 # generated_at: $(date -u +%Y-%m-%dT%H:%M:%SZ)
 # go: $(go version | cut -d' ' -f3)
 # cpu: $cpu
@@ -253,7 +253,7 @@ run_quick() {
 }
 
 run_latency() {
-  local baseline_bv="${1:?baseline bv binary}" baseline_ui="${2:?baseline UI test binary}" out="${3:?new output directory}"
+  local baseline_bv="${1:?baseline aglv binary}" baseline_ui="${2:?baseline UI test binary}" out="${3:?new output directory}"
   if [ ! -x "$baseline_bv" ] || [ ! -x "$baseline_ui" ]; then
     echo "latency: both baseline binaries must be executable" >&2
     return 2
@@ -279,7 +279,7 @@ run_latency() {
     printf '# baseline_ui %s\n' "$(sha256sum "$baseline_ui" | cut -d ' ' -f 1)"
     while IFS= read -r file; do sha256sum "$file"; done < <(git ls-files --others --exclude-standard -- '*.go')
   } > "$out/source.sha256"
-  go build -o "$out/current-bv" ./cmd/bv
+  go build -o "$out/current-bv" ./cmd/aglv
   go test -c -o "$out/current-ui.test" ./pkg/ui
   go test -c -o "$out/current-e2e.test" ./tests/e2e
   sha256sum "$out/current-bv" "$out/current-ui.test" "$out/current-e2e.test" >> "$out/source.sha256"
@@ -298,8 +298,8 @@ run_latency() {
       dir="$out/ui-round-$round-side-$side"
       mkdir "$dir"
       enforce=0
-      if [ "$side" -eq 1 ]; then enforce="${BV_PERF_ENFORCE_SLO:-1}"; fi
-      BV_PERF_DIR="$dir" BV_PERF_ENFORCE_SLO="$enforce" \
+      if [ "$side" -eq 1 ]; then enforce="${AGLV_PERF_ENFORCE_SLO:-1}"; fi
+      AGLV_PERF_DIR="$dir" AGLV_PERF_ENFORCE_SLO="$enforce" \
         "$binary" -test.run '^TestPerformanceNavigationCohorts$' -test.timeout 2h -test.v \
         > "$dir/run.log" 2>&1 || result=1
       cat "$dir/run.log"
@@ -307,16 +307,16 @@ run_latency() {
   done
   mkdir "$out/cli"
   # E2E TestMain resolves the source checkout relative to tests/e2e.
-  (cd "$root/tests/e2e" && BV_PERF_DIR="$out/cli" BV_PERF_BASELINE_BINARY="$baseline_bv" \
-    BV_PERF_CURRENT_BINARY="$out/current-bv" "$out/current-e2e.test" \
+  (cd "$root/tests/e2e" && AGLV_PERF_DIR="$out/cli" AGLV_PERF_BASELINE_BINARY="$baseline_bv" \
+    AGLV_PERF_CURRENT_BINARY="$out/current-bv" "$out/current-e2e.test" \
     -test.run '^TestPerformanceCLICohorts$' -test.timeout 4h -test.v) \
     > "$out/cli/run.log" 2>&1 || result=1
   cat "$out/cli/run.log"
   mkdir "$out/cli-exact"
   # Fixed-clock full-result parity is deliberately separate: SOURCE_DATE_EPOCH
   # runs metrics to completion and cannot receive production-timeout SLO credit.
-  (cd "$root/tests/e2e" && BV_PERF_DIR="$out/cli-exact" BV_PERF_BASELINE_BINARY="$baseline_bv" \
-    BV_PERF_CURRENT_BINARY="$out/current-bv" "$out/current-e2e.test" \
+  (cd "$root/tests/e2e" && AGLV_PERF_DIR="$out/cli-exact" AGLV_PERF_BASELINE_BINARY="$baseline_bv" \
+    AGLV_PERF_CURRENT_BINARY="$out/current-bv" "$out/current-e2e.test" \
     -test.run '^TestPerformanceCLIExactCohorts$' -test.timeout 10m -test.v) \
     > "$out/cli-exact/run.log" 2>&1 || result=1
   cat "$out/cli-exact/run.log"
@@ -330,7 +330,7 @@ case "${1:-run}" in
   compare) compare_benchmarks ;;
   compare-files) compare_files "${2:?base file}" "${3:?current file}" ;;
   quick) run_quick ;;
-  latency) run_latency "${2:?baseline bv}" "${3:?baseline UI test}" "${4:?output directory}" ;;
+  latency) run_latency "${2:?baseline aglv}" "${3:?baseline UI test}" "${4:?output directory}" ;;
   run) run_benchmarks ;;
   *) echo "usage: $0 {baseline|compare|compare-files BASE CUR|run|quick|latency BASE_BV BASE_UI_TEST OUTPUT_DIR}" >&2; exit 2 ;;
 esac

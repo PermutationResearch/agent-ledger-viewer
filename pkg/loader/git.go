@@ -11,8 +11,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/Dicklesworthstone/beads_viewer/internal/env"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/model"
+	"github.com/PermutationResearch/agent-ledger-viewer/internal/env"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/model"
 	"golang.org/x/sync/singleflight"
 )
 

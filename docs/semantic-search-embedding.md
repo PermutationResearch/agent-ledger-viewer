@@ -11,7 +11,7 @@ Enable natural language search over beads (title + description) by converting te
 
 Constraints:
 - Cross-platform (macOS/Linux/Windows) releases via GoReleaser
-- Keep the `bv` binary small and fast to start
+- Keep the `aglv` binary small and fast to start
 - Local-first by default (no required network)
 - Deterministic + cacheable (embed once per content hash)
 
@@ -86,9 +86,9 @@ Implementation note:
 ## Future Extensions
 
 - Proposed configuration knobs (for `bv-9gf.2`/`.3`):
-  - `BV_SEMANTIC_EMBEDDER=python-sentence-transformers|openai|hash|none`
-  - `BV_SEMANTIC_MODEL=all-MiniLM-L6-v2` (provider-specific)
-  - `BV_SEMANTIC_DIM=384` (only for non-model providers like `hash`)
+  - `AGLV_SEMANTIC_EMBEDDER=python-sentence-transformers|openai|hash|none`
+  - `AGLV_SEMANTIC_MODEL=all-MiniLM-L6-v2` (provider-specific)
+  - `AGLV_SEMANTIC_DIM=384` (only for non-model providers like `hash`)
 
 - Optional API provider (e.g. `openai`) behind explicit user opt-in.
 - Optional Go-native provider behind build tags once the feature proves valuable.

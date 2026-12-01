@@ -7,7 +7,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Dicklesworthstone/beads_viewer/internal/env"
+	"github.com/PermutationResearch/agent-ledger-viewer/internal/env"
 	"golang.org/x/sys/windows"
 	"golang.org/x/term"
 )
@@ -23,7 +23,7 @@ const backgroundQueryBudget = 300 * time.Millisecond
 // Only Windows Terminal is asked (WT_SESSION): it is the Windows console host
 // known to answer, and legacy conhost neither answers nor reports that it
 // cannot, so probing it would spend the budget on every start for nothing.
-// Set BV_NO_BG_QUERY=1 to skip the probe entirely.
+// Set AGLV_NO_BG_QUERY=1 to skip the probe entirely.
 //
 // Every failure path returns ok=false, which leaves the caller on termenv's
 // existing answer, so this can only improve detection, never replace a working

@@ -490,7 +490,7 @@ func CloneIssues(issues []Issue) []Issue {
 }
 
 // IsDeferredAt reports whether the issue's defer_until deferral is still
-// active at the given instant. This mirrors `br ready`: a bead whose
+// active at the given instant. This mirrors `agl ready`: a bead whose
 // defer_until lies strictly in the future is withheld from ready/actionable
 // views; once the instant is reached (or if no deferral is set) it is not
 // deferred. The comparison is instant-based, so the source timezone of the

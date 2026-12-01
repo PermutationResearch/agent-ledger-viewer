@@ -1,5 +1,5 @@
 #!/bin/bash
-# capture_baseline.sh - Capture comprehensive performance baseline for bv
+# capture_baseline.sh - Capture comprehensive performance baseline for aglv
 #
 # This script measures performance BEFORE implementing background worker changes.
 # Run this to establish the baseline against which improvements are measured.
@@ -14,7 +14,7 @@
 #   benchmarks/baseline_latest.txt             # Symlink to latest baseline
 
 set -e
-export BV_NO_BROWSER=1 BV_TEST_MODE=1 BV_NO_SAVED_CONFIG=1 BV_NO_UPDATE_CHECK=1
+export AGLV_NO_BROWSER=1 AGLV_TEST_MODE=1 AGLV_NO_SAVED_CONFIG=1 AGLV_NO_UPDATE_CHECK=1
 
 # Configuration
 BENCHMARK_DIR="benchmarks"
@@ -124,7 +124,7 @@ capture_baseline() {
     tmp_bench_root=$(mktemp -d "${TMPDIR:-/tmp}/bv-baseline-ds.XXXXXX")
     trap 'rm -rf "$tmp_bench_root"' EXIT
     bv_bin="$tmp_bench_root/bv"
-    go build -o "$bv_bin" ./cmd/bv
+    go build -o "$bv_bin" ./cmd/aglv
 
     for dataset in small medium large; do
         datafile="$TESTDATA_DIR/$dataset.jsonl"

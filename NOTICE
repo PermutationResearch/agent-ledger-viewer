@@ -1,0 +1,28 @@
+Agent Ledger Viewer (aglv)
+
+This software is a fork of beads_viewer
+(https://github.com/Dicklesworthstone/beads_viewer),
+Copyright (c) 2026 Jeffrey Emanuel.
+
+It is distributed under the same licence as upstream: the MIT License with
+the OpenAI/Anthropic Rider. The full text, including the rider, is in the
+LICENSE file and is unchanged from upstream. The rider applies to this fork
+and to every copy or derivative of it.
+
+Forked from upstream release v0.29.1 (2026-11-27).
+
+Changes made in this fork are limited to naming:
+  - the `bv` command is `aglv`
+  - the Go module path is github.com/PermutationResearch/agent-ledger-viewer
+  - `BV_*` environment variables are `AGLV_*`
+  - release archive names start with `aglv_`
+  - repository, installer and self-update URLs point at this fork
+  - references to the companion CLI use `agl` in place of `br`
+
+Nothing written to disk is renamed: the `.beads/` and `.bv/` directories,
+`~/.config/bv`, and `bv-` issue ids are the same as upstream's.
+
+scripts/rebrand-agent-ledger.pl applies these changes and lists exactly what
+it rewrites and what it leaves alone.
+
+Third-party code under vendor/ and third_party/ keeps its own licences.

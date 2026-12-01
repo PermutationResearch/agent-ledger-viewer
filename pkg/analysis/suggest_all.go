@@ -5,7 +5,7 @@ import (
 	"sort"
 	"time"
 
-	"github.com/Dicklesworthstone/beads_viewer/pkg/model"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/model"
 )
 
 // SuggestAllConfig configures the unified suggestion generator

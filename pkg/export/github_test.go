@@ -367,8 +367,8 @@ func TestDeleteRepository_NoConfirm(t *testing.T) {
 }
 
 func TestOpenInBrowser_TestMode(t *testing.T) {
-	// BV_TEST_MODE is set in main_test.go TestMain, so this should be a no-op
-	t.Setenv("BV_NO_BROWSER", "1")
+	// AGLV_TEST_MODE is set in main_test.go TestMain, so this should be a no-op
+	t.Setenv("AGLV_NO_BROWSER", "1")
 	err := OpenInBrowser("https://example.com")
 	if err != nil {
 		t.Errorf("Expected no error in test mode, got: %v", err)
@@ -628,8 +628,8 @@ func TestSuggestRepoName_DotGitAndSanitization(t *testing.T) {
 	if got := SuggestRepoName("/tmp/custom-bundle.git"); got != "custom-bundle" {
 		t.Fatalf("SuggestRepoName(custom-bundle.git) = %q, want %q", got, "custom-bundle")
 	}
-	if got := SuggestRepoName("!!!.git"); got != "beads-viewer-pages" {
-		t.Fatalf("SuggestRepoName(!!!.git) = %q, want %q", got, "beads-viewer-pages")
+	if got := SuggestRepoName("!!!.git"); got != "agent-ledger-viewer-pages" {
+		t.Fatalf("SuggestRepoName(!!!.git) = %q, want %q", got, "agent-ledger-viewer-pages")
 	}
 }
 
@@ -669,7 +669,7 @@ func TestSwitchToLegacyDeploymentArgsAndGitFallbackAuthor(t *testing.T) {
 		t.Fatalf("git add: %v (%s)", err, string(out))
 	}
 
-	commitArgs := gitCommitArgsForDir(repoDir, []string{"commit", "-m", "Update bv pages"})
+	commitArgs := gitCommitArgsForDir(repoDir, []string{"commit", "-m", "Update aglv pages"})
 	if gotFirst := firstArg(commitArgs); gotFirst != "commit" {
 		t.Fatalf("firstArg(%v) = %q, want %q", commitArgs, gotFirst, "commit")
 	}

@@ -19,7 +19,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Dicklesworthstone/beads_viewer/internal/env"
+	"github.com/PermutationResearch/agent-ledger-viewer/internal/env"
 )
 
 // Package-level compiled regexes for Cloudflare operations (avoids recompilation per call)
@@ -360,7 +360,7 @@ func SuggestProjectName(bundlePath string) string {
 
 	base = stripDotGitSuffix(base)
 	if isEmptyPathBase(base) {
-		return "beads-viewer-pages"
+		return "agent-ledger-viewer-pages"
 	}
 
 	sanitizeSegment := func(raw string) string {
@@ -375,7 +375,7 @@ func SuggestProjectName(bundlePath string) string {
 
 	cleanBase := sanitizeSegment(base)
 	if cleanBase == "" {
-		return "beads-viewer-pages"
+		return "agent-ledger-viewer-pages"
 	}
 
 	var name string
@@ -385,7 +385,7 @@ func SuggestProjectName(bundlePath string) string {
 			cleanBase = strings.TrimRight(cleanBase[:maxBaseLen], "-")
 		}
 		if cleanBase == "" {
-			return "beads-viewer-pages"
+			return "agent-ledger-viewer-pages"
 		}
 		name = cleanBase + "-pages"
 	} else {
@@ -395,7 +395,7 @@ func SuggestProjectName(bundlePath string) string {
 		}
 	}
 	if name == "" {
-		return "beads-viewer-pages"
+		return "agent-ledger-viewer-pages"
 	}
 
 	return name
@@ -612,7 +612,7 @@ func DeleteCloudflareProject(projectName string, confirm bool) error {
 }
 
 // OpenCloudflareInBrowser opens the Cloudflare Pages dashboard in browser.
-// Set BV_NO_BROWSER=1 to suppress browser opening (useful for tests).
+// Set AGLV_NO_BROWSER=1 to suppress browser opening (useful for tests).
 func OpenCloudflareInBrowser(projectName string) error {
 	// Skip browser opening in test mode or when explicitly disabled
 	if env.NoBrowser.Get() != "" || env.TestMode.Get() != "" {

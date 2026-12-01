@@ -5,7 +5,7 @@ import (
 	"runtime"
 	"testing"
 
-	"github.com/Dicklesworthstone/beads_viewer/pkg/testutil"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/testutil"
 )
 
 // Exercise the real immutable analyzer loader. The constant-hash loader used

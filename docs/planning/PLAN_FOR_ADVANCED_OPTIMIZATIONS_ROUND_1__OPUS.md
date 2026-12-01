@@ -2,7 +2,7 @@
 
 ## Executive Summary
 
-This document captures a rigorous performance analysis of beads_viewer following a data-driven methodology. The analysis identified a single dominant hotspot responsible for 71% of memory allocations and 49% of CPU time, with a clear optimization path that is provably isomorphic (outputs unchanged).
+This document captures a rigorous performance analysis of agent-ledger-viewer following a data-driven methodology. The analysis identified a single dominant hotspot responsible for 71% of memory allocations and 49% of CPU time, with a clear optimization path that is provably isomorphic (outputs unchanged).
 
 **Key Finding**: Buffer pooling for `singleSourceBetweenness` can eliminate **60-80%** of allocations from the dominant hotspot, with potential for 90%+ when combined with additional caching.
 
@@ -42,7 +42,7 @@ This document captures a rigorous performance analysis of beads_viewer following
    - Priority tuning: `pkg/analysis/priority.go`, `pkg/analysis/feedback.go`
 
 4. **Presentation**:
-   - Robot JSON: `cmd/bv/main.go` (`--robot-*`)
+   - Robot JSON: `cmd/aglv/main.go` (`--robot-*`)
    - TUI snapshot: `pkg/ui/background_worker.go` → `pkg/ui/snapshot.go`
 
 ### 1B) Two-Phase Analysis Contract
@@ -81,17 +81,17 @@ import math, os, subprocess, time
 
 cmd = ['/tmp/bv_round1', '--robot-triage']
 env = os.environ.copy()
-env.update({'BV_ROBOT': '1', 'BV_NO_BROWSER': '1', 'BV_TEST_MODE': '1'})
+env.update({'AGLV_ROBOT': '1', 'AGLV_NO_BROWSER': '1', 'AGLV_TEST_MODE': '1'})
 
 warmup, runs = 5, 50
 for _ in range(warmup):
-    subprocess.run(cmd, cwd='/data/projects/beads_viewer', env=env,
+    subprocess.run(cmd, cwd='/data/projects/agent-ledger-viewer', env=env,
                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True)
 
 samples = []
 for _ in range(runs):
     t0 = time.perf_counter()
-    subprocess.run(cmd, cwd='/data/projects/beads_viewer', env=env,
+    subprocess.run(cmd, cwd='/data/projects/agent-ledger-viewer', env=env,
                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True)
     samples.append(time.perf_counter() - t0)
 
@@ -114,7 +114,7 @@ print(f'throughput={runs / sum(samples):.2f} runs/s')
 ### 2D) Peak Memory (RSS)
 
 ```bash
-/usr/bin/time -v env BV_ROBOT=1 BV_NO_BROWSER=1 BV_TEST_MODE=1 /tmp/bv_round1 --robot-triage >/dev/null
+/usr/bin/time -v env AGLV_ROBOT=1 AGLV_NO_BROWSER=1 AGLV_TEST_MODE=1 /tmp/bv_round1 --robot-triage >/dev/null
 ```
 
 | Dataset | Peak RSS |
@@ -188,7 +188,7 @@ For a 500-node graph with 100 samples: 400 maps created (4 per sample), totaling
 ### 3C) I/O Profile Sanity Check
 
 ```bash
-strace -c -f env BV_ROBOT=1 BV_NO_BROWSER=1 BV_TEST_MODE=1 /tmp/bv_round1 --robot-triage >/dev/null
+strace -c -f env AGLV_ROBOT=1 AGLV_NO_BROWSER=1 AGLV_TEST_MODE=1 /tmp/bv_round1 --robot-triage >/dev/null
 ```
 
 **Observed**: Syscalls dominated by `futex`/`nanosleep`; only ~30 `read` calls. **Not I/O-bound**.
@@ -470,7 +470,7 @@ Explicit mapping of optimization techniques to this codebase:
 | Technique | Notes |
 |-----------|-------|
 | Serialization format | JSON encoding may become significant at 20k+ issues |
-| Cross-process caching | Helps repeated `bv --robot-*` on large graphs |
+| Cross-process caching | Helps repeated `aglv --robot-*` on large graphs |
 
 ### Not Currently Justified
 
@@ -612,7 +612,7 @@ For Change #1 (buffer pooling), "success" is defined as:
 | GC CPU time | runtime.gcDrain no longer dominates |
 | Peak RSS (5k issues) | Drastic reduction from ~429MB |
 | p95 latency (5k issues) | Measurable improvement |
-| All tests | Green under `BV_NO_BROWSER=1 BV_TEST_MODE=1` |
+| All tests | Green under `AGLV_NO_BROWSER=1 AGLV_TEST_MODE=1` |
 
 ---
 
@@ -637,7 +637,7 @@ go tool pprof -top cpu.prof | head -40
 go tool pprof -top mem.prof | head -40
 
 # I/O profile
-strace -c -f env BV_ROBOT=1 BV_NO_BROWSER=1 BV_TEST_MODE=1 /tmp/bv_round1 --robot-triage >/dev/null
+strace -c -f env AGLV_ROBOT=1 AGLV_NO_BROWSER=1 AGLV_TEST_MODE=1 /tmp/bv_round1 --robot-triage >/dev/null
 
 # Interactive profile exploration
 go tool pprof -http=:8080 cpu.prof

@@ -3,7 +3,7 @@ package analysis
 import (
 	"testing"
 
-	"github.com/Dicklesworthstone/beads_viewer/pkg/model"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/model"
 )
 
 // ============================================================================
@@ -484,11 +484,11 @@ func TestGenerateScopedInsights_ExcludesClosedTopologyByDefault(t *testing.T) {
 }
 
 func TestConfigForSize_SkipPhase2DisablesAllPhase2Algorithms(t *testing.T) {
-	t.Setenv("BV_SKIP_PHASE2", "1")
+	t.Setenv("AGLV_SKIP_PHASE2", "1")
 	cfg := ConfigForSize(25, 40)
 	if cfg.ComputePageRank || cfg.ComputeBetweenness || cfg.ComputeEigenvector ||
 		cfg.ComputeHITS || cfg.ComputeCriticalPath || cfg.ComputeCycles ||
 		cfg.ComputeKCore || cfg.ComputeArticulation || cfg.ComputeSlack {
-		t.Fatalf("BV_SKIP_PHASE2=1 left Phase 2 algorithms enabled: %+v", cfg)
+		t.Fatalf("AGLV_SKIP_PHASE2=1 left Phase 2 algorithms enabled: %+v", cfg)
 	}
 }

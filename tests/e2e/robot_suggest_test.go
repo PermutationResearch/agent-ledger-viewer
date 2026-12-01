@@ -13,14 +13,14 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Dicklesworthstone/beads_viewer/pkg/analysis"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/model"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/analysis"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/model"
 
 	_ "modernc.org/sqlite"
 )
 
 func TestRobotCycleSuggestionRepairsImportedTracker(t *testing.T) {
-	br, err := exec.LookPath("br")
+	br, err := exec.LookPath("agl")
 	if err != nil {
 		t.Skip("cycle repair proof requires installed br; synthetic route tests are not a substitute")
 	}
@@ -36,7 +36,7 @@ func TestRobotCycleSuggestionRepairsImportedTracker(t *testing.T) {
 			environment = append(environment, item)
 		}
 	}
-	environment = append(environment, "BV_NO_GITIGNORE=1", "SOURCE_DATE_EPOCH=1788472800")
+	environment = append(environment, "AGLV_NO_GITIGNORE=1", "SOURCE_DATE_EPOCH=1788472800")
 	run := func(executable string, args ...string) []byte {
 		t.Helper()
 		cmd := exec.Command(executable, args...)
@@ -51,7 +51,7 @@ func TestRobotCycleSuggestionRepairsImportedTracker(t *testing.T) {
 		return out
 	}
 	// This is a legacy cyclic import/repair fixture, not a claim that the
-	// healthy tracker permits creating a cycle through br dep add. The real
+	// healthy tracker permits creating a cycle through agl dep add. The real
 	// import path establishes the database; no storage corruption is planted.
 	writeBeads(t, dir, `{"id":"cycle-1","title":"Legacy first","status":"open","priority":1,"issue_type":"task","created_at":"2026-01-01T00:00:00Z","updated_at":"2026-01-01T00:00:00Z","dependencies":[{"issue_id":"cycle-1","depends_on_id":"cycle-2","type":"blocks","created_at":"2026-01-01T00:00:00Z"}]}
 {"id":"cycle-2","title":"Legacy second","status":"open","priority":1,"issue_type":"task","created_at":"2026-01-01T00:00:00Z","updated_at":"2026-01-01T00:00:00Z","dependencies":[{"issue_id":"cycle-2","depends_on_id":"cycle-3","type":"blocks","created_at":"2026-01-01T00:00:00Z"}]}
@@ -89,7 +89,7 @@ func TestRobotCycleSuggestionRepairsImportedTracker(t *testing.T) {
 		t.Fatalf("real import did not establish the legacy cycle and side edge: got%q want%q", got, before)
 	}
 	bv := buildBvBinary(t)
-	if control := os.Getenv("BV_SUGGEST_TEST_BINARY"); control != "" {
+	if control := os.Getenv("AGLV_SUGGEST_TEST_BINARY"); control != "" {
 		bv = control
 	}
 	readSuggestions := func() analysis.SuggestionSet {
@@ -163,12 +163,12 @@ func TestRobotCycleSuggestionRepairsImportedTracker(t *testing.T) {
 }
 
 func TestRobotSuggestionsExecuteOnlyVerifiedTracker(t *testing.T) {
-	br, err := exec.LookPath("br")
+	br, err := exec.LookPath("agl")
 	if err != nil {
 		t.Skip("real suggestion mutation proof requires installed br; unit routes are not a substitute")
 	}
 	bv := buildBvBinary(t)
-	if control := os.Getenv("BV_SUGGEST_TEST_BINARY"); control != "" {
+	if control := os.Getenv("AGLV_SUGGEST_TEST_BINARY"); control != "" {
 		bv = control
 	}
 	root := t.TempDir()
@@ -182,7 +182,7 @@ func TestRobotSuggestionsExecuteOnlyVerifiedTracker(t *testing.T) {
 			environment = append(environment, item)
 		}
 	}
-	environment = append(environment, "BV_NO_GITIGNORE=1", "SOURCE_DATE_EPOCH=1788472800")
+	environment = append(environment, "AGLV_NO_GITIGNORE=1", "SOURCE_DATE_EPOCH=1788472800")
 	run := func(dir, executable string, args ...string) []byte {
 		t.Helper()
 		cmd := exec.Command(executable, args...)

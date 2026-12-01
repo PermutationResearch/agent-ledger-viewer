@@ -15,9 +15,9 @@ import (
 
 	_ "modernc.org/sqlite"
 
-	"github.com/Dicklesworthstone/beads_viewer/pkg/loader"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/metrics"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/model"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/loader"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/metrics"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/model"
 )
 
 func TestValidationCacheDoesNotStoreVerdictForChangedInput(t *testing.T) {
@@ -1939,7 +1939,7 @@ func TestSourceWatcher_BurstWALWritesAndSymlinkRetarget(t *testing.T) {
 }
 
 func TestLoadIssuesSilent_ZeroStderrAndCorruptSiblingSQLiteGuard(t *testing.T) {
-	t.Setenv("BV_ROBOT", "")
+	t.Setenv("AGLV_ROBOT", "")
 	t.Setenv("BEADS_DB", "")
 	t.Setenv("BEADS_DIR", "")
 
@@ -2030,7 +2030,7 @@ func TestLoadIssuesSilent_ZeroStderrAndCorruptSiblingSQLiteGuard(t *testing.T) {
 	}
 
 	// [R2-A1] Non-silent LoadIssues and direct LoadFromSource must enforce the exact same corrupt sibling SQLite guard.
-	t.Setenv("BV_ROBOT", "1")
+	t.Setenv("AGLV_ROBOT", "1")
 	cliLoaded, cliErr := LoadIssues(repoDir)
 	if cliErr != nil {
 		t.Fatalf("LoadIssues(repoDir) error = %v", cliErr)
@@ -2056,7 +2056,7 @@ func TestLoadIssuesSilent_ZeroStderrAndCorruptSiblingSQLiteGuard(t *testing.T) {
 			t.Fatalf("LoadFromSource issue %s Origin = %+v, want empty Database and corrupt ReadOnlyReason", iss.ID, iss.Origin)
 		}
 	}
-	t.Setenv("BV_ROBOT", "")
+	t.Setenv("AGLV_ROBOT", "")
 
 	// Also verify bd workspace fallback in LoadIssuesSilent never writes to os.Stderr.
 	bdRepo, bdBeads := makeBDWorkspace(t)

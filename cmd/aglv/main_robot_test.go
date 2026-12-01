@@ -11,9 +11,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Dicklesworthstone/beads_viewer/pkg/analysis"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/model"
 	toon "github.com/Dicklesworthstone/toon-go"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/analysis"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/model"
 )
 
 func TestRobotNextSchemaRequiredFieldsMatchActualOutcomes(t *testing.T) {
@@ -131,7 +131,7 @@ func TestRobotPlanAndPriorityIncludeMetadata(t *testing.T) {
 	runAndCheck("--robot-priority")
 }
 
-// buildTestBinary builds the current module's bv binary for testing.
+// buildTestBinary builds the current module's aglv binary for testing.
 func buildTestBinary(t *testing.T) string {
 	t.Helper()
 	exe := filepath.Join(t.TempDir(), "bv-testbin")
@@ -273,7 +273,7 @@ func TestRobotNextPreservesSafeUnboundTopPick(t *testing.T) {
 	t.Setenv("BEADS_DIR", "")
 	t.Setenv("BEADS_DB", "")
 	t.Setenv("BD_DB", "")
-	t.Setenv("BV_NO_GITIGNORE", "1")
+	t.Setenv("AGLV_NO_GITIGNORE", "1")
 	dir := t.TempDir()
 	beadsDir := filepath.Join(dir, ".beads")
 	if err := os.MkdirAll(beadsDir, 0o755); err != nil {

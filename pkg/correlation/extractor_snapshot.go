@@ -12,7 +12,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/Dicklesworthstone/beads_viewer/pkg/model"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/model"
 )
 
 // extractCausalHistory follows one first-parent history, retaining the full
@@ -428,7 +428,7 @@ func (e *Extractor) extractViaSnapshots(opts ExtractOptions) ([]BeadEvent, error
 	// it. Streaming the blobs in commit order and dropping each record-line set as
 	// soon as its last user is processed bounds simultaneous blob residency to the
 	// handful of blobs live across the current window — instead of holding EVERY
-	// historical blob at once. On a full-rewrite JSONL history (br repos rewrite
+	// historical blob at once. On a full-rewrite JSONL history (agl repos rewrite
 	// the whole file each mutation) this is the difference between an
 	// O(min(commits,500) x file_size) peak (multi-GiB RSS) and O(window x
 	// file_size) (#182). Consecutive commits in the followed chain share their

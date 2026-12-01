@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/Dicklesworthstone/beads_viewer/pkg/loader"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/loader"
 )
 
 var defaultBeadsFiles = []string{

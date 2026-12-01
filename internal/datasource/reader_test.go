@@ -14,7 +14,7 @@ import (
 
 	_ "modernc.org/sqlite"
 
-	"github.com/Dicklesworthstone/beads_viewer/pkg/model"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/model"
 )
 
 // readerFactory creates an IssueReader from a temp directory with test fixtures.
@@ -88,7 +88,7 @@ INSERT INTO issues VALUES ('safe', 'Readable issue', 'open', 2, NULL);` + tc.ext
 	}
 }
 
-// br permits custom workflow vocabulary. Loading it must preserve the source,
+// agl permits custom workflow vocabulary. Loading it must preserve the source,
 // without treating a custom status as actionable or a blocking edge as related.
 func TestReaderPreservesBrWorkflowVocabulary(t *testing.T) {
 	for _, backend := range []string{"jsonl", "sqlite"} {
@@ -123,7 +123,7 @@ INSERT INTO dependencies VALUES ('ready', 'custom', 'relates-to'), ('ready', 'ab
 				t.Fatal(err)
 			}
 			if len(loaded.Issues) != 4 || loaded.Report.Valid != 4 || loaded.Report.Errors != 0 || loaded.Report.ReadErrors != 0 || loaded.Report.WarningCount != 0 {
-				t.Fatalf("valid br vocabulary lost source authority: issues=%+v report=%+v", loaded.Issues, loaded.Report)
+				t.Fatalf("valid agl vocabulary lost source authority: issues=%+v report=%+v", loaded.Issues, loaded.Report)
 			}
 			byID := make(map[string]model.Issue)
 			for _, issue := range loaded.Issues {
@@ -581,12 +581,12 @@ func TestSQLiteReader_ConfiguresEveryPooledConnection(t *testing.T) {
 }
 
 // GH#555: exercise the actual modernc reader against a built br, including
-// the pooled reader kept open by interactive sessions. Run with BR_TEST_BIN
-// pointing at the br under test; ordinary unit runs do not require Rust.
+// the pooled reader kept open by interactive sessions. Run with AGL_TEST_BIN
+// pointing at the agl under test; ordinary unit runs do not require Rust.
 func TestSQLiteReader_BeadsRustWALInterop(t *testing.T) {
-	br := os.Getenv("BR_TEST_BIN")
+	br := os.Getenv("AGL_TEST_BIN")
 	if br == "" {
-		t.Skip("set BR_TEST_BIN to run the cross-engine WAL regression")
+		t.Skip("set AGL_TEST_BIN to run the cross-engine WAL regression")
 	}
 	for _, longLived := range []bool{false, true} {
 		t.Run(fmt.Sprintf("long_lived_%t", longLived), func(t *testing.T) {
@@ -645,7 +645,7 @@ func TestSQLiteReader_BeadsRustWALInterop(t *testing.T) {
 				t.Fatalf("final read: got %d issues: %v", len(issues), err)
 			}
 			if longLived {
-				// Keep a real SQLite reader lease while br commits. The old
+				// Keep a real SQLite reader lease while agl commits. The old
 				// quarantine path tried exclusive recovery here. The reader
 				// must retain its snapshot, then see the committed WAL row
 				// after releasing it, without any -shm restoration.
@@ -834,7 +834,7 @@ func createContractTestSQLiteDB(t *testing.T, path string) {
 
 	now := time.Now().UTC().Format(time.RFC3339Nano)
 	// CTR-1 carries a future defer_until (RFC3339 with a non-UTC offset, as
-	// br writes via to_rfc3339()); CTR-2/3 leave it NULL.
+	// agl writes via to_rfc3339()); CTR-2/3 leave it NULL.
 	_, err = db.Exec(`
 		INSERT INTO issues (id, title, status, issue_type, updated_at, defer_until) VALUES
 		('CTR-1', 'First issue',  'open',   'task', ?, '2031-03-04T01:06:07-04:00'),
@@ -963,7 +963,7 @@ func TestSQLiteReader_OpensRelativePath(t *testing.T) {
 }
 
 func TestJSONLReader_EnforcesFusedCorruptionValidationAndCloseState(t *testing.T) {
-	t.Setenv("BV_ROBOT", "1")
+	t.Setenv("AGLV_ROBOT", "1")
 
 	// 1. Planted negative control A: high malformed rate (>10%) must fail via NewReader / JSONLReader.LoadIssues.
 	highErrPath := filepath.Join(t.TempDir(), "corrupt.jsonl")

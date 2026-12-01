@@ -10,8 +10,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Dicklesworthstone/beads_viewer/pkg/metrics"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/model"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/metrics"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/model"
 	json "github.com/goccy/go-json"
 )
 
@@ -156,9 +156,9 @@ func TestGraphStatsCacheBlob_SoAStoresNodesOnce(t *testing.T) {
 // version, or one whose embedded key does not match the lookup (filename
 // collision / foreign file), is treated as a miss and reaped — never served.
 func TestRobotDiskCache_VersionGate(t *testing.T) {
-	t.Setenv("BV_ROBOT", "1")
-	t.Setenv("BV_NO_CACHE", "")
-	t.Setenv("BV_CACHE_DIR", t.TempDir())
+	t.Setenv("AGLV_ROBOT", "1")
+	t.Setenv("AGLV_NO_CACHE", "")
+	t.Setenv("AGLV_CACHE_DIR", t.TempDir())
 	beadsDir := filepath.Join(t.TempDir(), ".beads")
 	if err := os.MkdirAll(beadsDir, 0o755); err != nil {
 		t.Fatal(err)
@@ -249,9 +249,9 @@ func TestExpandFloatIntNegativeIndexNoPanic(t *testing.T) {
 }
 
 func TestRobotDiskCacheRejectsStructurallyCorruptSoA(t *testing.T) {
-	t.Setenv("BV_ROBOT", "1")
+	t.Setenv("AGLV_ROBOT", "1")
 	cacheDir := t.TempDir()
-	t.Setenv("BV_CACHE_DIR", cacheDir)
+	t.Setenv("AGLV_CACHE_DIR", cacheDir)
 	beadsDir := filepath.Join(t.TempDir(), ".beads")
 	if err := os.MkdirAll(beadsDir, 0o755); err != nil {
 		t.Fatal(err)
@@ -313,9 +313,9 @@ func TestRobotDiskCacheRejectsStructurallyCorruptSoA(t *testing.T) {
 }
 
 func TestRobotDiskCacheRejectsIsolatedCompletedResultCorruption(t *testing.T) {
-	t.Setenv("BV_ROBOT", "1")
-	t.Setenv("BV_NO_CACHE", "")
-	t.Setenv("BV_CACHE_DIR", t.TempDir())
+	t.Setenv("AGLV_ROBOT", "1")
+	t.Setenv("AGLV_NO_CACHE", "")
+	t.Setenv("AGLV_CACHE_DIR", t.TempDir())
 	beadsDir := filepath.Join(t.TempDir(), ".beads")
 	if err := os.MkdirAll(beadsDir, 0o755); err != nil {
 		t.Fatal(err)
@@ -518,9 +518,9 @@ func TestCompletedCacheValidationRejectsNegativeBetweenness(t *testing.T) {
 }
 
 func TestRobotDiskCacheRejectsOversizedEntryBeforeDecode(t *testing.T) {
-	t.Setenv("BV_ROBOT", "1")
+	t.Setenv("AGLV_ROBOT", "1")
 	cacheDir := t.TempDir()
-	t.Setenv("BV_CACHE_DIR", cacheDir)
+	t.Setenv("AGLV_CACHE_DIR", cacheDir)
 	beadsDir := filepath.Join(t.TempDir(), ".beads")
 	if err := os.MkdirAll(beadsDir, 0o755); err != nil {
 		t.Fatal(err)
@@ -554,9 +554,9 @@ func TestRobotDiskCacheRejectsOversizedEntryBeforeDecode(t *testing.T) {
 }
 
 func TestRobotDiskCacheRunToCompletionSuppressesXFetch(t *testing.T) {
-	t.Setenv("BV_ROBOT", "1")
-	t.Setenv("BV_NO_CACHE", "")
-	t.Setenv("BV_CACHE_DIR", t.TempDir())
+	t.Setenv("AGLV_ROBOT", "1")
+	t.Setenv("AGLV_NO_CACHE", "")
+	t.Setenv("AGLV_CACHE_DIR", t.TempDir())
 	t.Setenv("BEADS_DB", "")
 	t.Setenv("BEADS_DIR", filepath.Join(t.TempDir(), "missing-beads-dir"))
 	t.Setenv(EnvSourceDateEpoch, "1234567890")
@@ -610,9 +610,9 @@ func TestRobotDiskCacheRunToCompletionSuppressesXFetch(t *testing.T) {
 }
 
 func TestPutRobotDiskCacheSkipsContendedWriter(t *testing.T) {
-	t.Setenv("BV_ROBOT", "1")
-	t.Setenv("BV_NO_CACHE", "")
-	t.Setenv("BV_CACHE_DIR", t.TempDir())
+	t.Setenv("AGLV_ROBOT", "1")
+	t.Setenv("AGLV_NO_CACHE", "")
+	t.Setenv("AGLV_CACHE_DIR", t.TempDir())
 	t.Setenv("BEADS_DB", "")
 	t.Setenv("BEADS_DIR", filepath.Join(t.TempDir(), "missing-beads-dir"))
 	t.Setenv(EnvSourceDateEpoch, "")

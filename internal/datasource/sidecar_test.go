@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Dicklesworthstone/beads_viewer/pkg/analysis"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/loader"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/analysis"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/loader"
 )
 
 const sidecarIssueA = `{"id":"bv-a","title":"alpha","status":"open","issue_type":"task","created_at":"2026-01-01T00:00:00Z","updated_at":"2026-01-02T00:00:00Z"}`
@@ -72,9 +72,9 @@ func captureStderr(t *testing.T, fn func()) string {
 var sidecarSet = map[string]string{
 	// br's sync base: a full, VALID, stale snapshot — the dangerous one.
 	"sync_base.jsonl": sidecarIssueA + "\n" + sidecarIssueB + "\n" + sidecarIssueC + "\n",
-	// bv's own sprint file: no _type, no title — used to print a loader warning.
+	// aglv's own sprint file: no _type, no title — used to print a loader warning.
 	"sprints.jsonl": `{"id":"sprint-1","name":"Sprint 1","start_date":"2026-01-01T00:00:00Z","end_date":"2026-01-14T00:00:00Z","bead_ids":["bv-a"]}` + "\n",
-	// bv's correlation feedback store.
+	// aglv's correlation feedback store.
 	"correlation_feedback.jsonl": `{"commit_sha":"abc","bead_id":"bv-a","type":"confirm"}` + "\n",
 	// bd sidecars.
 	"memories.jsonl":     `{"_type":"memory","id":"m1"}` + "\n",
@@ -134,7 +134,7 @@ func TestDiscoverSources_AllowlistNamesAreCandidates(t *testing.T) {
 }
 
 func TestLoadIssues_FresherSyncBaseDoesNotWin(t *testing.T) {
-	t.Setenv("BV_ROBOT", "1") // Robot loads stay quiet even with ignored merge artifacts.
+	t.Setenv("AGLV_ROBOT", "1") // Robot loads stay quiet even with ignored merge artifacts.
 	beads := writeSidecarFixture(t, sidecarSet)
 	wantHash := func() string {
 		clean, err := loader.LoadIssuesFromFileWithOptions(filepath.Join(beads, "issues.jsonl"), loader.ParseOptions{WarningHandler: func(string) {}})
@@ -189,7 +189,7 @@ func TestLoadIssues_CanonicalJSONLPrecedence(t *testing.T) {
 		{"sidecar_only", map[string]string{"sync_base.jsonl": sidecarIssueC + "\n"}, "", 0, true, 0},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			t.Setenv("BV_ROBOT", "1")
+			t.Setenv("AGLV_ROBOT", "1")
 			beads := t.TempDir()
 			for name, content := range tc.files {
 				path := filepath.Join(beads, name)
@@ -284,7 +284,7 @@ func TestLoadIssues_RejectedCandidateIsSilentSelectedStillWarns(t *testing.T) {
 	newer := time.Now().Add(time.Hour)
 	_ = os.Chtimes(badPath, newer, newer)
 
-	t.Setenv("BV_ROBOT", "")
+	t.Setenv("AGLV_ROBOT", "")
 	var got int
 	var loaded LoadResult
 	stderr := captureStderr(t, func() {
@@ -323,7 +323,7 @@ func TestLoadIssues_HonoursMaxLineSizeEnv(t *testing.T) {
 	}
 
 	t.Setenv(loader.MaxLineSizeEnvVar, "2")
-	t.Setenv("BV_ROBOT", "1") // keep the oversized-line warning out of the test output
+	t.Setenv("AGLV_ROBOT", "1") // keep the oversized-line warning out of the test output
 	loaded, err := LoadIssuesFromDir(beads)
 	got := loaded.Issues
 	if err != nil {
@@ -359,7 +359,7 @@ func TestMaxLineSizeFromEnv_Validation(t *testing.T) {
 	for raw, want := range cases {
 		t.Setenv(loader.MaxLineSizeEnvVar, raw)
 		if got := loader.MaxLineSizeFromEnv(); got != want {
-			t.Errorf("BV_MAX_LINE_SIZE_MB=%q -> %d, want %d", raw, got, want)
+			t.Errorf("AGLV_MAX_LINE_SIZE_MB=%q -> %d, want %d", raw, got, want)
 		}
 	}
 }

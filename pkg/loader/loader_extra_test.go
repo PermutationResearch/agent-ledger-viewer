@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Dicklesworthstone/beads_viewer/pkg/loader"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/loader"
 )
 
 func TestParseIssuesWithOptions_LineTooLong(t *testing.T) {

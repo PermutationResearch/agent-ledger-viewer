@@ -1,5 +1,5 @@
 // Package datasource provides intelligent multi-source data detection and selection
-// for beads_viewer. It discovers, validates, and selects the freshest valid source
+// for agent-ledger-viewer. It discovers, validates, and selects the freshest valid source
 // from SQLite databases, worktree JSONL files, and local JSONL files.
 package datasource
 
@@ -13,8 +13,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Dicklesworthstone/beads_viewer/internal/env"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/loader"
+	"github.com/PermutationResearch/agent-ledger-viewer/internal/env"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/loader"
 )
 
 // isIssueFileName reports whether a JSONL file name is one bv may load as the
@@ -465,7 +465,7 @@ func discoverLocalJSONLSources(beadsDir string, opts DiscoveryOptions) ([]DataSo
 		// Only the canonical issue-file names are candidates. Discovery picks
 		// the freshest candidate, so anything else that lives beside
 		// issues.jsonl — br's sync_base.jsonl (a full, valid, stale snapshot),
-		// bv's sprints.jsonl and correlation_feedback.jsonl, bd's memories and
+		// aglv's sprints.jsonl and correlation_feedback.jsonl, bd's memories and
 		// interactions files, merge artifacts, backups — must never compete:
 		// a fresher sync_base.jsonl silently replaced the whole issue set, and
 		// probing sprints.jsonl printed spurious loader warnings.

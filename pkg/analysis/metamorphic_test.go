@@ -16,10 +16,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Dicklesworthstone/beads_viewer/pkg/baseline"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/hooks"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/loader"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/model"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/baseline"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/hooks"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/loader"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/model"
 	"pgregory.net/rapid"
 )
 
@@ -936,7 +936,7 @@ func checkMR4StatusPartitionConservation(rt *rapid.T, mutantDeferredInBlocked bo
 		observedPlanBlocked = plan.TotalBlocked + plan.TotalDeferredOrParked
 	}
 
-	// Mirror cmd/bv --save-baseline and --check-drift readiness partition counts.
+	// Mirror cmd/aglv --save-baseline and --check-drift readiness partition counts.
 	bl := baseline.New(baseline.GraphStats{
 		NodeCount:       p.Total,
 		OpenCount:       p.NotClosed,

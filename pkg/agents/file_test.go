@@ -213,7 +213,7 @@ func TestUpdateBlurbInFile(t *testing.T) {
 	if count != 1 {
 		t.Errorf("Expected exactly 1 blurb marker, got %d", count)
 	}
-	if !strings.Contains(contentStr, "br ready") {
+	if !strings.Contains(contentStr, "agl ready") {
 		t.Error("Updated blurb should contain current content")
 	}
 }
@@ -920,7 +920,7 @@ func TestWriteReplacementRejectsConcurrentSymlinkRetarget(t *testing.T) {
 		t.Skipf("platform cannot atomically retarget a symlink: %v", err)
 	}
 
-	if err := locked.replace([]byte("bv replacement")); !errors.Is(err, errAgentFileChanged) {
+	if err := locked.replace([]byte("aglv replacement")); !errors.Is(err, errAgentFileChanged) {
 		t.Fatalf("replace error=%v, want symlink-change refusal", err)
 	}
 	got, err := os.ReadFile(secondTarget)
@@ -1000,7 +1000,7 @@ func TestWriteReplacementRejectsConcurrentByteChange(t *testing.T) {
 	if err := editor.Close(); err != nil {
 		t.Fatal(err)
 	}
-	if err := locked.replace([]byte("bv replacement")); !errors.Is(err, errAgentFileChanged) {
+	if err := locked.replace([]byte("aglv replacement")); !errors.Is(err, errAgentFileChanged) {
 		t.Fatalf("replace error=%v, want concurrent-change refusal", err)
 	}
 
@@ -1033,7 +1033,7 @@ func TestWriteReplacementRejectsConcurrentIdentityChange(t *testing.T) {
 	if err := os.Rename(editorPath, filePath); err != nil {
 		t.Skipf("platform does not permit replacing a locked destination: %v", err)
 	}
-	if err := locked.replace([]byte("bv replacement")); !errors.Is(err, errAgentFileChanged) {
+	if err := locked.replace([]byte("aglv replacement")); !errors.Is(err, errAgentFileChanged) {
 		t.Fatalf("replace error=%v, want destination-identity refusal", err)
 	}
 
@@ -1062,7 +1062,7 @@ func TestWriteReplacementRejectsHardLinkedFile(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer locked.close()
-	if err := locked.replace([]byte("bv replacement")); err == nil || !strings.Contains(err.Error(), "hard links") {
+	if err := locked.replace([]byte("aglv replacement")); err == nil || !strings.Contains(err.Error(), "hard links") {
 		t.Fatalf("replace error=%v, want hard-link refusal", err)
 	}
 
@@ -1133,7 +1133,7 @@ func TestEnsureBlurb(t *testing.T) {
 			t.Fatal(err)
 		}
 		got := string(content)
-		if !strings.Contains(got, "br update <id> --claim --json") || strings.Contains(got, "--status=in_progress") || NeedsUpdate(got) {
+		if !strings.Contains(got, "agl update <id> --claim --json") || strings.Contains(got, "--status=in_progress") || NeedsUpdate(got) {
 			t.Fatalf("v5 claim instructions were not refreshed: %s", got)
 		}
 		if !strings.Contains(got, "# My Instructions") || !strings.Contains(got, "Preserve my instructions.") || strings.Count(got, BlurbStartMarker) != 1 {

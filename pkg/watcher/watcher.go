@@ -10,7 +10,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/Dicklesworthstone/beads_viewer/internal/env"
+	"github.com/PermutationResearch/agent-ledger-viewer/internal/env"
 	"github.com/fsnotify/fsnotify"
 )
 
@@ -268,7 +268,7 @@ func (w *Watcher) Start() error {
 	w.fsType = FSTypeUnknown
 	w.clearSettleLocked()
 
-	if envBool("BV_FORCE_POLLING") || envBool("BV_FORCE_POLL") {
+	if envBool("AGLV_FORCE_POLLING") || envBool("AGLV_FORCE_POLL") {
 		w.forcePollEnv = true
 	}
 

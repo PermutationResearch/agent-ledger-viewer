@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # install_ps1_test.sh: proves install.ps1 fails closed. It builds a fake
-# release (a zip carrying bv.exe, checksums.txt, and the two GitHub API
+# release (a zip carrying aglv.exe, checksums.txt, and the two GitHub API
 # responses the script reads), serves it from a local HTTP server, and runs
-# the installer under pwsh with BV_INSTALL_API_URL / BV_INSTALL_DOWNLOAD_URL
+# the installer under pwsh with AGLV_INSTALL_API_URL / AGLV_INSTALL_DOWNLOAD_URL
 # pointed at that server:
-#   1. happy path installs bv.exe into -InstallDir and exits 0;
+#   1. happy path installs aglv.exe into -InstallDir and exits 0;
 #   2. a tampered checksums.txt aborts with exit 1 and installs nothing;
 #   3. a release without checksums.txt aborts with exit 1.
 # It also extracts the production version-check function and runs real local
@@ -134,15 +134,15 @@ cleanup() {
 trap cleanup EXIT
 
 tag="v0.0.1"
-asset="bv_0.0.1_windows_amd64.zip"
+asset="aglv_0.0.1_windows_amd64.zip"
 site="$tmp/site"
 mkdir -p "$site/api/releases/tags" "$site/dl/$tag" "$site/dl-nochecksums/$tag"
 
-# The "binary": a marker file named bv.exe (never executed off Windows).
+# The "binary": a marker file named aglv.exe (never executed off Windows).
 python3 - "$site/dl/$tag/$asset" <<'PY'
 import sys, zipfile
 with zipfile.ZipFile(sys.argv[1], "w") as z:
-    z.writestr("bv.exe", "fake bv binary for install.ps1 test\n")
+    z.writestr("aglv.exe", "fake aglv binary for install.ps1 test\n")
 PY
 sha="$(sha256sum "$site/dl/$tag/$asset" | cut -d' ' -f1)"
 printf '%s  %s\n' "$sha" "$asset" > "$site/dl/$tag/checksums.txt"
@@ -185,7 +185,7 @@ run_installer() {
   # run_installer <name> <expected-exit> <api-path> <download-path> <install-dir>
   local name="$1" want="$2" api="$3" dl="$4" dir="$5" rc=0
   set +e
-  out="$(BV_INSTALL_API_URL="http://127.0.0.1:$port/$api" BV_INSTALL_DOWNLOAD_URL="http://127.0.0.1:$port/$dl" \
+  out="$(AGLV_INSTALL_API_URL="http://127.0.0.1:$port/$api" AGLV_INSTALL_DOWNLOAD_URL="http://127.0.0.1:$port/$dl" \
     "$pwsh" -NoLogo -NonInteractive -File "$root/install.ps1" -InstallDir "$dir" -NoPathUpdate 2>&1)"
   rc=$?
   set -e
@@ -198,25 +198,25 @@ run_installer() {
 
 # 1. Happy path.
 run_installer "happy path installs" 0 api dl "$tmp/install-ok"
-if [ ! -f "$tmp/install-ok/bv.exe" ]; then echo "FAIL: bv.exe missing after happy path"; fail=1; fi
+if [ ! -f "$tmp/install-ok/aglv.exe" ]; then echo "FAIL: aglv.exe missing after happy path"; fail=1; fi
 
 # 2. Tampered checksum: flip the recorded hash.
 printf '%s  %s\n' "$(echo "$sha" | tr '0-9a-f' '1-9a-f0')" "$asset" > "$site/dl/$tag/checksums.txt"
 run_installer "tampered checksum aborts" 1 api dl "$tmp/install-tampered"
-if [ -e "$tmp/install-tampered/bv.exe" ]; then echo "FAIL: tampered archive was installed"; fail=1; fi
+if [ -e "$tmp/install-tampered/aglv.exe" ]; then echo "FAIL: tampered archive was installed"; fail=1; fi
 printf '%s  %s\n' "$sha" "$asset" > "$site/dl/$tag/checksums.txt"
 
 # 3. Release without checksums.txt.
 run_installer "missing checksums.txt aborts" 1 api-nochecksums dl-nochecksums "$tmp/install-nochecksums"
-if [ -e "$tmp/install-nochecksums/bv.exe" ]; then echo "FAIL: unverified archive was installed"; fail=1; fi
+if [ -e "$tmp/install-nochecksums/aglv.exe" ]; then echo "FAIL: unverified archive was installed"; fail=1; fi
 
 # 4. Explicit -Version pins the tag (no latest lookup needed).
 set +e
-out="$(BV_INSTALL_API_URL="http://127.0.0.1:$port/api" BV_INSTALL_DOWNLOAD_URL="http://127.0.0.1:$port/dl" \
+out="$(AGLV_INSTALL_API_URL="http://127.0.0.1:$port/api" AGLV_INSTALL_DOWNLOAD_URL="http://127.0.0.1:$port/dl" \
   "$pwsh" -NoLogo -NonInteractive -File "$root/install.ps1" -Version 0.0.1 -InstallDir "$tmp/install-pinned" -NoPathUpdate 2>&1)"
 rc=$?
 set -e
-if [ "$rc" -eq 0 ] && [ -f "$tmp/install-pinned/bv.exe" ]; then echo "ok: -Version 0.0.1 installs (exit 0)"; else echo "FAIL: -Version path exited $rc"; echo "$out" | tail -5; fail=1; fi
+if [ "$rc" -eq 0 ] && [ -f "$tmp/install-pinned/aglv.exe" ]; then echo "ok: -Version 0.0.1 installs (exit 0)"; else echo "FAIL: -Version path exited $rc"; echo "$out" | tail -5; fail=1; fi
 
 # 4b. GITHUB_TOKEN Authorization header, 401 unauthenticated fallback, and single /releases/latest fetch (0 /releases/tags/<tag> hits).
 if ! python3 - "$pwsh" "$root/install.ps1" "$tmp" "$site/dl/$tag/$asset" "$site/dl/$tag/checksums.txt" "$tag" "$asset" <<'PY'
@@ -275,8 +275,8 @@ try:
     requests_log.clear()
     env = dict(os.environ,
                GITHUB_TOKEN="ghs_valid_ps1",
-               BV_INSTALL_API_URL=f"http://127.0.0.1:{port}/api",
-               BV_INSTALL_DOWNLOAD_URL=f"http://127.0.0.1:{port}/dl")
+               AGLV_INSTALL_API_URL=f"http://127.0.0.1:{port}/api",
+               AGLV_INSTALL_DOWNLOAD_URL=f"http://127.0.0.1:{port}/dl")
     r = subprocess.run([pwsh, "-NoLogo", "-NonInteractive", "-File", installer,
                         "-InstallDir", str(scratch / "install-auth"), "-NoPathUpdate"],
                        env=env, capture_output=True, text=True)
@@ -292,8 +292,8 @@ try:
     requests_log.clear()
     env401 = dict(os.environ,
                   GH_TOKEN="ghs_expired_ps1",
-                  BV_INSTALL_API_URL=f"http://127.0.0.1:{port}/api-401",
-                  BV_INSTALL_DOWNLOAD_URL=f"http://127.0.0.1:{port}/dl")
+                  AGLV_INSTALL_API_URL=f"http://127.0.0.1:{port}/api-401",
+                  AGLV_INSTALL_DOWNLOAD_URL=f"http://127.0.0.1:{port}/dl")
     env401.pop("GITHUB_TOKEN", None)
     r2 = subprocess.run([pwsh, "-NoLogo", "-NonInteractive", "-File", installer,
                          "-InstallDir", str(scratch / "install-401-fallback"), "-NoPathUpdate"],
@@ -308,8 +308,8 @@ try:
     closed_sock = subprocess.check_output([sys.executable, "-c", "import socket; s=socket.socket(); s.bind(('127.0.0.1',0)); print(s.getsockname()[1]); s.close()"], text=True).strip()
     env_transport = dict(os.environ,
                          GITHUB_TOKEN="  ghs_transport_err  ",
-                         BV_INSTALL_API_URL=f"http://127.0.0.1:{closed_sock}/api",
-                         BV_INSTALL_DOWNLOAD_URL=f"http://127.0.0.1:{port}/dl")
+                         AGLV_INSTALL_API_URL=f"http://127.0.0.1:{closed_sock}/api",
+                         AGLV_INSTALL_DOWNLOAD_URL=f"http://127.0.0.1:{port}/dl")
     r3 = subprocess.run([pwsh, "-NoLogo", "-NonInteractive", "-File", installer,
                          "-InstallDir", str(scratch / "install-transport-err"), "-NoPathUpdate"],
                         env=env_transport, capture_output=True, text=True)
@@ -373,21 +373,21 @@ def operation_timing_errors(elapsed, timed_out):
     return []
 
 cases = [
-    ("version-success", "print('bv v0.0.1', flush=True)", 0, ["version accepted"], False),
+    ("version-success", "print('aglv v0.0.1', flush=True)", 0, ["version accepted"], False),
     ("version-robot-env-scrubbed",
-     "if os.environ.get('BV_ROBOT') or os.environ.get('BV_OUTPUT_FORMAT') or os.environ.get('TOON_DEFAULT_FORMAT'):\n"
-     "    print('{\"tool\":\"bv\",\"version\":\"v0.0.1\"}', flush=True)\n"
+     "if os.environ.get('AGLV_ROBOT') or os.environ.get('AGLV_OUTPUT_FORMAT') or os.environ.get('TOON_DEFAULT_FORMAT'):\n"
+     "    print('{\"tool\":\"aglv\",\"version\":\"v0.0.1\"}', flush=True)\n"
      "else:\n"
-     "    print('bv v0.0.1', flush=True)", 0, ["version accepted"], False),
-    ("version-mismatch", "print('bv v0.0.2', flush=True)", 1, ["expected v0.0.1"], False),
+     "    print('aglv v0.0.1', flush=True)", 0, ["version accepted"], False),
+    ("version-mismatch", "print('aglv v0.0.2', flush=True)", 1, ["expected v0.0.1"], False),
     ("version-nonzero", "print('nonzero diagnostic', file=sys.stderr, flush=True)\nsys.exit(7)", 1,
      ["exited with code 7", "nonzero diagnostic"], False),
-    ("version-oversized", "print('bv v0.0.1' + ' ' * 65536, flush=True)", 1,
+    ("version-oversized", "print('aglv v0.0.1' + ' ' * 65536, flush=True)", 1,
      ["Unexpected --version output"], False),
     # Sleeping between 1024-character chunks cannot drain this finite burst
     # within the execution/drain deadlines. Ready reads must make progress.
     ("version-stderr-burst", "print('x' * (1024 * 1024), file=sys.stderr, flush=True)\n"
-     "print('bv v0.0.1', flush=True)", 0, ["version accepted"], False),
+     "print('aglv v0.0.1', flush=True)", 0, ["version accepted"], False),
     ("timeout-diagnostics", "print('timeout stdout marker', flush=True)\n"
      "print('timeout stderr marker', file=sys.stderr, flush=True)\ntime.sleep(30)", 1,
      ["timed out", "timeout stdout marker", "timeout stderr marker"], True),
@@ -399,11 +399,11 @@ cases = [
      "print('inherited stderr marker', file=sys.stderr, flush=True)\ntime.sleep(30)", 1,
      ["timed out", "inherited stdout marker", "inherited stderr marker", "incomplete"], True),
     ("exited-inherited-pipes", "subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(30)'])\n"
-     "print('bv v0.0.1', flush=True)\nprint('exited stderr marker', file=sys.stderr, flush=True)", 1,
-     ["incomplete", "bv v0.0.1", "exited stderr marker"], False),
+     "print('aglv v0.0.1', flush=True)\nprint('exited stderr marker', file=sys.stderr, flush=True)", 1,
+     ["incomplete", "aglv v0.0.1", "exited stderr marker"], False),
     # A real slow operation must still fail the unchanged five-second check,
     # even though PowerShell startup and AST extraction are measured separately.
-    ("slow-version-timing-control", "time.sleep(6)\nprint('bv v0.0.1', flush=True)", 0,
+    ("slow-version-timing-control", "time.sleep(6)\nprint('aglv v0.0.1', flush=True)", 0,
      ["version accepted"], False),
 ]
 failed = False
@@ -415,7 +415,7 @@ for name, body, expected, markers, timed_out in cases:
     candidate.chmod(0o700)
     timing_file = scratch / (name + '.seconds')
     started = time.monotonic()
-    case_env = dict(os.environ, BV_ROBOT="1", BV_OUTPUT_FORMAT="json", TOON_DEFAULT_FORMAT="toon")
+    case_env = dict(os.environ, AGLV_ROBOT="1", AGLV_OUTPUT_FORMAT="json", TOON_DEFAULT_FORMAT="toon")
     process = subprocess.Popen([pwsh, '-NoLogo', '-NoProfile', '-NonInteractive', '-File', str(probe),
                                 '-Installer', installer, '-Binary', str(candidate), '-TimingFile', str(timing_file)],
                                env=case_env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, start_new_session=True)
@@ -511,7 +511,7 @@ foreach ($name in @('Fail', 'Write-Info', 'Test-GoVersion', 'Get-SourceToolchain
 }
 $expected = Get-SourceToolchain $ModuleFile
 Write-Output "selected=$expected"
-Assert-SourceToolchain @("C:\path with spaces\bv.exe: $BuildVersion") $expected
+Assert-SourceToolchain @("C:\path with spaces\aglv.exe: $BuildVersion") $expected
 ''')
 toolchain_cases = [
     ('canonical-go', 'go 1.26.11\n', 'go1.26.11', 0, 'selected=go1.26.11'),

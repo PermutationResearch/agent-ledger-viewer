@@ -1,12 +1,12 @@
 #Requires -Version 5.1
 <#
 .SYNOPSIS
-    Install beads_viewer (bv) on Windows from a checksum-verified release archive.
+    Install agent-ledger-viewer (aglv) on Windows from a checksum-verified release archive.
 .DESCRIPTION
     Resolves a release tag (latest by default, or -Version), downloads the
     matching bv_<version>_windows_amd64.zip and the release's checksums.txt,
     verifies the archive's SHA-256 with Get-FileHash, and only then extracts
-    bv.exe into the install directory. Any missing or mismatching checksum
+    aglv.exe into the install directory. Any missing or mismatching checksum
     aborts the install: nothing unverified is ever written to the install
     directory. Go is not required.
 
@@ -18,7 +18,7 @@
 .PARAMETER Version
     Release tag to install, e.g. v0.26.1. Default: the latest GitHub release.
 .PARAMETER InstallDir
-    Where bv.exe is placed. Default: %LOCALAPPDATA%\Programs\bv.
+    Where aglv.exe is placed. Default: %LOCALAPPDATA%\Programs\aglv.
 .PARAMETER FromSource
     Build the verified tagged checkout with -mod=vendor instead of downloading
     a release archive. This includes the checkout's local dependency repairs.
@@ -26,10 +26,10 @@
     Do not add the install directory to the user PATH.
 .EXAMPLE
     # Pin the script to a commit rather than piping `main` (see README):
-    irm https://raw.githubusercontent.com/Dicklesworthstone/beads_viewer/<commit>/install.ps1 -OutFile install.ps1
+    irm https://raw.githubusercontent.com/PermutationResearch/agent-ledger-viewer/<commit>/install.ps1 -OutFile install.ps1
     .\install.ps1 -Version v0.26.1
 .NOTES
-    BV_INSTALL_API_URL, BV_INSTALL_DOWNLOAD_URL and BV_INSTALL_SOURCE_URL
+    AGLV_INSTALL_API_URL, AGLV_INSTALL_DOWNLOAD_URL and AGLV_INSTALL_SOURCE_URL
     override the GitHub API, download and Git source locations for isolated
     installer tests. Leave them unset for official installs.
 #>
@@ -46,14 +46,14 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
 $REPO_OWNER = "Dicklesworthstone"
-$REPO_NAME = "beads_viewer"
+$REPO_NAME = "agent-ledger-viewer"
 $MODULE = "github.com/$REPO_OWNER/$REPO_NAME"
-$BIN_NAME = "bv"
+$BIN_NAME = "aglv"
 $MIN_GO_VERSION = "1.26.11"
 
-$apiBase = if ($env:BV_INSTALL_API_URL) { $env:BV_INSTALL_API_URL.TrimEnd('/') } else { "https://api.github.com/repos/$REPO_OWNER/$REPO_NAME" }
-$downloadBase = if ($env:BV_INSTALL_DOWNLOAD_URL) { $env:BV_INSTALL_DOWNLOAD_URL.TrimEnd('/') } else { "https://github.com/$REPO_OWNER/$REPO_NAME/releases/download" }
-$sourceUrl = if ($env:BV_INSTALL_SOURCE_URL) { $env:BV_INSTALL_SOURCE_URL } else { "https://github.com/$REPO_OWNER/$REPO_NAME.git" }
+$apiBase = if ($env:AGLV_INSTALL_API_URL) { $env:AGLV_INSTALL_API_URL.TrimEnd('/') } else { "https://api.github.com/repos/$REPO_OWNER/$REPO_NAME" }
+$downloadBase = if ($env:AGLV_INSTALL_DOWNLOAD_URL) { $env:AGLV_INSTALL_DOWNLOAD_URL.TrimEnd('/') } else { "https://github.com/$REPO_OWNER/$REPO_NAME/releases/download" }
+$sourceUrl = if ($env:AGLV_INSTALL_SOURCE_URL) { $env:AGLV_INSTALL_SOURCE_URL } else { "https://github.com/$REPO_OWNER/$REPO_NAME.git" }
 
 function Write-Info { param([string]$Message) Write-Host "==> " -ForegroundColor Blue -NoNewline; Write-Host $Message }
 function Write-Success { param([string]$Message) Write-Host "==> " -ForegroundColor Green -NoNewline; Write-Host $Message }
@@ -181,7 +181,7 @@ function Assert-BinaryVersion {
     $start.CreateNoWindow = $true
     $start.RedirectStandardOutput = $true
     $start.RedirectStandardError = $true
-    foreach ($envKey in @('BV_ROBOT', 'BV_OUTPUT_FORMAT', 'TOON_DEFAULT_FORMAT')) {
+    foreach ($envKey in @('AGLV_ROBOT', 'AGLV_OUTPUT_FORMAT', 'TOON_DEFAULT_FORMAT')) {
         if ($start.PSObject.Properties['Environment'] -and $null -ne $start.Environment) {
             [void]$start.Environment.Remove($envKey)
         }
@@ -279,7 +279,7 @@ function Assert-BinaryVersion {
         if (-not $streams[0].Done -or -not $streams[1].Done -or $streams[0].ReadFailed -or $streams[1].ReadFailed) {
             Fail "Could not read complete --version output; existing installation was not changed`n$diagnostic"
         }
-        if ($streams[0].Truncated -or $reported -notmatch '^bv\s+(v?\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?)$') {
+        if ($streams[0].Truncated -or $reported -notmatch '^aglv\s+(v?\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?)$') {
             Fail "Unexpected --version output from downloaded binary; existing installation was not changed"
         }
         if ($Matches[1].TrimStart('v') -cne $Tag.TrimStart('v')) {
@@ -535,7 +535,7 @@ function Main {
 
     if (Test-IsWindowsHost) {
         $savedVerEnv = @{}
-        foreach ($k in @('BV_ROBOT', 'BV_OUTPUT_FORMAT', 'TOON_DEFAULT_FORMAT')) {
+        foreach ($k in @('AGLV_ROBOT', 'AGLV_OUTPUT_FORMAT', 'TOON_DEFAULT_FORMAT')) {
             $savedVerEnv[$k] = [Environment]::GetEnvironmentVariable($k, 'Process')
             [Environment]::SetEnvironmentVariable($k, $null, 'Process')
         }

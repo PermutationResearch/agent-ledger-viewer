@@ -170,21 +170,21 @@ func TestAppendToIgnoreFile(t *testing.T) {
 			name:            "new file",
 			existingContent: "",
 			pattern:         ".bv/",
-			wantContains:    []string{"# bv (beads viewer)", ".bv/"},
+			wantContains:    []string{"# aglv (Agent Ledger viewer)", ".bv/"},
 			wantPrefix:      "#", // should start with comment, not blank line
 		},
 		{
 			name:            "existing file with newline",
 			existingContent: "node_modules/\n",
 			pattern:         ".bv/",
-			wantContains:    []string{"node_modules/", "# bv (beads viewer)", ".bv/"},
+			wantContains:    []string{"node_modules/", "# aglv (Agent Ledger viewer)", ".bv/"},
 			wantPrefix:      "node_modules/",
 		},
 		{
 			name:            "existing file without trailing newline",
 			existingContent: "node_modules/",
 			pattern:         ".bv/",
-			wantContains:    []string{"node_modules/", "# bv (beads viewer)", ".bv/"},
+			wantContains:    []string{"node_modules/", "# aglv (Agent Ledger viewer)", ".bv/"},
 			wantPrefix:      "node_modules/",
 		},
 	}
@@ -320,7 +320,7 @@ func TestEnsureBVIgnored(t *testing.T) {
 		}
 
 		exclude := readFileOrEmpty(t, excludePath)
-		if strings.Contains(exclude, "# bv (beads viewer)") {
+		if strings.Contains(exclude, "# aglv (Agent Ledger viewer)") {
 			t.Errorf("should not append when exclude already covers .bv, got:\n%s", exclude)
 		}
 		if _, err := os.Stat(filepath.Join(tmpDir, ".gitignore")); !os.IsNotExist(err) {
@@ -345,7 +345,7 @@ func TestEnsureBVIgnored(t *testing.T) {
 		}
 	})
 
-	t.Run("BV_NO_GITIGNORE opts out of all writes", func(t *testing.T) {
+	t.Run("AGLV_NO_GITIGNORE opts out of all writes", func(t *testing.T) {
 		isolateIgnoreEnv(t)
 		t.Setenv(NoGitignoreEnvVar, "1")
 		tmpDir := t.TempDir()

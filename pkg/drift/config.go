@@ -8,7 +8,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/Dicklesworthstone/beads_viewer/pkg/analysis"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/analysis"
 	"gopkg.in/yaml.v3"
 )
 
@@ -249,7 +249,7 @@ func SaveConfig(projectDir string, config *Config) error {
 	}
 
 	// Add header comment
-	header := "# Drift detection thresholds\n# See: bv --help for drift detection options\n\n"
+	header := "# Drift detection thresholds\n# See: aglv --help for drift detection options\n\n"
 	content := header + string(data)
 
 	if err := os.WriteFile(path, []byte(content), 0644); err != nil {

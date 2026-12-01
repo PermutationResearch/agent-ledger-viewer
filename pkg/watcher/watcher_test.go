@@ -122,8 +122,8 @@ func TestWatcher_SQLiteWALCommits(t *testing.T) {
 		{"polling", "selected.SQLITE", true},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			t.Setenv("BV_FORCE_POLL", "")
-			t.Setenv("BV_FORCE_POLLING", "")
+			t.Setenv("AGLV_FORCE_POLL", "")
+			t.Setenv("AGLV_FORCE_POLLING", "")
 			path := filepath.Join(t.TempDir(), tc.file)
 			db, err := sql.Open("sqlite", path)
 			if err != nil {
@@ -343,7 +343,7 @@ func TestWatcher_ChangedChannel(t *testing.T) {
 }
 
 func TestWatcher_EnvForcePolling(t *testing.T) {
-	t.Setenv("BV_FORCE_POLLING", "1")
+	t.Setenv("AGLV_FORCE_POLLING", "1")
 
 	tmpDir := t.TempDir()
 	tmpFile := filepath.Join(tmpDir, "test.jsonl")
@@ -364,7 +364,7 @@ func TestWatcher_EnvForcePolling(t *testing.T) {
 	defer w.Stop()
 
 	if !w.IsPolling() {
-		t.Fatal("expected watcher to be in polling mode when BV_FORCE_POLLING is set")
+		t.Fatal("expected watcher to be in polling mode when AGLV_FORCE_POLLING is set")
 	}
 }
 
@@ -1013,8 +1013,8 @@ func TestDetectFilesystemType_NonExistentPath(t *testing.T) {
 }
 
 func TestWatcher_EnvForcePoll(t *testing.T) {
-	// Test BV_FORCE_POLL (alternative env var)
-	t.Setenv("BV_FORCE_POLL", "true")
+	// Test AGLV_FORCE_POLL (alternative env var)
+	t.Setenv("AGLV_FORCE_POLL", "true")
 
 	tmpDir := t.TempDir()
 	tmpFile := filepath.Join(tmpDir, "test.jsonl")
@@ -1035,7 +1035,7 @@ func TestWatcher_EnvForcePoll(t *testing.T) {
 	defer w.Stop()
 
 	if !w.IsPolling() {
-		t.Fatal("expected watcher to be in polling mode when BV_FORCE_POLL is set")
+		t.Fatal("expected watcher to be in polling mode when AGLV_FORCE_POLL is set")
 	}
 }
 
@@ -1091,8 +1091,8 @@ func TestWatcher_RecordStatDetectsInodeChangeSameSizeMtime(t *testing.T) {
 }
 
 func TestWatcher_FsnotifyTransientJSONLTruncateSettles(t *testing.T) {
-	t.Setenv("BV_FORCE_POLL", "")
-	t.Setenv("BV_FORCE_POLLING", "")
+	t.Setenv("AGLV_FORCE_POLL", "")
+	t.Setenv("AGLV_FORCE_POLLING", "")
 
 	path := filepath.Join(t.TempDir(), "issues.jsonl")
 	if err := os.WriteFile(path, []byte("{\"id\":\"bv-1\"}\n"), 0o644); err != nil {
@@ -1181,25 +1181,25 @@ func TestWatcher_EnvPollIntervalDurationAndMillis(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	t.Setenv("BV_POLL_INTERVAL", "175ms")
+	t.Setenv("AGLV_POLL_INTERVAL", "175ms")
 	wDur, err := NewWatcher(tmpFile)
 	if err != nil {
 		t.Fatal(err)
 	}
 	if got := wDur.PollInterval(); got != 175*time.Millisecond {
-		t.Fatalf("BV_POLL_INTERVAL=175ms -> PollInterval() = %v, want 175ms", got)
+		t.Fatalf("AGLV_POLL_INTERVAL=175ms -> PollInterval() = %v, want 175ms", got)
 	}
 
-	t.Setenv("BV_POLL_INTERVAL", "325")
+	t.Setenv("AGLV_POLL_INTERVAL", "325")
 	wMs, err := NewWatcher(tmpFile)
 	if err != nil {
 		t.Fatal(err)
 	}
 	if got := wMs.PollInterval(); got != 325*time.Millisecond {
-		t.Fatalf("BV_POLL_INTERVAL=325 -> PollInterval() = %v, want 325ms", got)
+		t.Fatalf("AGLV_POLL_INTERVAL=325 -> PollInterval() = %v, want 325ms", got)
 	}
 
-	// Explicit WithPollInterval option overrides BV_POLL_INTERVAL.
+	// Explicit WithPollInterval option overrides AGLV_POLL_INTERVAL.
 	wExplicit, err := NewWatcher(tmpFile, WithPollInterval(600*time.Millisecond))
 	if err != nil {
 		t.Fatal(err)
@@ -1210,8 +1210,8 @@ func TestWatcher_EnvPollIntervalDurationAndMillis(t *testing.T) {
 }
 
 func TestWatcher_SymlinkedSQLiteAndWALInFsnotifyAndPollingModes(t *testing.T) {
-	t.Setenv("BV_FORCE_POLL", "")
-	t.Setenv("BV_FORCE_POLLING", "")
+	t.Setenv("AGLV_FORCE_POLL", "")
+	t.Setenv("AGLV_FORCE_POLLING", "")
 
 	for _, forcePoll := range []bool{false, true} {
 		modeName := "fsnotify"
@@ -1293,8 +1293,8 @@ func TestWatcher_SymlinkedSQLiteAndWALInFsnotifyAndPollingModes(t *testing.T) {
 }
 
 func TestWatcher_AtomicSymlinkReplacementAndRetargeting(t *testing.T) {
-	t.Setenv("BV_FORCE_POLL", "")
-	t.Setenv("BV_FORCE_POLLING", "")
+	t.Setenv("AGLV_FORCE_POLL", "")
+	t.Setenv("AGLV_FORCE_POLLING", "")
 
 	for _, forcePoll := range []bool{false, true} {
 		modeName := "fsnotify"

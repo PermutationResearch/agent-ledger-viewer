@@ -22,10 +22,10 @@ func TestExportContextToEnv(t *testing.T) {
 	env := ctx.ToEnv()
 
 	expected := map[string]string{
-		"BV_EXPORT_PATH":   "/tmp/export.md",
-		"BV_EXPORT_FORMAT": "markdown",
-		"BV_ISSUE_COUNT":   "42",
-		"BV_TIMESTAMP":     "2025-11-30T10:30:00Z",
+		"AGLV_EXPORT_PATH":   "/tmp/export.md",
+		"AGLV_EXPORT_FORMAT": "markdown",
+		"AGLV_ISSUE_COUNT":   "42",
+		"AGLV_TIMESTAMP":     "2025-11-30T10:30:00Z",
 	}
 
 	for _, e := range env {
@@ -296,9 +296,9 @@ func TestExecutorHookTimeout(t *testing.T) {
 }
 
 func TestExecutorEnvironmentVariables(t *testing.T) {
-	command := "echo $BV_EXPORT_PATH $BV_ISSUE_COUNT"
+	command := "echo $AGLV_EXPORT_PATH $AGLV_ISSUE_COUNT"
 	if runtime.GOOS == "windows" {
-		command = "echo %BV_EXPORT_PATH% %BV_ISSUE_COUNT%"
+		command = "echo %AGLV_EXPORT_PATH% %AGLV_ISSUE_COUNT%"
 	}
 	config := &Config{
 		Hooks: HooksByPhase{
@@ -378,15 +378,15 @@ func TestExecutorCustomEnvExpansion(t *testing.T) {
 func TestExecutorScrubsCredentialEnvVars(t *testing.T) {
 	// Credential-looking vars must NOT reach hook subprocesses by default,
 	// since hooks come from project-controlled .bv/hooks.yaml.
-	t.Setenv("BV_TEST_GITHUB_TOKEN", "supersecret")
-	t.Setenv("BV_TEST_AWS_SECRET_THING", "alsosecret")
+	t.Setenv("AGLV_TEST_GITHUB_TOKEN", "supersecret")
+	t.Setenv("AGLV_TEST_AWS_SECRET_THING", "alsosecret")
 
 	config := &Config{
 		Hooks: HooksByPhase{
 			PreExport: []Hook{
 				{
 					Name:    "scrub-test",
-					Command: hookEnvEcho("BV_TEST_GITHUB_TOKEN", "BV_TEST_AWS_SECRET_THING"),
+					Command: hookEnvEcho("AGLV_TEST_GITHUB_TOKEN", "AGLV_TEST_AWS_SECRET_THING"),
 					Timeout: 5 * time.Second,
 					OnError: "fail",
 				},
@@ -423,28 +423,28 @@ func hookEnvEcho(keys ...string) string {
 }
 
 func TestExecutorCredentialGrantRequiresInvokingUser(t *testing.T) {
-	t.Setenv("BV_TEST_REGRANT_TOKEN", "granted")
-	t.Setenv("BV_TEST_OTHER_SECRET", "withheld")
+	t.Setenv("AGLV_TEST_REGRANT_TOKEN", "granted")
+	t.Setenv("AGLV_TEST_OTHER_SECRET", "withheld")
 	for _, tc := range []struct {
 		name   string
 		grants []string
 		want   string
 	}{
 		{name: "project env cannot regrant", want: "[][][][]"},
-		{name: "granting alias cannot recover source", grants: []string{"BV_TEST_A_ALIAS"}, want: "[][][][]"},
-		{name: "explicit source grant", grants: []string{"BV_TEST_REGRANT_TOKEN"}, want: "[granted][granted][granted][]"},
+		{name: "granting alias cannot recover source", grants: []string{"AGLV_TEST_A_ALIAS"}, want: "[][][][]"},
+		{name: "explicit source grant", grants: []string{"AGLV_TEST_REGRANT_TOKEN"}, want: "[granted][granted][granted][]"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			config := &Config{Hooks: HooksByPhase{PreExport: []Hook{{
 				Name:    "credential-grant",
-				Command: hookEnvEcho("BV_TEST_REGRANT_TOKEN", "BV_TEST_A_ALIAS", "BV_TEST_B_CHAIN", "BV_TEST_Z_OTHER"),
+				Command: hookEnvEcho("AGLV_TEST_REGRANT_TOKEN", "AGLV_TEST_A_ALIAS", "AGLV_TEST_B_CHAIN", "AGLV_TEST_Z_OTHER"),
 				Timeout: 5 * time.Second,
 				OnError: "fail",
 				Env: map[string]string{
-					"BV_TEST_REGRANT_TOKEN": "${BV_TEST_REGRANT_TOKEN}",
-					"BV_TEST_A_ALIAS":       "${BV_TEST_REGRANT_TOKEN}",
-					"BV_TEST_B_CHAIN":       "${BV_TEST_A_ALIAS}",
-					"BV_TEST_Z_OTHER":       "${BV_TEST_OTHER_SECRET}",
+					"AGLV_TEST_REGRANT_TOKEN": "${AGLV_TEST_REGRANT_TOKEN}",
+					"AGLV_TEST_A_ALIAS":       "${AGLV_TEST_REGRANT_TOKEN}",
+					"AGLV_TEST_B_CHAIN":       "${AGLV_TEST_A_ALIAS}",
+					"AGLV_TEST_Z_OTHER":       "${AGLV_TEST_OTHER_SECRET}",
 				},
 			}}}}
 			executor := newApprovedExecutor(t, config, ExportContext{}, tc.grants...)
@@ -464,7 +464,7 @@ func TestExecutorCredentialGrantRequiresInvokingUser(t *testing.T) {
 
 func TestHookEnvironmentWithholdsAllCredentialNames(t *testing.T) {
 	for _, windows := range []bool{false, true} {
-		for _, name := range []string{"GITHUB_TOKEN", "GH_TOKEN", "AWS_SECRET_ACCESS_KEY", "AWS_ACCESS_KEY_ID", "SSH_AUTH_SOCK", "NPM_API_KEY", "my_password", "DB_Passwd", "GCP_CREDENTIALS_JSON", "SOME_PRIVATE_KEY", "OPENAI_APIKEY", "DATABASE_URL", "PIP_INDEX_URL", "BV_PLAIN_DSN"} {
+		for _, name := range []string{"GITHUB_TOKEN", "GH_TOKEN", "AWS_SECRET_ACCESS_KEY", "AWS_ACCESS_KEY_ID", "SSH_AUTH_SOCK", "NPM_API_KEY", "my_password", "DB_Passwd", "GCP_CREDENTIALS_JSON", "SOME_PRIVATE_KEY", "OPENAI_APIKEY", "DATABASE_URL", "PIP_INDEX_URL", "AGLV_PLAIN_DSN"} {
 			parent := []string{name + "=fake-credential-sentinel"}
 			env, err := buildHookEnvironment(parent, nil, map[string]string{"ALIAS": "${" + name + "}"}, nil, windows)
 			if err != nil {

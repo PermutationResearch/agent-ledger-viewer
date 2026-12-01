@@ -13,8 +13,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/Dicklesworthstone/beads_viewer/pkg/metrics"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/xfetch"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/metrics"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/xfetch"
 	"golang.org/x/sync/singleflight"
 )
 

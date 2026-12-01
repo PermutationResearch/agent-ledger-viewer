@@ -9,7 +9,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Dicklesworthstone/beads_viewer/internal/env"
+	"github.com/PermutationResearch/agent-ledger-viewer/internal/env"
 	json "github.com/goccy/go-json"
 )
 
@@ -21,7 +21,7 @@ import (
 //   - primeBatch fetches each status-change commit's (file list, line stats) via
 //     two batched `git log` invocations over EVERY requested SHA. Process-local
 //     memoization (fileCache/statCache/batchedSHAs) avoids re-forking within one
-//     process, but a fresh `bv --robot-triage` after a single new commit re-runs
+//     process, but a fresh `aglv --robot-triage` after a single new commit re-runs
 //     the batched `git log` over ALL ~500 historical SHAs even though only the
 //     new commit's co-commit data is actually new.
 //
@@ -46,7 +46,7 @@ import (
 //	the old commits are simply re-fetched.
 //
 // Storage discipline mirrors per_commit_event_cache.go / disk_cache.go exactly:
-// same XDG cache dir (BV_CACHE_DIR override, else UserCacheDir under "bv"), goccy
+// same XDG cache dir (AGLV_CACHE_DIR override, else UserCacheDir under "bv"), goccy
 // JSON codec, flock, age bound, and the no-rewrite-on-pure-hit rule (only freshly
 // fetched SHAs are persisted). The per-commit map is bounded by entry count
 // (oldest CreatedAt evicted first) and a serialized-size ceiling.

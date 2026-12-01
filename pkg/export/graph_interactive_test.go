@@ -9,9 +9,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Dicklesworthstone/beads_viewer/pkg/analysis"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/loader"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/model"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/analysis"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/loader"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/model"
 )
 
 func TestGenerateInteractiveGraphFilename(t *testing.T) {
@@ -569,7 +569,7 @@ func TestGenerateInteractiveGraphFilenameWithOpts_ExplicitAndGitWorkDirControls(
 		t.Fatalf("explicit filename = %q, want %q", explicitName, wantExplicit)
 	}
 
-	// 1b. 40-char full SHA-1 GitHash (as passed by cmd/bv) truncates to 8 hex chars.
+	// 1b. 40-char full SHA-1 GitHash (as passed by cmd/aglv) truncates to 8 hex chars.
 	fullHashName := GenerateInteractiveGraphFilenameWithOpts("demo", exportAt, t.TempDir(), "0123456789abcdef0123456789abcdef01234567")
 	wantFullHash := "demo_graph_export__as_of__2026_09_04__12_30__git_head_hash__01234567.html"
 	if fullHashName != wantFullHash {

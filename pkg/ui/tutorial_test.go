@@ -543,8 +543,8 @@ func TestTutorialViewHeader(t *testing.T) {
 	view := m.View()
 
 	// Should contain app title
-	if !strings.Contains(view, "beads_viewer Tutorial") {
-		t.Error("View should contain app title 'beads_viewer Tutorial'")
+	if !strings.Contains(view, "agent-ledger-viewer Tutorial") {
+		t.Error("View should contain app title 'agent-ledger-viewer Tutorial'")
 	}
 
 	// Should contain separator line
@@ -647,8 +647,8 @@ func TestTutorialMarkdownContent(t *testing.T) {
 
 	// Should contain rendered markdown elements
 	// Bold text should be rendered (though exact ANSI codes vary)
-	if !strings.Contains(view, "beads_viewer") {
-		t.Error("View should contain beads_viewer text")
+	if !strings.Contains(view, "agent-ledger-viewer") {
+		t.Error("View should contain agent-ledger-viewer text")
 	}
 
 	// Bullet points from markdown should be present
@@ -1402,7 +1402,7 @@ func TestTutorialContent_PathsAndKeysMatchRuntime(t *testing.T) {
 }
 
 func TestTutorialTOC24RowWindowingAndContextHelpTreeSprintKeys(t *testing.T) {
-	t.Setenv("BV_NO_SAVED_CONFIG", "1")
+	t.Setenv("AGLV_NO_SAVED_CONFIG", "1")
 	m := newTestTutorialModel()
 	m.SetSize(96, 24)
 

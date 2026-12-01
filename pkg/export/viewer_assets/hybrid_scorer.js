@@ -28,7 +28,7 @@ class HybridScorer {
     if (typeof viewerNow === 'number' && Number.isFinite(viewerNow) && viewerNow > 0) {
       return viewerNow;
     }
-    const winNow = typeof window !== 'undefined' ? window.BV_REFERENCE_NOW_MS : undefined;
+    const winNow = typeof window !== 'undefined' ? window.AGLV_REFERENCE_NOW_MS : undefined;
     if (typeof winNow === 'number' && Number.isFinite(winNow) && winNow > 0) {
       return winNow;
     }

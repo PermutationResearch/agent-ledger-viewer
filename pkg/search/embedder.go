@@ -24,9 +24,9 @@ const (
 const DefaultEmbeddingDim = 384
 
 const (
-	EnvSemanticEmbedder = "BV_SEMANTIC_EMBEDDER"
-	EnvSemanticModel    = "BV_SEMANTIC_MODEL"
-	EnvSemanticDim      = "BV_SEMANTIC_DIM"
+	EnvSemanticEmbedder = "AGLV_SEMANTIC_EMBEDDER"
+	EnvSemanticModel    = "AGLV_SEMANTIC_MODEL"
+	EnvSemanticDim      = "AGLV_SEMANTIC_DIM"
 )
 
 // EmbeddingConfig captures embedder selection/configuration.

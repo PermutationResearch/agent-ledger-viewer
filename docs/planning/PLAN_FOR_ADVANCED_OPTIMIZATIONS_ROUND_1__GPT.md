@@ -1,6 +1,6 @@
 # PLAN_FOR_ADVANCED_OPTIMIZATIONS_ROUND_1__GPT.md
 
-This doc is the “round 1” performance plan for `bv`, focused on **needle-moving latency/throughput** improvements while staying **provably isomorphic** (same outputs for the same inputs), with one explicit relaxation:
+This doc is the “round 1” performance plan for `aglv`, focused on **needle-moving latency/throughput** improvements while staying **provably isomorphic** (same outputs for the same inputs), with one explicit relaxation:
 
 > The user accepts “extremely close numerical stuff” as “the same” **within epsilon**.
 
@@ -9,7 +9,7 @@ Accordingly, this plan uses a strict workflow:
 **Baseline → Profile → Hotspot proof → Opportunity matrix → Minimal diff → Guardrails**
 
 Primary scope:
-- `cmd/bv` (CLI + robot protocol)
+- `cmd/aglv` (CLI + robot protocol)
 - `pkg/analysis` (graph + metrics + scoring)
 - `pkg/loader` (JSONL loading)
 - `pkg/ui` (TUI; background worker + snapshot builder)
@@ -67,7 +67,7 @@ G) **Regression guardrails**: benchmarks/thresholds or CI hooks to prevent backs
    - unified triage: `pkg/analysis/triage.go` (`ComputeTriageFromAnalyzer`)
    - priority tuning + feedback: `pkg/analysis/priority.go`, `pkg/analysis/feedback.go`
 4) **Presentation**:
-   - robot JSON: `cmd/bv/main.go` (`--robot-*`)
+   - robot JSON: `cmd/aglv/main.go` (`--robot-*`)
    - TUI snapshot pipeline: `pkg/ui/background_worker.go` → `pkg/ui/snapshot.go` (build snapshot, run Phase 2, swap pointer)
 
 ### 1B) Two-phase analysis contract (critical for “responsiveness”)
@@ -97,7 +97,7 @@ Observed:
 ### 2B) Correctness baseline (tests)
 Exact command:
 ```bash
-BV_NO_BROWSER=1 BV_TEST_MODE=1 go test ./...
+AGLV_NO_BROWSER=1 AGLV_TEST_MODE=1 go test ./...
 ```
 Observed: PASS (notably `tests/e2e` took ~132s in this run).
 
@@ -118,7 +118,7 @@ For synthetic datasets we copy the JSONL into a temp BEADS_DIR with a single `is
 ### 2D) Build (no overwriting repo artifacts)
 Exact command:
 ```bash
-go build -o /tmp/bv_round1 ./cmd/bv
+go build -o /tmp/bv_round1 ./cmd/aglv
 ```
 
 ### 2E) Latency distribution + throughput (p50/p95/p99)
@@ -133,7 +133,7 @@ import time
 
 cmd = ['/tmp/bv_round1', '--robot-triage']
 env = os.environ.copy()
-env.update({'BV_ROBOT': '1', 'BV_NO_BROWSER': '1', 'BV_TEST_MODE': '1'})
+env.update({'AGLV_ROBOT': '1', 'AGLV_NO_BROWSER': '1', 'AGLV_TEST_MODE': '1'})
 # optionally set env['BEADS_DIR'] = ... for synthetic sets
 
 warmup = 5
@@ -142,7 +142,7 @@ runs = 50
 for _ in range(warmup):
     subprocess.run(
         cmd,
-        cwd='/data/projects/beads_viewer',
+        cwd='/data/projects/agent-ledger-viewer',
         env=env,
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,
@@ -154,7 +154,7 @@ for _ in range(runs):
     t0 = time.perf_counter()
     subprocess.run(
         cmd,
-        cwd='/data/projects/beads_viewer',
+        cwd='/data/projects/agent-ledger-viewer',
         env=env,
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,
@@ -192,7 +192,7 @@ Recorded results:
 ### 2F) Peak memory (process RSS)
 Exact command:
 ```bash
-/usr/bin/time -v env BV_ROBOT=1 BV_NO_BROWSER=1 BV_TEST_MODE=1 /tmp/bv_round1 --robot-triage >/dev/null
+/usr/bin/time -v env AGLV_ROBOT=1 AGLV_NO_BROWSER=1 AGLV_TEST_MODE=1 /tmp/bv_round1 --robot-triage >/dev/null
 ```
 Recorded “Maximum resident set size”:
 
@@ -209,7 +209,7 @@ Interpretation:
 ### 2G) Startup breakdown: load vs metrics (`--profile-startup`)
 Exact command:
 ```bash
-env BV_ROBOT=1 BV_NO_BROWSER=1 BV_TEST_MODE=1 /tmp/bv_round1 --profile-startup --profile-json
+env AGLV_ROBOT=1 AGLV_NO_BROWSER=1 AGLV_TEST_MODE=1 /tmp/bv_round1 --profile-startup --profile-json
 ```
 Note: In some PTY environments, terminal capability probes may emit escape sequences before the JSON; if you need guaranteed clean JSON, force non-TTY stdout (e.g., pipe/redirect).
 
@@ -228,7 +228,7 @@ This is the “OPUS plan” strength: a wide bench sweep that makes the bottlene
 
 Exact command used (targets a representative subset; `-count=3` for stability):
 ```bash
-BV_NO_BROWSER=1 BV_TEST_MODE=1 go test ./pkg/analysis -run '^$' \
+AGLV_NO_BROWSER=1 AGLV_TEST_MODE=1 go test ./pkg/analysis -run '^$' \
   -bench '^(BenchmarkApproxBetweenness_500nodes_(Exact|Sample100|Sample50)|BenchmarkFullAnalysis_Sparse500|BenchmarkGenerateAllSuggestions_Medium|BenchmarkCycles_ManyCycles20|BenchmarkCycles_ManyCycles30|BenchmarkDetectCycleWarnings_Medium|BenchmarkFindCyclesSafe_Large|BenchmarkSuggestLabels_LargeSet|BenchmarkComplete_Betweenness15|BenchmarkComplete_PageRank20)$' \
   -benchmem -count=3
 ```
@@ -267,7 +267,7 @@ Robot-like bench used:
 
 Exact commands (timestamps omitted for readability):
 ```bash
-BV_NO_BROWSER=1 BV_TEST_MODE=1 go test ./pkg/analysis -run '^$' -bench '^BenchmarkRobotTriage_Sparse500$' \
+AGLV_NO_BROWSER=1 AGLV_TEST_MODE=1 go test ./pkg/analysis -run '^$' -bench '^BenchmarkRobotTriage_Sparse500$' \
   -benchtime=3s -cpuprofile /tmp/bv_cpu_triage_sparse500.prof -memprofile /tmp/bv_mem_triage_sparse500.prof
 
 go tool pprof -top -cum -nodecount=25 /tmp/bv_cpu_triage_sparse500.prof
@@ -311,7 +311,7 @@ This combination creates extreme allocation volume → **GC dominates CPU** and 
 ### 3C) I/O profile sanity check
 Exact command:
 ```bash
-strace -c -f env BV_ROBOT=1 BV_NO_BROWSER=1 BV_TEST_MODE=1 /tmp/bv_round1 --robot-triage >/dev/null
+strace -c -f env AGLV_ROBOT=1 AGLV_NO_BROWSER=1 AGLV_TEST_MODE=1 /tmp/bv_round1 --robot-triage >/dev/null
 ```
 Observed: syscalls dominated by `futex`/`nanosleep`; only ~30 `read` calls; effectively **not I/O-bound**.
 
@@ -504,7 +504,7 @@ This section explicitly maps the user’s optimization checklist to this codebas
 
 ### Possibly useful later (post betweenness fix)
 - **Serialization format costs**: JSON encoding/decoding costs may become significant on 20k issues; revisit once analysis allocations are fixed.
-- **Cross-process caching**: can help repeated `bv --robot-*` on large graphs.
+- **Cross-process caching**: can help repeated `aglv --robot-*` on large graphs.
 
 ### Not currently justified by evidence
 - DP / convex optimization / min-cost flow: no hotspots resemble scheduling/allocation optimization problems.
@@ -547,4 +547,4 @@ For Change 1A/1B (betweenness optimization), “success” is defined as all of:
 - For large graphs (5k issues):
   - peak RSS falls drastically from ~429MB
   - p95 latency and/or throughput improves (re-measure p50/p95/p99 as in §2E)
-- All tests remain green under `BV_NO_BROWSER=1 BV_TEST_MODE=1`.
+- All tests remain green under `AGLV_NO_BROWSER=1 AGLV_TEST_MODE=1`.

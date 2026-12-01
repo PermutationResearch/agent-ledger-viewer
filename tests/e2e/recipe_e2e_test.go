@@ -64,7 +64,7 @@ func runBVSplit(t *testing.T, dir string, args ...string) (string, string, error
 	defer cancel()
 	cmd := exec.CommandContext(ctx, buildBvBinary(t), args...)
 	cmd.Dir = dir
-	cmd.Env = append(os.Environ(), "BV_NO_BROWSER=1", "BV_TEST_MODE=1", "TERM=dumb")
+	cmd.Env = append(os.Environ(), "AGLV_NO_BROWSER=1", "AGLV_TEST_MODE=1", "TERM=dumb")
 	// Exports must complete without reading an interactive approval from stdin.
 	cmd.Stdin = strings.NewReader("")
 	var stdout, stderr bytes.Buffer
@@ -560,7 +560,7 @@ func TestRecipeUserTemplateAuthority(t *testing.T) {
 	home := t.TempDir()
 	t.Setenv("HOME", home)
 	t.Setenv("USERPROFILE", home)
-	t.Setenv("BV_NO_SAVED_CONFIG", "")
+	t.Setenv("AGLV_NO_SAVED_CONFIG", "")
 	t.Setenv("XDG_CONFIG_HOME", filepath.Join(home, ".config"))
 	configDir := filepath.Join(home, ".config", "bv")
 	if err := os.MkdirAll(configDir, 0o700); err != nil {
@@ -639,11 +639,11 @@ func TestRecipeReportHookOrderingAndExitPolicy(t *testing.T) {
 			config := fmt.Sprintf(`hooks:
   pre-export:
     - name: before-write
-      command: 'test "$BV_EXPORT_FORMAT" = json && test "$BV_ISSUE_COUNT" = 1 && test ! -e "$BV_EXPORT_PATH" && printf pre > hook-order; exit %s'
+      command: 'test "$AGLV_EXPORT_FORMAT" = json && test "$AGLV_ISSUE_COUNT" = 1 && test ! -e "$AGLV_EXPORT_PATH" && printf pre > hook-order; exit %s'
       on_error: fail
   post-export:
     - name: after-write
-      command: 'test -f "$BV_EXPORT_PATH" && printf post >> hook-order; exit %s'
+      command: 'test -f "$AGLV_EXPORT_PATH" && printf post >> hook-order; exit %s'
       on_error: %s
 `, tc.preExit, tc.postExit, tc.postPolicy)
 			if err := os.WriteFile(filepath.Join(dir, ".bv", "hooks.yaml"), []byte(config), 0o600); err != nil {
@@ -904,7 +904,7 @@ func TestRecipeTUIPresentationAndReset(t *testing.T) {
 		cmd = exec.CommandContext(ctx, "script", "-q", "/dev/null", "sh", "-c", "stty columns 150 rows 40 && exec \"$@\"", "sh", buildBvBinary(t), "--recipe", "presentation")
 	}
 	cmd.Dir = dir
-	cmd.Env = append(os.Environ(), "TERM=xterm-256color", "BV_TUI_AUTOCLOSE_MS=12000")
+	cmd.Env = append(os.Environ(), "TERM=xterm-256color", "AGLV_TUI_AUTOCLOSE_MS=12000")
 	stdin, err := cmd.StdinPipe()
 	if err != nil {
 		t.Fatal(err)

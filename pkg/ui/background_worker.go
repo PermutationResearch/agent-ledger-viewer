@@ -1,4 +1,4 @@
-// Package ui provides the terminal user interface for beads_viewer.
+// Package ui provides the terminal user interface for agent-ledger-viewer.
 // This file implements the BackgroundWorker for off-thread data processing.
 package ui
 
@@ -20,13 +20,13 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 
-	"github.com/Dicklesworthstone/beads_viewer/internal/env"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/analysis"
-	dbg "github.com/Dicklesworthstone/beads_viewer/pkg/debug"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/loader"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/model"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/recipe"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/watcher"
+	"github.com/PermutationResearch/agent-ledger-viewer/internal/env"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/analysis"
+	dbg "github.com/PermutationResearch/agent-ledger-viewer/pkg/debug"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/loader"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/model"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/recipe"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/watcher"
 )
 
 // WorkerState represents the current state of the background worker.
@@ -296,13 +296,13 @@ func NewBackgroundWorker(cfg WorkerConfig) (*BackgroundWorker, error) {
 	}()
 
 	if cfg.DebounceDelay == 0 {
-		cfg.DebounceDelay = envDurationMilliseconds("BV_DEBOUNCE_MS", 200*time.Millisecond)
+		cfg.DebounceDelay = envDurationMilliseconds("AGLV_DEBOUNCE_MS", 200*time.Millisecond)
 	}
 	if cfg.HeartbeatInterval == 0 {
-		cfg.HeartbeatInterval = envDurationSeconds("BV_HEARTBEAT_INTERVAL_S", 5*time.Second)
+		cfg.HeartbeatInterval = envDurationSeconds("AGLV_HEARTBEAT_INTERVAL_S", 5*time.Second)
 	}
 	if cfg.WatchdogInterval == 0 {
-		cfg.WatchdogInterval = envDurationSeconds("BV_WATCHDOG_INTERVAL_S", 10*time.Second)
+		cfg.WatchdogInterval = envDurationSeconds("AGLV_WATCHDOG_INTERVAL_S", 10*time.Second)
 	}
 	if cfg.HeartbeatTimeout == 0 {
 		cfg.HeartbeatTimeout = 30 * time.Second

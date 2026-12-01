@@ -1,6 +1,6 @@
 version: 2
 
-project_name: bv
+project_name: aglv
 dist: /tmp/bv-dist
 before:
   hooks:
@@ -11,8 +11,8 @@ before:
 release:
   disable: true
 builds:
-  - main: ./cmd/bv
-    binary: bv
+  - main: ./cmd/aglv
+    binary: aglv
     env:
       - CGO_ENABLED=0
       - GOWORK=off
@@ -26,7 +26,7 @@ builds:
         - bash scripts/release_gate.sh verify-binary "{{ .Path }}"
     ldflags:
       - -s -w
-      - -X github.com/Dicklesworthstone/beads_viewer/pkg/version.version=v{{.Version}}
+      - -X github.com/PermutationResearch/agent-ledger-viewer/pkg/version.version=v{{.Version}}
     goos:
       - linux
       - darwin
@@ -69,40 +69,40 @@ changelog:
 
 # Homebrew tap publishing
 brews:
-  - name: bv
+  - name: aglv
     repository:
       owner: Dicklesworthstone
       name: homebrew-tap
       branch: main
       token: "{{ .Env.HOMEBREW_TAP_GITHUB_TOKEN }}"
     directory: Formula
-    homepage: https://github.com/Dicklesworthstone/beads_viewer
+    homepage: https://github.com/PermutationResearch/agent-ledger-viewer
     description: "Graph-aware task management TUI for beads projects"
     custom_block: |
       license :cannot_represent
     skip_upload: true
     install: |
-      bin.install "bv"
+      bin.install "aglv"
     test: |
       system "#{bin}/bv", "--version"
     caveats: |
       To get started with bv:
-        1. Initialize beads in your project: br init
-        2. Launch the TUI: bv
+        1. Initialize beads in your project: agl init
+        2. Launch the TUI: aglv
 
       For AI agent integration, use --robot-* flags:
-        bv --robot-triage     # Get prioritized recommendations
-        bv --robot-next       # Get single next action
+        aglv --robot-triage     # Get prioritized recommendations
+        aglv --robot-next       # Get single next action
 
 # Scoop bucket publishing
 scoops:
-  - name: bv
+  - name: aglv
     repository:
       owner: Dicklesworthstone
       name: scoop-bucket
       branch: main
       token: "{{ .Env.HOMEBREW_TAP_GITHUB_TOKEN }}"
-    homepage: https://github.com/Dicklesworthstone/beads_viewer
+    homepage: https://github.com/PermutationResearch/agent-ledger-viewer
     description: "Graph-aware task management TUI for beads projects"
-    license: https://raw.githubusercontent.com/Dicklesworthstone/beads_viewer/main/LICENSE
+    license: https://raw.githubusercontent.com/PermutationResearch/agent-ledger-viewer/main/LICENSE
     skip_upload: true

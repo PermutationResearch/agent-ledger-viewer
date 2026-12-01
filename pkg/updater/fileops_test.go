@@ -50,11 +50,11 @@ func TestCopyFile_PreservesContentAndMode(t *testing.T) {
 }
 
 func TestSafeAssetName(t *testing.T) {
-	got, err := safeAssetName("bv_0.11.0_linux_amd64.tar.gz")
+	got, err := safeAssetName("aglv_0.11.0_linux_amd64.tar.gz")
 	if err != nil {
 		t.Fatalf("safeAssetName returned error for valid name: %v", err)
 	}
-	if got != "bv_0.11.0_linux_amd64.tar.gz" {
+	if got != "aglv_0.11.0_linux_amd64.tar.gz" {
 		t.Fatalf("safeAssetName = %q, want original name", got)
 	}
 
@@ -100,7 +100,7 @@ func TestExtractBinary_FromArchive(t *testing.T) {
 
 	payload := []byte("fake-binary")
 	hdr := &tar.Header{
-		Name: "bv",
+		Name: "aglv",
 		Mode: 0o755,
 		Size: int64(len(payload)),
 	}
@@ -149,7 +149,7 @@ func TestExtractBinary_TarRejectsOversizedBinary(t *testing.T) {
 
 	payload := []byte("too-big")
 	if err := tw.WriteHeader(&tar.Header{
-		Name: "bv",
+		Name: "aglv",
 		Mode: 0o755,
 		Size: int64(len(payload)),
 	}); err != nil {
@@ -190,7 +190,7 @@ func TestExtractBinary_SkipsTarDirectoryNamedBinary(t *testing.T) {
 	tw := tar.NewWriter(gzw)
 
 	if err := tw.WriteHeader(&tar.Header{
-		Name:     "nested/bv",
+		Name:     "nested/aglv",
 		Mode:     0o755,
 		Typeflag: tar.TypeDir,
 	}); err != nil {
@@ -199,7 +199,7 @@ func TestExtractBinary_SkipsTarDirectoryNamedBinary(t *testing.T) {
 
 	payload := []byte("real-binary")
 	if err := tw.WriteHeader(&tar.Header{
-		Name: "bv",
+		Name: "aglv",
 		Mode: 0o755,
 		Size: int64(len(payload)),
 	}); err != nil {
@@ -234,11 +234,11 @@ func TestExtractBinary_SkipsTarDirectoryNamedBinary(t *testing.T) {
 func TestExtractBinary_FromZipArchive(t *testing.T) {
 	tmpDir := t.TempDir()
 	archivePath := filepath.Join(tmpDir, "bv.zip")
-	destPath := filepath.Join(tmpDir, "bv.exe")
+	destPath := filepath.Join(tmpDir, "aglv.exe")
 
 	var buf bytes.Buffer
 	zw := zip.NewWriter(&buf)
-	w, err := zw.Create("nested/bv.exe")
+	w, err := zw.Create("nested/aglv.exe")
 	if err != nil {
 		t.Fatalf("create zip entry: %v", err)
 	}
@@ -274,11 +274,11 @@ func TestExtractBinary_ZipRejectsOversizedBinary(t *testing.T) {
 
 	tmpDir := t.TempDir()
 	archivePath := filepath.Join(tmpDir, "bv.zip")
-	destPath := filepath.Join(tmpDir, "bv.exe")
+	destPath := filepath.Join(tmpDir, "aglv.exe")
 
 	var buf bytes.Buffer
 	zw := zip.NewWriter(&buf)
-	w, err := zw.Create("bv.exe")
+	w, err := zw.Create("aglv.exe")
 	if err != nil {
 		t.Fatalf("create zip entry: %v", err)
 	}
@@ -307,14 +307,14 @@ func TestExtractBinary_ZipRejectsOversizedBinary(t *testing.T) {
 func TestExtractBinary_SkipsZipDirectoryNamedBinary(t *testing.T) {
 	tmpDir := t.TempDir()
 	archivePath := filepath.Join(tmpDir, "bv.zip")
-	destPath := filepath.Join(tmpDir, "bv.exe")
+	destPath := filepath.Join(tmpDir, "aglv.exe")
 
 	var buf bytes.Buffer
 	zw := zip.NewWriter(&buf)
-	if _, err := zw.Create("nested/bv.exe/"); err != nil {
+	if _, err := zw.Create("nested/aglv.exe/"); err != nil {
 		t.Fatalf("create zip dir entry: %v", err)
 	}
-	w, err := zw.Create("bv.exe")
+	w, err := zw.Create("aglv.exe")
 	if err != nil {
 		t.Fatalf("create zip entry: %v", err)
 	}

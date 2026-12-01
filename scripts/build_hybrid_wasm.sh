@@ -3,7 +3,7 @@ set -euo pipefail
 
 ROOT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 WASM_SRC="$ROOT_DIR/pkg/export/wasm_scorer"
-WASM_OUT="${BV_HYBRID_WASM_DIR:-$ROOT_DIR/.bv/wasm/hybrid}"
+WASM_OUT="${AGLV_HYBRID_WASM_DIR:-$ROOT_DIR/.bv/wasm/hybrid}"
 OUT_DIR_SET=0
 
 while [ "$#" -gt 0 ]; do

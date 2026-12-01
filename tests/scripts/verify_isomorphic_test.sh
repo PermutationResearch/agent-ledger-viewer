@@ -14,7 +14,7 @@ trap 'rm -rf "$tmp"' EXIT
 
 clone="$tmp/clone"
 git clone -q "$root" "$clone"
-# The script builds ./cmd/bv in both trees; vendor/ must come along.
+# The script builds ./cmd/aglv in both trees; vendor/ must come along.
 if [ -d "$root/vendor" ] && [ ! -d "$clone/vendor" ]; then
   cp -r "$root/vendor" "$clone/vendor"
 fi

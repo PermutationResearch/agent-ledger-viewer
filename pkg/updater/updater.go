@@ -20,14 +20,14 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Dicklesworthstone/beads_viewer/internal/env"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/version"
+	"github.com/PermutationResearch/agent-ledger-viewer/internal/env"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/version"
 	"gopkg.in/yaml.v3"
 )
 
 const (
-	repoOwner = "Dicklesworthstone"
-	repoName  = "beads_viewer"
+	repoOwner = "PermutationResearch"
+	repoName  = "agent-ledger-viewer"
 	baseURL   = "https://api.github.com/repos/" + repoOwner + "/" + repoName
 
 	maxReleaseMetadataBytes  = 1 << 20
@@ -52,14 +52,14 @@ const (
 	// EnvNoUpdateCheck overrides the TUI's startup release check. True or
 	// invalid nonempty values disable it; explicit false values enable it.
 	// Explicit --check-update / --update invocations ignore this setting.
-	EnvNoUpdateCheck = "BV_NO_UPDATE_CHECK"
+	EnvNoUpdateCheck = "AGLV_NO_UPDATE_CHECK"
 	// EnvUseToken overrides permission to send GITHUB_TOKEN / GH_TOKEN with
 	// GitHub requests. Only recognized true values opt in; false or invalid
 	// nonempty values revoke even a saved config grant.
-	EnvUseToken = "BV_UPDATE_USE_TOKEN"
+	EnvUseToken = "AGLV_UPDATE_USE_TOKEN"
 	// envNoSavedConfig is the project-wide switch that makes bv ignore every
 	// file under the user config directory (read and write).
-	envNoSavedConfig = "BV_NO_SAVED_CONFIG"
+	envNoSavedConfig = "AGLV_NO_SAVED_CONFIG"
 
 	userConfigFileName        = "config.yaml"
 	startupDisclosureFileName = "update-check-disclosed"
@@ -67,7 +67,7 @@ const (
 
 // StartupCheckDisclosure is the footer text shown the first time bv performs
 // its automatic release check, so the network access is never silent (#197).
-const StartupCheckDisclosure = "Checked github.com for updates (BV_NO_UPDATE_CHECK=1 to disable)"
+const StartupCheckDisclosure = "Checked github.com for updates (AGLV_NO_UPDATE_CHECK=1 to disable)"
 
 // Preferences is the resolved update policy: defaults, then
 // ~/.config/bv/config.yaml `updates:` keys, then environment overrides.
@@ -107,7 +107,7 @@ func savedConfigDisabled() bool {
 	return env.NoSavedConfig.Get() != ""
 }
 
-// UserConfigDir returns bv's user configuration directory:
+// UserConfigDir returns aglv's user configuration directory:
 // $XDG_CONFIG_HOME/bv when XDG_CONFIG_HOME is set, otherwise ~/.config/bv.
 func UserConfigDir() (string, error) {
 	if xdg := strings.TrimSpace(env.Get("XDG_CONFIG_HOME")); xdg != "" {
@@ -124,7 +124,7 @@ func UserConfigDir() (string, error) {
 }
 
 // loadUserUpdateConfig reads the `updates:` section of config.yaml. A missing
-// or unreadable file, or BV_NO_SAVED_CONFIG, yields the zero value so callers
+// or unreadable file, or AGLV_NO_SAVED_CONFIG, yields the zero value so callers
 // fall back to defaults.
 func loadUserUpdateConfig() userUpdateConfig {
 	var cfg userUpdateConfig
@@ -147,7 +147,7 @@ func loadUserUpdateConfig() userUpdateConfig {
 
 // LoadPreferences resolves the update policy. Defaults are "check on startup,
 // never send the ambient token"; config.yaml can flip either, and the
-// nonempty environment (BV_NO_UPDATE_CHECK, BV_UPDATE_USE_TOKEN) wins over both.
+// nonempty environment (AGLV_NO_UPDATE_CHECK, AGLV_UPDATE_USE_TOKEN) wins over both.
 // Empty/unset values preserve saved policy. Invalid values suppress automatic
 // checks and deny credentials, without logging potentially sensitive input.
 func LoadPreferences() Preferences {
@@ -179,7 +179,7 @@ func StartupCheckEnabled() bool {
 // StartupDisclosurePending reports whether the one-time "checked github.com"
 // footer notice still has to be shown. The notice is recorded in the user
 // config directory, so it appears once per config-directory lifetime; with
-// BV_NO_SAVED_CONFIG nothing can be recorded and nothing is shown.
+// AGLV_NO_SAVED_CONFIG nothing can be recorded and nothing is shown.
 func StartupDisclosurePending() bool {
 	if savedConfigDisabled() {
 		return false
@@ -205,7 +205,7 @@ func RecordStartupDisclosure() error {
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return fmt.Errorf("creating config dir: %w", err)
 	}
-	body := "bv showed the startup update-check disclosure on " + time.Now().UTC().Format(time.RFC3339) + "\n"
+	body := "aglv showed the startup update-check disclosure on " + time.Now().UTC().Format(time.RFC3339) + "\n"
 	if err := os.WriteFile(filepath.Join(dir, startupDisclosureFileName), []byte(body), 0o644); err != nil {
 		return fmt.Errorf("recording update-check disclosure: %w", err)
 	}
@@ -223,7 +223,7 @@ func ambientGitHubToken() string {
 }
 
 // githubToken returns the token to attach to GitHub requests, or "" when the
-// user has not opted in via BV_UPDATE_USE_TOKEN=1 or config.yaml
+// user has not opted in via AGLV_UPDATE_USE_TOKEN=1 or config.yaml
 // `updates: {use_token: true}`. Public release metadata needs no token; using
 // one only raises the rate limit from 60 to 5,000 requests/hour (#117), so a
 // credential that happens to be in the environment is never sent by default.
@@ -339,7 +339,7 @@ func checkForUpdates(client *http.Client, url string) (string, string, error) {
 	if err != nil {
 		return "", "", err
 	}
-	setGitHubAPIHeaders(req, "beads-viewer-update-check")
+	setGitHubAPIHeaders(req, "agent-ledger-viewer-update-check")
 
 	resp, err := doUpdaterRequest(client, req)
 	if err != nil {
@@ -628,7 +628,7 @@ func GetLatestRelease() (*Release, error) {
 	if err != nil {
 		return nil, err
 	}
-	setGitHubAPIHeaders(req, "beads-viewer-updater")
+	setGitHubAPIHeaders(req, "agent-ledger-viewer-updater")
 
 	resp, err := doUpdaterRequest(client, req)
 	if err != nil {
@@ -668,14 +668,14 @@ func platformArchiveExtension(goos string) string {
 func stableAssetName() string {
 	goos := runtime.GOOS
 	goarch := runtime.GOARCH
-	return fmt.Sprintf("bv_%s_%s%s", goos, goarch, platformArchiveExtension(goos))
+	return fmt.Sprintf("aglv_%s_%s%s", goos, goarch, platformArchiveExtension(goos))
 }
 
 // getAssetName returns the versioned archive name (bv_<version>_<os>_<arch>.<ext>)
 // that .goreleaser.yaml produces (#195).
 func getAssetName(version string) string {
 	ver := strings.TrimPrefix(version, "v")
-	return fmt.Sprintf("bv_%s_%s_%s%s", ver, runtime.GOOS, runtime.GOARCH, platformArchiveExtension(runtime.GOOS))
+	return fmt.Sprintf("aglv_%s_%s_%s%s", ver, runtime.GOOS, runtime.GOARCH, platformArchiveExtension(runtime.GOOS))
 }
 
 // platformAssetNames lists the archive names to try for this OS/arch, most
@@ -690,7 +690,7 @@ func platformAssetNames(version string) []string {
 	}
 	names = append(names, stableAssetName())
 	if ver != "" && runtime.GOOS == "windows" {
-		names = append(names, fmt.Sprintf("bv_%s_%s_%s.tar.gz", ver, runtime.GOOS, runtime.GOARCH))
+		names = append(names, fmt.Sprintf("aglv_%s_%s_%s.tar.gz", ver, runtime.GOOS, runtime.GOARCH))
 	}
 	return names
 }
@@ -910,7 +910,7 @@ func downloadReleaseAssetBytes(ctx context.Context, client *http.Client, asset *
 	if err != nil {
 		return nil, err
 	}
-	req.Header.Set("User-Agent", "beads-viewer-update-check")
+	req.Header.Set("User-Agent", "agent-ledger-viewer-update-check")
 	setGitHubAuth(req)
 
 	resp, err := doUpdaterRequest(client, req)
@@ -1101,7 +1101,7 @@ func downloadFileWithProgress(url, destPath string, expectedSize int64, progress
 	if err != nil {
 		return err
 	}
-	req.Header.Set("User-Agent", "beads-viewer-updater")
+	req.Header.Set("User-Agent", "agent-ledger-viewer-updater")
 	setGitHubAuth(req)
 
 	resp, err := doUpdaterRequest(client, req)
@@ -1288,7 +1288,7 @@ func extractBinaryFromTarGz(archivePath, destPath string) error {
 
 		// Look for the bv binary (might be ./bv, bv, or just bv)
 		name := filepath.Base(header.Name)
-		if name == "bv" || name == "bv.exe" {
+		if name == "aglv" || name == "aglv.exe" {
 			if header.Typeflag != tar.TypeReg && header.Typeflag != tar.TypeRegA {
 				continue
 			}
@@ -1307,7 +1307,7 @@ func extractBinaryFromZip(archivePath, destPath string) error {
 
 	for _, file := range zr.File {
 		name := filepath.Base(file.Name)
-		if name != "bv" && name != "bv.exe" {
+		if name != "aglv" && name != "aglv.exe" {
 			continue
 		}
 		if file.FileInfo().IsDir() {
@@ -1416,7 +1416,7 @@ func extractBinaryFromTarGzToStagedFile(archivePath string, stagedFile *os.File)
 			return fmt.Errorf("tar read error: %w", err)
 		}
 		name := filepath.Base(header.Name)
-		if name == "bv" || name == "bv.exe" {
+		if name == "aglv" || name == "aglv.exe" {
 			if header.Typeflag != tar.TypeReg && header.Typeflag != tar.TypeRegA {
 				continue
 			}
@@ -1438,7 +1438,7 @@ func extractBinaryFromZipToStagedFile(archivePath string, stagedFile *os.File) e
 
 	for _, file := range zr.File {
 		name := filepath.Base(file.Name)
-		if name != "bv" && name != "bv.exe" {
+		if name != "aglv" && name != "aglv.exe" {
 			continue
 		}
 		if file.FileInfo().IsDir() {
@@ -1749,7 +1749,7 @@ func copyFile(src, dst string) error {
 
 func parseBinaryVersionOutput(output []byte) (string, error) {
 	fields := strings.Fields(string(output))
-	if len(fields) != 2 || fields[0] != "bv" {
+	if len(fields) != 2 || fields[0] != "aglv" {
 		return "", fmt.Errorf("unexpected --version output %q", strings.TrimSpace(string(output)))
 	}
 	if _, err := parseVersion(fields[1]); err != nil {
@@ -1785,7 +1785,7 @@ func cleanVersionProbeEnv(environ []string) []string {
 	cleaned := make([]string, 0, len(environ))
 	for _, entry := range environ {
 		key, _, _ := strings.Cut(entry, "=")
-		if strings.EqualFold(key, "BV_ROBOT") || strings.EqualFold(key, "BV_OUTPUT_FORMAT") || strings.EqualFold(key, "TOON_DEFAULT_FORMAT") {
+		if strings.EqualFold(key, "AGLV_ROBOT") || strings.EqualFold(key, "AGLV_OUTPUT_FORMAT") || strings.EqualFold(key, "TOON_DEFAULT_FORMAT") {
 			continue
 		}
 		cleaned = append(cleaned, entry)

@@ -126,8 +126,8 @@ description: |
   - As a code reviewer, I want to understand the context behind changes
 
   ## Success Criteria
-  - [ ] `bv --robot-history` outputs structured JSON of all correlations
-  - [ ] `bv --bead-history <id>` shows history for a specific bead
+  - [ ] `aglv --robot-history` outputs structured JSON of all correlations
+  - [ ] `aglv --bead-history <id>` shows history for a specific bead
   - [ ] TUI shows history in detail pane and dedicated view
   - [ ] Co-committed correlations have >95% accuracy
   - [ ] Performance: <2s for repos with 1000 commits
@@ -538,7 +538,7 @@ description: |
 
   Exclude:
   - .beads/* (bead files themselves)
-  - .bv/* (bv config)
+  - .bv/* (aglv config)
   - .git/* (git internals)
   - Generated files: node_modules/, vendor/, dist/, etc.
 
@@ -616,16 +616,16 @@ description: |
 
   ```bash
   # All bead correlations
-  bv --robot-history
+  aglv --robot-history
 
   # Specific bead
-  bv --bead-history AUTH-123
+  aglv --bead-history AUTH-123
 
   # Last 30 days
-  bv --robot-history --history-since "30 days ago"
+  aglv --robot-history --history-since "30 days ago"
 
   # Combined with recipe
-  bv --robot-history --recipe actionable
+  aglv --robot-history --recipe actionable
   ```
 
   ## Implementation
@@ -723,17 +723,17 @@ description: |
   ## Error Handling
 
   - If not in git repo: Error with helpful message
-  - If beads.jsonl doesn't exist: Error (use regular bv commands)
+  - If beads.jsonl doesn't exist: Error (use regular aglv commands)
   - If git history is empty: Return empty correlations array
   - If specific bead not found: Error with "bead not found" message
 
   ## File Location
-  - Main logic: `cmd/bv/main.go` (add flag handling)
+  - Main logic: `cmd/aglv/main.go` (add flag handling)
   - Correlator: `pkg/correlation/correlator.go` (orchestration)
 
 acceptance_criteria: |
-  1. `bv --robot-history` outputs valid JSON
-  2. `bv --bead-history <id>` filters to single bead
+  1. `aglv --robot-history` outputs valid JSON
+  2. `aglv --bead-history <id>` filters to single bead
   3. `--history-since` and `--history-limit` work correctly
   4. Error messages are helpful and actionable
   5. `--robot-help` documents new flags
@@ -1107,7 +1107,7 @@ description: |
   Support `--min-confidence` flag:
 
   ```bash
-  bv --robot-history --min-confidence 0.7
+  aglv --robot-history --min-confidence 0.7
   ```
 
   Only include correlations at or above threshold.
@@ -1181,13 +1181,13 @@ description: |
      Already built into the report structure.
 
   2. **Direct CLI query**
-     New flag: `bv --commit-bead <sha>`
+     New flag: `aglv --commit-bead <sha>`
 
   ## CLI Flag
 
   ```bash
   # Which bead(s) relate to this commit?
-  bv --commit-bead abc1234
+  aglv --commit-bead abc1234
 
   # Output:
   {
@@ -1235,7 +1235,7 @@ description: |
   - `orphan_ratio`: orphan_commits / total_commits
 
   ## File Location
-  - `cmd/bv/main.go` (new flag)
+  - `cmd/aglv/main.go` (new flag)
   - `pkg/correlation/reverse.go` (lookup logic)
 
 acceptance_criteria: |
@@ -1880,20 +1880,20 @@ description: |
   ```markdown
   ## 📜 Bead History & Code Correlation
 
-  bv can correlate beads with the git commits that implemented them,
+  aglv can correlate beads with the git commits that implemented them,
   providing full traceability from issue to code.
 
   ### CLI Usage
 
   ```bash
   # See all correlations
-  bv --robot-history
+  aglv --robot-history
 
   # History for specific bead
-  bv --bead-history AUTH-123
+  aglv --bead-history AUTH-123
 
   # Filter by time
-  bv --robot-history --history-since "30 days ago"
+  aglv --robot-history --history-since "30 days ago"
   ```
 
   ### TUI Usage
@@ -1903,7 +1903,7 @@ description: |
 
   ### How It Works
 
-  bv parses the git history of your beads.jsonl file to extract:
+  aglv parses the git history of your beads.jsonl file to extract:
   - When each bead was created, claimed, and closed
   - Who made each change (git author)
   - What code files changed in the same commits
@@ -1946,12 +1946,12 @@ description: |
   ```markdown
   ### Bead-to-Commit Correlation
 
-  bv provides mechanical correlation between beads and git commits,
+  aglv provides mechanical correlation between beads and git commits,
   enabling agents to understand the code changes associated with each task.
 
-  - `bv --robot-history` — JSON output of all bead-to-commit correlations
-  - `bv --bead-history <id>` — History for a specific bead
-  - `bv --commit-bead <sha>` — Which bead(s) relate to a commit
+  - `aglv --robot-history` — JSON output of all bead-to-commit correlations
+  - `aglv --bead-history <id>` — History for a specific bead
+  - `aglv --commit-bead <sha>` — Which bead(s) relate to a commit
 
   **Correlation Methods (by confidence):**
 
@@ -1963,12 +1963,12 @@ description: |
 
   **Example: Find commits for a bead**
   ```bash
-  bv --bead-history AUTH-123 | jq '.code_commits[].sha'
+  aglv --bead-history AUTH-123 | jq '.code_commits[].sha'
   ```
 
   **Example: Check for orphan commits**
   ```bash
-  bv --robot-history | jq '.summary.orphan_commits'
+  aglv --robot-history | jq '.summary.orphan_commits'
   ```
   ```
 

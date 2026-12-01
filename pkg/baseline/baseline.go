@@ -14,8 +14,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Dicklesworthstone/beads_viewer/internal/env"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/loader"
+	"github.com/PermutationResearch/agent-ledger-viewer/internal/env"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/loader"
 )
 
 // Baseline represents a snapshot of project metrics at a point in time

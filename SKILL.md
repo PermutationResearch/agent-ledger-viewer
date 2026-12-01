@@ -1,11 +1,11 @@
 ---
-name: bv
-description: "Beads Viewer - Graph-aware triage engine for Beads projects. Computes PageRank, betweenness, critical path, and cycles. Use --robot-* flags for AI agents."
+name: aglv
+description: "Agent Ledger Viewer - Graph-aware triage engine for Beads projects. Computes PageRank, betweenness, critical path, and cycles. Use --robot-* flags for AI agents."
 ---
 
-# BV - Beads Viewer
+# BV - Agent Ledger Viewer
 
-A graph-aware triage engine for Beads projects (`.beads/beads.db` SQLite and `.beads/issues.jsonl` in current `br` and Dolt-backed `bd` workspaces, with `.beads/beads.jsonl` supported for legacy workspaces). Computes graph metrics, generates execution plans, and explains recommendations. Human TUI for browsing; robot flags for AI agents. Compare source, scope, configuration, reference time and metric status when checking repeatability.
+A graph-aware triage engine for Beads projects (`.beads/beads.db` SQLite and `.beads/issues.jsonl` in current `agl` and Dolt-backed `bd` workspaces, with `.beads/beads.jsonl` supported for legacy workspaces). Computes graph metrics, generates execution plans, and explains recommendations. Human TUI for browsing; robot flags for AI agents. Compare source, scope, configuration, reference time and metric status when checking repeatability.
 
 ## Why BV vs Raw Beads
 
@@ -20,15 +20,15 @@ Use BV instead of parsing Beads JSONL directly. It computes graph metrics determ
 
 ## CRITICAL: Robot Mode for Agents
 
-**Never run bare `bv`**. It launches an interactive TUI that blocks your session.
+**Never run bare `aglv`**. It launches an interactive TUI that blocks your session.
 
 Always use `--robot-*` flags:
 
 ```bash
-bv --robot-triage        # THE MEGA-COMMAND: start here
-bv --robot-next          # Minimal: just the single top pick
-bv --robot-plan          # Parallel execution tracks
-bv --robot-insights      # Full graph metrics
+aglv --robot-triage        # THE MEGA-COMMAND: start here
+aglv --robot-next          # Minimal: just the single top pick
+aglv --robot-plan          # Parallel execution tracks
+aglv --robot-insights      # Full graph metrics
 ```
 
 ## The 9 Graph Metrics
@@ -61,84 +61,84 @@ Check the capitalized metric keys in the metric-status object, such as `.status.
 ### Triage & Planning
 
 ```bash
-bv --robot-triage              # Full triage: recommendations, quick_wins, blockers_to_clear
-bv --robot-next                # Claimable pick with route, or an explicit no-action response
-bv --robot-plan                # Parallel execution tracks with unblocks lists
-bv --robot-priority            # Priority misalignment detection
+aglv --robot-triage              # Full triage: recommendations, quick_wins, blockers_to_clear
+aglv --robot-next                # Claimable pick with route, or an explicit no-action response
+aglv --robot-plan                # Parallel execution tracks with unblocks lists
+aglv --robot-priority            # Priority misalignment detection
 ```
 
 ### Graph Analysis
 
 ```bash
-bv --robot-insights            # Full metrics: PageRank, betweenness, HITS, cycles, etc.
-bv --robot-label-health        # Per-label health: healthy|warning|critical
-bv --robot-label-flow          # Cross-label dependency flow matrix + blockage_cascade + critical_paths
-bv --robot-label-attention     # Attention-ranked labels
-bv --robot-whatif <id>[,id2]   # Counterfactual unblock delta (or joint batch synergy) if issue(s) complete
-bv --robot-check-dep <from:to> # Pre-flight cycle, readiness & cross-repo check for proposed dep edge(s)
-bv --robot-blocker-chain <id>  # Full upstream blocker chain for one issue
-bv --robot-impact-network [id] # Dependency & co-change impact network (omit id for full graph)
-bv --robot-related <id>        # Related beads via commit overlap, file overlap, and sibling blockers
-bv --robot-causality <id>      # Causal lifecycle & git commit timeline for one bead
+aglv --robot-insights            # Full metrics: PageRank, betweenness, HITS, cycles, etc.
+aglv --robot-label-health        # Per-label health: healthy|warning|critical
+aglv --robot-label-flow          # Cross-label dependency flow matrix + blockage_cascade + critical_paths
+aglv --robot-label-attention     # Attention-ranked labels
+aglv --robot-whatif <id>[,id2]   # Counterfactual unblock delta (or joint batch synergy) if issue(s) complete
+aglv --robot-check-dep <from:to> # Pre-flight cycle, readiness & cross-repo check for proposed dep edge(s)
+aglv --robot-blocker-chain <id>  # Full upstream blocker chain for one issue
+aglv --robot-impact-network [id] # Dependency & co-change impact network (omit id for full graph)
+aglv --robot-related <id>        # Related beads via commit overlap, file overlap, and sibling blockers
+aglv --robot-causality <id>      # Causal lifecycle & git commit timeline for one bead
 ```
 
 ### History, Provenance & Search
 
 ```bash
-bv --robot-history                     # Bead-to-commit correlations
-bv --bead-history <id>                 # Single-bead commit correlation history
-bv --robot-commit <sha|ref>            # Beads correlated with one Git commit or revision
-bv --robot-cass <id>                   # Correlated coding-agent sessions (cass) for one bead
-bv --robot-file-beads "pkg/ui/*.go"    # Beads touching a file, directory prefix, or glob
-bv --robot-file-hotspots               # Files touched by the most beads
-bv --robot-file-relations <path>       # Co-changing files above correlation threshold
-bv --robot-impact <paths>              # Risk analysis before editing comma-separated paths
-bv --robot-orphans                     # Commits missing explicit bead links
-bv --robot-explain-correlation <sha:id> # Explain commit-to-bead correlation score
-bv --robot-confirm-correlation <sha:id> # Confirm correlation pair in feedback store
-bv --robot-reject-correlation <sha:id>  # Reject correlation pair in feedback store
-bv --robot-ignore-correlation <sha:id>  # Mark correlation pair as ignored without accuracy penalty
-bv --robot-correlation-stats           # Correlation feedback summary statistics
-bv --robot-diff --diff-since HEAD~1    # Changes since an existing Git ref
-bv --search "oauth" --robot-search     # Keyword or --search-mode hybrid semantic search
+aglv --robot-history                     # Bead-to-commit correlations
+aglv --bead-history <id>                 # Single-bead commit correlation history
+aglv --robot-commit <sha|ref>            # Beads correlated with one Git commit or revision
+aglv --robot-cass <id>                   # Correlated coding-agent sessions (cass) for one bead
+aglv --robot-file-beads "pkg/ui/*.go"    # Beads touching a file, directory prefix, or glob
+aglv --robot-file-hotspots               # Files touched by the most beads
+aglv --robot-file-relations <path>       # Co-changing files above correlation threshold
+aglv --robot-impact <paths>              # Risk analysis before editing comma-separated paths
+aglv --robot-orphans                     # Commits missing explicit bead links
+aglv --robot-explain-correlation <sha:id> # Explain commit-to-bead correlation score
+aglv --robot-confirm-correlation <sha:id> # Confirm correlation pair in feedback store
+aglv --robot-reject-correlation <sha:id>  # Reject correlation pair in feedback store
+aglv --robot-ignore-correlation <sha:id>  # Mark correlation pair as ignored without accuracy penalty
+aglv --robot-correlation-stats           # Correlation feedback summary statistics
+aglv --robot-diff --diff-since HEAD~1    # Changes since an existing Git ref
+aglv --search "oauth" --robot-search     # Keyword or --search-mode hybrid semantic search
 ```
 
 ### Sprints, Capacity, Drift & Discovery
 
 ```bash
-bv --robot-sprint-list                 # Configured sprints
-bv --robot-sprint-show sprint-1        # Single sprint detail
-bv --robot-burndown sprint-1           # Use an existing sprint ID for burndown/scope changes
-bv --robot-forecast all                # Duration/velocity heuristic, not a scheduler
-bv --robot-capacity --agents=3         # Serial/parallel capacity + Graham makespan bounds
-bv --robot-alerts                      # Stale issues, blocking cascades, source inconsistencies
-bv --init-drift                        # Bootstrap default .bv/drift.yaml thresholds
-bv --check-drift --robot-drift         # Saved-baseline drift check as structured JSON (--severity/--alert-type/--alert-label)
-bv --robot-suggest                     # Hygiene: duplicates, missing deps, cycle breaks
-bv --robot-graph                       # Dependency graph export (JSON, DOT, Mermaid)
-bv --robot-metrics                     # Internal performance, cache, and memory metrics
-bv --robot-help                        # AI agent command & modifier quick reference
-bv --robot-docs guide                  # Structured machine documentation (guide|commands|examples|env|exit-codes|all)
-bv --robot-capabilities                # Machine-readable command/flag/env/schema discovery
-bv --robot-schema                      # JSON Schema definitions for all robot commands
-bv --export-graph graph.html           # Self-contained interactive HTML (or .svg / .png snapshot)
-bv --export report.md --export-include-actions=false # Report export with explicit action-plan control
+aglv --robot-sprint-list                 # Configured sprints
+aglv --robot-sprint-show sprint-1        # Single sprint detail
+aglv --robot-burndown sprint-1           # Use an existing sprint ID for burndown/scope changes
+aglv --robot-forecast all                # Duration/velocity heuristic, not a scheduler
+aglv --robot-capacity --agents=3         # Serial/parallel capacity + Graham makespan bounds
+aglv --robot-alerts                      # Stale issues, blocking cascades, source inconsistencies
+aglv --init-drift                        # Bootstrap default .bv/drift.yaml thresholds
+aglv --check-drift --robot-drift         # Saved-baseline drift check as structured JSON (--severity/--alert-type/--alert-label)
+aglv --robot-suggest                     # Hygiene: duplicates, missing deps, cycle breaks
+aglv --robot-graph                       # Dependency graph export (JSON, DOT, Mermaid)
+aglv --robot-metrics                     # Internal performance, cache, and memory metrics
+aglv --robot-help                        # AI agent command & modifier quick reference
+aglv --robot-docs guide                  # Structured machine documentation (guide|commands|examples|env|exit-codes|all)
+aglv --robot-capabilities                # Machine-readable command/flag/env/schema discovery
+aglv --robot-schema                      # JSON Schema definitions for all robot commands
+aglv --export-graph graph.html           # Self-contained interactive HTML (or .svg / .png snapshot)
+aglv --export report.md --export-include-actions=false # Report export with explicit action-plan control
 ```
 
 ## Scoping & Filtering
 
 ```bash
-bv --robot-plan --label backend              # Scope to label's subgraph
-bv --robot-insights --as-of HEAD~30          # Historical point-in-time (also supported with --workspace)
-bv --recipe actionable --robot-plan          # Pre-filter: ready to work
-bv --recipe high-impact --robot-triage       # Pre-filter: top PageRank
-bv --robot-triage --robot-triage-by-track    # Group by parallel work streams
-bv --robot-triage --robot-triage-by-label    # Group by domain
+aglv --robot-plan --label backend              # Scope to label's subgraph
+aglv --robot-insights --as-of HEAD~30          # Historical point-in-time (also supported with --workspace)
+aglv --recipe actionable --robot-plan          # Pre-filter: ready to work
+aglv --recipe high-impact --robot-triage       # Pre-filter: top PageRank
+aglv --robot-triage --robot-triage-by-track    # Group by parallel work streams
+aglv --robot-triage --robot-triage-by-label    # Group by domain
 ```
 
 ## Built-in Recipes
 
-Purposes below are the built-in recipe descriptions `bv --robot-recipes` reports.
+Purposes below are the built-in recipe descriptions `aglv --robot-recipes` reports.
 "No blockers" is shorthand for the full readiness rule stated above: open or in
 progress, deferral elapsed, and direct plus inherited parent gates satisfied.
 
@@ -158,7 +158,7 @@ progress, deferral elapsed, and direct plus inherited parent gates satisfied.
 
 ## Robot Output Structure
 
-Issue-backed responses include `data_hash`, `source_authority`, `authority_hash` and `scope_hash`. Use these alongside the reference clock and effective configuration. `--robot-insights`, `--robot-plan`, `--robot-priority` and `--robot-next` include a top-level `.status`; `--robot-triage` puts the same object at `.triage.status` and emits no `analysis_config`; graph export and metadata commands such as capabilities have their own schemas. Use `bv --robot-schema` for command-specific contracts. Historical issue analysis includes `as_of` / `as_of_commit`.
+Issue-backed responses include `data_hash`, `source_authority`, `authority_hash` and `scope_hash`. Use these alongside the reference clock and effective configuration. `--robot-insights`, `--robot-plan`, `--robot-priority` and `--robot-next` include a top-level `.status`; `--robot-triage` puts the same object at `.triage.status` and emits no `analysis_config`; graph export and metadata commands such as capabilities have their own schemas. Use `aglv --robot-schema` for command-specific contracts. Historical issue analysis includes `as_of` / `as_of_commit`.
 
 Partial or unknown authority permits exploratory results but withholds proven picks and claim commands. A computationally ready issue must be open or in progress, have no future deferral, and have satisfied direct and inherited parent dependency gates. Closed/tombstoned predecessors satisfy gates; missing records do not. Candidate filters stay separate from this full-source dependency context.
 
@@ -199,24 +199,24 @@ Selected fields; names and `ID`/`Value` casing are significant:
 ## jq Quick Reference
 
 ```bash
-bv --robot-triage | jq '.triage.quick_ref'                 # At-a-glance summary
-bv --robot-triage | jq '.triage.recommendations[0]'        # Top ready recommendation; claims still require a live route
-bv --robot-triage --robot-include-inactive | jq '.triage.recommendations[0]' # Planning diagnostics, including blocked work
-bv --robot-plan | jq '.plan.summary.highest_impact'        # Best unblock target
-bv --robot-insights | jq '.status'                         # Check metric readiness
-bv --robot-insights | jq '{status: .status.Cycles, cycles: .Cycles}' # Stored cycle representatives
-bv --robot-label-health | jq '.results.labels[] | select(.health_level == "critical")'
+aglv --robot-triage | jq '.triage.quick_ref'                 # At-a-glance summary
+aglv --robot-triage | jq '.triage.recommendations[0]'        # Top ready recommendation; claims still require a live route
+aglv --robot-triage --robot-include-inactive | jq '.triage.recommendations[0]' # Planning diagnostics, including blocked work
+aglv --robot-plan | jq '.plan.summary.highest_impact'        # Best unblock target
+aglv --robot-insights | jq '.status'                         # Check metric readiness
+aglv --robot-insights | jq '{status: .status.Cycles, cycles: .Cycles}' # Stored cycle representatives
+aglv --robot-label-health | jq '.results.labels[] | select(.health_level == "critical")'
 ```
 
 ## Agent Workflow Pattern
 
 ```bash
 # 1. Inspect priorities and cycle computation status
-bv --robot-triage | jq '.triage.quick_ref'
-bv --robot-insights | jq '{status: .status.Cycles, cycles: .Cycles}'
+aglv --robot-triage | jq '.triage.quick_ref'
+aglv --robot-insights | jq '{status: .status.Cycles, cycles: .Cycles}'
 
 # 2. Ask for a live next action; metadata-free/historical/partial sources may refuse
-NEXT=$(bv --robot-next)
+NEXT=$(aglv --robot-next)
 printf '%s\n' "$NEXT" | jq '{actionable, id, diagnostic_top_pick, actions}'
 
 # 3. Require the actual claim route before considering a mutation
@@ -227,7 +227,7 @@ The last check intentionally fails for a no-action response. Inspect `.actions.s
 
 ## TUI Views (for Humans)
 
-When running `bv` interactively (not for agents):
+When running `aglv` interactively (not for agents):
 
 | Key | View |
 |-----|------|
@@ -248,11 +248,11 @@ When running `bv` interactively (not for agents):
 
 ## Integration with br/bd CLIs
 
-BV reads `.beads/beads.db` directly when fresh (including SQLite WAL frames) or `.beads/issues.jsonl` in current `br` and Dolt-backed `bd` workspaces, and `.beads/beads.jsonl` in legacy workspaces:
+BV reads `.beads/beads.db` directly when fresh (including SQLite WAL frames) or `.beads/issues.jsonl` in current `agl` and Dolt-backed `bd` workspaces, and `.beads/beads.jsonl` in legacy workspaces:
 
 ```bash
-br ready --json             # Show actionable beads
-br sync --flush-only        # Export current br state to JSONL
+agl ready --json             # Show actionable beads
+agl sync --flush-only        # Export current agl state to JSONL
 ```
 
 Legacy `bd` workflow:
@@ -278,11 +278,11 @@ send_message(..., thread_id="bd-123", subject="[bd-123] Starting...")
 ## Graph Export Formats
 
 ```bash
-bv --robot-graph                              # JSON (default)
-bv --robot-graph --graph-format=dot | jq -r .graph      # Extract Graphviz DOT from JSON
-bv --robot-graph --graph-format=mermaid | jq -r .graph  # Extract Mermaid from JSON
-bv --robot-graph --graph-root=bd-123 --graph-depth=3  # Subgraph
-bv --export-graph report.html                 # Interactive HTML (or .svg / .png static snapshot)
+aglv --robot-graph                              # JSON (default)
+aglv --robot-graph --graph-format=dot | jq -r .graph      # Extract Graphviz DOT from JSON
+aglv --robot-graph --graph-format=mermaid | jq -r .graph  # Extract Mermaid from JSON
+aglv --robot-graph --graph-root=bd-123 --graph-depth=3  # Subgraph
+aglv --export-graph report.html                 # Interactive HTML (or .svg / .png static snapshot)
 ```
 
 For JSON graphs, `.nodes` and `.edges` are counts. Records are in `.adjacency.nodes` and `.adjacency.edges`; an empty result may omit `.adjacency`.
@@ -292,10 +292,10 @@ For JSON graphs, `.nodes` and `.edges` are counts. Records are in `.adjacency.no
 Compare against historical states:
 
 ```bash
-bv --robot-insights --as-of HEAD~10        # 10 commits ago
-bv --robot-insights --as-of v1.0.0         # At an existing tag
-bv --robot-insights --as-of "2024-01-15"   # At a date
-bv --robot-diff --diff-since HEAD~30  # Changes in last 30 commits
+aglv --robot-insights --as-of HEAD~10        # 10 commits ago
+aglv --robot-insights --as-of v1.0.0         # At an existing tag
+aglv --robot-insights --as-of "2024-01-15"   # At a date
+aglv --robot-diff --diff-since HEAD~30  # Changes in last 30 commits
 ```
 
 ## Common Pitfalls

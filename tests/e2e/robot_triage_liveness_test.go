@@ -2,7 +2,7 @@
 
 package main_test
 
-// E2E coverage for issue #166: `bv --robot-triage` must stay live (bounded,
+// E2E coverage for issue #166: `aglv --robot-triage` must stay live (bounded,
 // parseable output) even when the git-history correlation prologue stalls.
 // A PATH-shimmed `git` makes every history-extraction command (`git log`,
 // `git cat-file`) hang while passing the cheap plumbing commands through to
@@ -93,7 +93,7 @@ exec %q "$@"
 	return shimDir, pidFile
 }
 
-// runRobotTriageBounded runs bv --robot-triage with the given extra env under
+// runRobotTriageBounded runs aglv --robot-triage with the given extra env under
 // a hard 60s harness deadline (the shim sleeps 300s, so finishing at all
 // proves the internal bound). It returns stdout and the elapsed wall time.
 func runRobotTriageBounded(t *testing.T, repoDir string, extraEnv []string, args ...string) ([]byte, time.Duration) {
@@ -113,7 +113,7 @@ func runRobotTriageBounded(t *testing.T, repoDir string, extraEnv []string, args
 	elapsed := time.Since(start)
 
 	if ctx.Err() == context.DeadlineExceeded {
-		t.Fatalf("bv --robot-triage did not finish within 60s with a stalled git (liveness bound broken, #166)\nstderr: %s", stderr.String())
+		t.Fatalf("aglv --robot-triage did not finish within 60s with a stalled git (liveness bound broken, #166)\nstderr: %s", stderr.String())
 	}
 	if err != nil {
 		t.Fatalf("robot-triage failed: %v\nstderr: %s\nstdout: %s", err, stderr.String(), out)
@@ -171,7 +171,7 @@ func assertNoOrphanedShimProcs(t *testing.T, pidFile string) {
 		}
 		for syscall.Kill(pid, 0) == nil {
 			if time.Now().After(deadline) {
-				t.Fatalf("shimmed git child (pid %d) still alive after bv exited: the timed-out prologue leaked work", pid)
+				t.Fatalf("shimmed git child (pid %d) still alive after aglv exited: the timed-out prologue leaked work", pid)
 			}
 			time.Sleep(50 * time.Millisecond)
 		}
@@ -201,14 +201,14 @@ func TestRobotTriage_HistoryTimeoutFlagBoundsStalledGit(t *testing.T) {
 }
 
 // TestRobotTriage_HistoryTimeoutEnvBoundsStalledGit covers the
-// BV_ROBOT_HISTORY_TIMEOUT_MS environment override (no flag passed).
+// AGLV_ROBOT_HISTORY_TIMEOUT_MS environment override (no flag passed).
 func TestRobotTriage_HistoryTimeoutEnvBoundsStalledGit(t *testing.T) {
 	repoDir := createLivenessRepo(t)
 	shimDir, pidFile := installSlowGitShim(t)
 
 	out, elapsed := runRobotTriageBounded(t, repoDir, []string{
 		"PATH=" + shimDir + string(os.PathListSeparator) + os.Getenv("PATH"),
-		"BV_ROBOT_HISTORY_TIMEOUT_MS=750",
+		"AGLV_ROBOT_HISTORY_TIMEOUT_MS=750",
 	})
 
 	if elapsed > 30*time.Second {

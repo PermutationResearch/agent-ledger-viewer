@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Dicklesworthstone/beads_viewer/pkg/loader"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/loader"
 )
 
 func TestDefaultHistoryLimit(t *testing.T) {

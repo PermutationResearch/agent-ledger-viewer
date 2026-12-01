@@ -106,18 +106,18 @@ func TestCheckForUpdates_Network(t *testing.T) {
 		checksumHash := sha256.Sum256([]byte(checksumBody))
 		release := Release{
 			TagName: tag,
-			HTMLURL: "https://github.com/Dicklesworthstone/beads_viewer/releases/tag/" + tag,
+			HTMLURL: "https://github.com/PermutationResearch/agent-ledger-viewer/releases/tag/" + tag,
 			Assets: []Asset{
 				{
 					Name:               stableAssetName(),
-					BrowserDownloadURL: "https://github.com/Dicklesworthstone/beads_viewer/releases/download/" + tag + "/" + stableAssetName(),
+					BrowserDownloadURL: "https://github.com/PermutationResearch/agent-ledger-viewer/releases/download/" + tag + "/" + stableAssetName(),
 					Size:               1024,
 					Digest:             testSHA256DigestA,
 					State:              "uploaded",
 				},
 				{
 					Name:               "checksums.txt",
-					BrowserDownloadURL: "https://github.com/Dicklesworthstone/beads_viewer/releases/download/" + tag + "/checksums.txt",
+					BrowserDownloadURL: "https://github.com/PermutationResearch/agent-ledger-viewer/releases/download/" + tag + "/checksums.txt",
 					Size:               int64(len(checksumBody)),
 					Digest:             "sha256:" + hex.EncodeToString(checksumHash[:]),
 					State:              "uploaded",
@@ -145,7 +145,7 @@ func TestCheckForUpdates_Network(t *testing.T) {
 			responseBody:   installableReleaseBody("v99.0.0", validChecksumBody),
 			responseStatus: http.StatusOK,
 			expectTag:      "v99.0.0",
-			expectURL:      "https://github.com/Dicklesworthstone/beads_viewer/releases/tag/v99.0.0",
+			expectURL:      "https://github.com/PermutationResearch/agent-ledger-viewer/releases/tag/v99.0.0",
 			expectErr:      false,
 			checksumBody:   validChecksumBody,
 		},
@@ -160,7 +160,7 @@ func TestCheckForUpdates_Network(t *testing.T) {
 		},
 		{
 			name:           "Same version (no update)",
-			responseBody:   `{"tag_name":"v0.0.0","html_url":"https://github.com/Dicklesworthstone/beads_viewer/releases/tag/v0.0.0"}`, // Assumes current > v0.0.0
+			responseBody:   `{"tag_name":"v0.0.0","html_url":"https://github.com/PermutationResearch/agent-ledger-viewer/releases/tag/v0.0.0"}`, // Assumes current > v0.0.0
 			responseStatus: http.StatusOK,
 			expectTag:      "",
 			expectURL:      "",
@@ -200,7 +200,7 @@ func TestCheckForUpdates_Network(t *testing.T) {
 		},
 		{
 			name:           "Invalid release tag",
-			responseBody:   `{"tag_name":"v99.0.0.1","html_url":"https://github.com/Dicklesworthstone/beads_viewer/releases/tag/v99.0.0.1"}`,
+			responseBody:   `{"tag_name":"v99.0.0.1","html_url":"https://github.com/PermutationResearch/agent-ledger-viewer/releases/tag/v99.0.0.1"}`,
 			responseStatus: http.StatusOK,
 			expectTag:      "",
 			expectURL:      "",
@@ -208,7 +208,7 @@ func TestCheckForUpdates_Network(t *testing.T) {
 		},
 		{
 			name:           "Newer release missing platform asset",
-			responseBody:   `{"tag_name":"v99.0.0","html_url":"https://github.com/Dicklesworthstone/beads_viewer/releases/tag/v99.0.0","assets":[{"name":"checksums.txt","browser_download_url":"https://github.com/Dicklesworthstone/beads_viewer/releases/download/v99.0.0/checksums.txt","size":256,"digest":"` + testSHA256DigestB + `","state":"uploaded"}]}`,
+			responseBody:   `{"tag_name":"v99.0.0","html_url":"https://github.com/PermutationResearch/agent-ledger-viewer/releases/tag/v99.0.0","assets":[{"name":"checksums.txt","browser_download_url":"https://github.com/PermutationResearch/agent-ledger-viewer/releases/download/v99.0.0/checksums.txt","size":256,"digest":"` + testSHA256DigestB + `","state":"uploaded"}]}`,
 			responseStatus: http.StatusOK,
 			expectTag:      "",
 			expectURL:      "",
@@ -216,7 +216,7 @@ func TestCheckForUpdates_Network(t *testing.T) {
 		},
 		{
 			name:           "Newer release missing checksum asset",
-			responseBody:   `{"tag_name":"v99.0.0","html_url":"https://github.com/Dicklesworthstone/beads_viewer/releases/tag/v99.0.0","assets":[{"name":"` + stableAssetName() + `","browser_download_url":"https://github.com/Dicklesworthstone/beads_viewer/releases/download/v99.0.0/` + stableAssetName() + `","size":1024,"digest":"` + testSHA256DigestA + `","state":"uploaded"}]}`,
+			responseBody:   `{"tag_name":"v99.0.0","html_url":"https://github.com/PermutationResearch/agent-ledger-viewer/releases/tag/v99.0.0","assets":[{"name":"` + stableAssetName() + `","browser_download_url":"https://github.com/PermutationResearch/agent-ledger-viewer/releases/download/v99.0.0/` + stableAssetName() + `","size":1024,"digest":"` + testSHA256DigestA + `","state":"uploaded"}]}`,
 			responseStatus: http.StatusOK,
 			expectTag:      "",
 			expectURL:      "",
@@ -286,7 +286,7 @@ func isolateUpdaterConfig(t *testing.T) string {
 
 // TestSetGitHubAuth_GitHubDomain verifies that an ambient GITHUB_TOKEN /
 // GH_TOKEN is sent as a Bearer token only when the user opted in
-// (BV_UPDATE_USE_TOKEN=1) and only for GitHub domains (#117, #197).
+// (AGLV_UPDATE_USE_TOKEN=1) and only for GitHub domains (#117, #197).
 func TestSetGitHubAuth_GitHubDomain(t *testing.T) {
 	tests := []struct {
 		name     string
@@ -378,7 +378,7 @@ func olderReleaseServer(t *testing.T) *httptest.Server {
 	t.Helper()
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		w.WriteHeader(http.StatusOK)
-		_, _ = w.Write([]byte(`{"tag_name":"v0.0.1","html_url":"https://github.com/Dicklesworthstone/beads_viewer/releases/tag/v0.0.1","assets":[]}`))
+		_, _ = w.Write([]byte(`{"tag_name":"v0.0.1","html_url":"https://github.com/PermutationResearch/agent-ledger-viewer/releases/tag/v0.0.1","assets":[]}`))
 	}))
 	t.Cleanup(server.Close)
 	return server
@@ -396,8 +396,8 @@ func writeUpdaterConfig(t *testing.T, configDir, body string) {
 
 // TestUpdater_OptOutEnvAndConfig covers the startup-check opt-outs: the
 // default is on, config.yaml `updates: {check: false}` turns it off,
-// BV_NO_UPDATE_CHECK=1 turns it off even when config says on, and
-// BV_NO_UPDATE_CHECK=0 explicitly enables the check, overriding saved policy.
+// AGLV_NO_UPDATE_CHECK=1 turns it off even when config says on, and
+// AGLV_NO_UPDATE_CHECK=0 explicitly enables the check, overriding saved policy.
 func TestUpdater_OptOutEnvAndConfig(t *testing.T) {
 	configDir := isolateUpdaterConfig(t)
 
@@ -423,19 +423,19 @@ func TestUpdater_OptOutEnvAndConfig(t *testing.T) {
 
 	t.Setenv(EnvNoUpdateCheck, "1")
 	if StartupCheckEnabled() {
-		t.Fatal("BV_NO_UPDATE_CHECK=1 should override config updates.check=true")
+		t.Fatal("AGLV_NO_UPDATE_CHECK=1 should override config updates.check=true")
 	}
 	t.Setenv(EnvNoUpdateCheck, "0")
 	if !StartupCheckEnabled() {
-		t.Fatal("BV_NO_UPDATE_CHECK=0 must not count as an opt-out")
+		t.Fatal("AGLV_NO_UPDATE_CHECK=0 must not count as an opt-out")
 	}
 
-	// BV_NO_SAVED_CONFIG makes bv ignore config.yaml entirely.
+	// AGLV_NO_SAVED_CONFIG makes bv ignore config.yaml entirely.
 	writeUpdaterConfig(t, configDir, "updates:\n  check: false\n  use_token: true\n")
 	t.Setenv(envNoSavedConfig, "1")
 	prefs := LoadPreferences()
 	if !prefs.CheckOnStartup || prefs.UseAmbientToken {
-		t.Fatalf("BV_NO_SAVED_CONFIG should fall back to defaults, got %+v", prefs)
+		t.Fatalf("AGLV_NO_SAVED_CONFIG should fall back to defaults, got %+v", prefs)
 	}
 
 	// Malformed YAML falls back to defaults rather than failing closed/open oddly.
@@ -618,14 +618,14 @@ func TestUpdater_NoAmbientTokenByDefault(t *testing.T) {
 	if got := seen.Get("Authorization"); got != "" {
 		t.Fatalf("Authorization header sent without opt-in: %q", got)
 	}
-	if got := seen.Get("User-Agent"); got != "beads-viewer-update-check" {
-		t.Fatalf("User-Agent = %q, want beads-viewer-update-check", got)
+	if got := seen.Get("User-Agent"); got != "agent-ledger-viewer-update-check" {
+		t.Fatalf("User-Agent = %q, want agent-ledger-viewer-update-check", got)
 	}
 }
 
 // TestUpdater_TokenWhenOptedIn is the positive control for
 // TestUpdater_NoAmbientTokenByDefault: the same request carries the Bearer
-// token once BV_UPDATE_USE_TOKEN=1 or config.yaml use_token is set.
+// token once AGLV_UPDATE_USE_TOKEN=1 or config.yaml use_token is set.
 func TestUpdater_TokenWhenOptedIn(t *testing.T) {
 	t.Run("env", func(t *testing.T) {
 		isolateUpdaterConfig(t)
@@ -661,7 +661,7 @@ func TestUpdater_TokenWhenOptedIn(t *testing.T) {
 }
 
 // TestUpdater_ExplicitCheckIgnoresOptOut guards the --check-update / --update
-// path: BV_NO_UPDATE_CHECK only silences the TUI's automatic check, the
+// path: AGLV_NO_UPDATE_CHECK only silences the TUI's automatic check, the
 // explicit request still goes out.
 func TestUpdater_ExplicitCheckIgnoresOptOut(t *testing.T) {
 	isolateUpdaterConfig(t)
@@ -674,7 +674,7 @@ func TestUpdater_ExplicitCheckIgnoresOptOut(t *testing.T) {
 		t.Fatalf("checkForUpdates: %v", err)
 	}
 	if seen == nil {
-		t.Fatal("explicit check must still reach the network with BV_NO_UPDATE_CHECK=1")
+		t.Fatal("explicit check must still reach the network with AGLV_NO_UPDATE_CHECK=1")
 	}
 	if StartupCheckEnabled() {
 		t.Fatal("startup check should report disabled while the explicit check still ran")
@@ -683,7 +683,7 @@ func TestUpdater_ExplicitCheckIgnoresOptOut(t *testing.T) {
 
 // TestUpdater_StartupDisclosureRecordedOnce verifies the one-time footer
 // disclosure is pending until recorded, and never recorded (or pending)
-// under BV_NO_SAVED_CONFIG.
+// under AGLV_NO_SAVED_CONFIG.
 func TestUpdater_StartupDisclosureRecordedOnce(t *testing.T) {
 	configDir := isolateUpdaterConfig(t)
 
@@ -705,13 +705,13 @@ func TestUpdater_StartupDisclosureRecordedOnce(t *testing.T) {
 	fresh := isolateUpdaterConfig(t)
 	t.Setenv(envNoSavedConfig, "1")
 	if StartupDisclosurePending() {
-		t.Fatal("BV_NO_SAVED_CONFIG: disclosure must not be pending")
+		t.Fatal("AGLV_NO_SAVED_CONFIG: disclosure must not be pending")
 	}
 	if err := RecordStartupDisclosure(); err != nil {
-		t.Fatalf("RecordStartupDisclosure under BV_NO_SAVED_CONFIG: %v", err)
+		t.Fatalf("RecordStartupDisclosure under AGLV_NO_SAVED_CONFIG: %v", err)
 	}
 	if _, err := os.Stat(fresh); !os.IsNotExist(err) {
-		t.Fatalf("BV_NO_SAVED_CONFIG: config dir must not be created, stat err=%v", err)
+		t.Fatalf("AGLV_NO_SAVED_CONFIG: config dir must not be created, stat err=%v", err)
 	}
 }
 

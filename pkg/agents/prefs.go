@@ -11,7 +11,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Dicklesworthstone/beads_viewer/internal/env"
+	"github.com/PermutationResearch/agent-ledger-viewer/internal/env"
 )
 
 // AgentPromptPreference stores per-project preference for AGENTS.md prompts.
@@ -35,7 +35,7 @@ type AgentPromptPreference struct {
 	AddedAt time.Time `json:"added_at,omitempty"`
 }
 
-// SavedConfigDisabled reports whether BV_NO_SAVED_CONFIG is set to any
+// SavedConfigDisabled reports whether AGLV_NO_SAVED_CONFIG is set to any
 // non-empty value, disabling reads and writes of saved agent prompt preferences.
 func SavedConfigDisabled() bool {
 	return strings.TrimSpace(env.NoSavedConfig.Get()) != ""
@@ -113,7 +113,7 @@ func getPrefsPath(workDir string) (string, error) {
 }
 
 // LoadAgentPromptPreference loads the preference for a project.
-// Returns nil if no preference exists (new project) or when BV_NO_SAVED_CONFIG is set.
+// Returns nil if no preference exists (new project) or when AGLV_NO_SAVED_CONFIG is set.
 func LoadAgentPromptPreference(workDir string) (*AgentPromptPreference, error) {
 	if savedConfigDisabled() {
 		return nil, nil

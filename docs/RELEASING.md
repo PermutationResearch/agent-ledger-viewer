@@ -1,4 +1,4 @@
-# Releasing bv
+# Releasing aglv
 
 Release packaging requires a complete clean gate receipt for the exact source
 commit. Publication requires verification of the sealed archive hashes and
@@ -75,7 +75,7 @@ and on a synthetic fixture), and the gate's own script self-tests
 for every release target (stage 11). The `release_gate_test.sh gate-mechanics`
 invocation tests receipt, compiler, dependency and archive controls
 with real Git/Go/GoReleaser operations and a synthetic scanner in isolated
-fixtures. It is not vulnerability-analysis evidence for bv. Stage 11 always
+fixtures. It is not vulnerability-analysis evidence for aglv. Stage 11 always
 runs the real scanner against the project; network or scanner failures block
 release eligibility. PowerShell must be on PATH or named by `PWSH` for a
 complete gate. A missing PowerShell runner makes stage 10 skipped and the
@@ -83,10 +83,10 @@ receipt ineligible. The gate also requires Python 3 for receipt and archive
 verification and GoReleaser for the packaging regression tests. Race tests
 enable CGO; packaged binaries use `CGO_ENABLED=0`.
 
-Put `br` 0.6.0 or newer on the gate's PATH for live tracker verification.
+Put `agl` 0.6.0 or newer on the gate's PATH for live tracker verification.
 Those tests execute saved claims after an issue becomes deferred; older
 trackers can accept those stale claims. The guard shipped in
-[br v0.6.0](https://github.com/Dicklesworthstone/beads_rust/releases/tag/v0.6.0).
+[agl v0.6.0](https://github.com/PermutationResearch/agent-ledger/releases/tag/v0.6.0).
 A per-run tools directory is sufficient; the tests create fresh tracker fixtures.
 
 ### Required tooling
@@ -109,7 +109,7 @@ other hosts can run every other stage for diagnostics.
 | GoReleaser | v2.18.1, the version the retained release workflow pins | stage 10 packaging test, `release_gate.sh package` | stage SKIPPED; `package` fails closed |
 | PowerShell (`pwsh`, or `PWSH=/path`) | 7.x | stage 10 (`install_ps1_test.sh`) | stage SKIPPED |
 | `govulncheck` | v1.9.0 | stage 11 | the gate installs the pinned version itself (needs network) |
-| `br` | 0.6.0 or newer | live-tracker e2e tests | those tests skip; the stage still runs |
+| `agl` | 0.6.0 or newer | live-tracker e2e tests | those tests skip; the stage still runs |
 
 `scripts/release_gate.sh preflight` checks all of these without building
 anything. It reads the graph-WASM pins from `scripts/build_graph_wasm.sh`,
@@ -214,13 +214,13 @@ checkout. Keep the tracked GoReleaser flags, including `-mod=vendor` and
 
 The current release route uses the local/SSH gate and GoReleaser packaging,
 then DSR publication. Do not enable or dispatch GitHub Actions. For this route,
-register `bv` in DSR with all five targets and use the sealed archives as the
+register `aglv` in DSR with all five targets and use the sealed archives as the
 artifact inputs. DSR's external-artifact mode does not create a DSR build
 manifest; the original gate receipt and downloaded-asset hash checks establish
 source identity and completeness for this route.
-Publish with `dsr release bv X.Y.Z --artifacts <verified-directory> --draft
+Publish with `dsr release aglv X.Y.Z --artifacts <verified-directory> --draft
 --verify-tag --no-dispatch --no-manifest`. The external-artifact path needs
-`--no-manifest`; bv's receipt, seal and checksum verification remain mandatory.
+`--no-manifest`; aglv's receipt, seal and checksum verification remain mandatory.
 This mode uploads the directory's top-level files, so prepare a directory
 containing only the approved upload inventory rather than incidental
 GoReleaser metadata. Download and compare every draft asset against its
@@ -265,8 +265,8 @@ before those actions.
    Homebrew/Scoop upload settings remain disabled; updating those repositories
    is a separately authorized operation. Follow AGENTS.md for branch pushes.
 6. Verify the published artifacts: `install.sh` on a clean machine
-   (it verifies `checksums.txt` and fails closed), `bv --version`, and
-   `bv --robot-capabilities | jq .version`.
+   (it verifies `checksums.txt` and fails closed), `aglv --version`, and
+   `aglv --robot-capabilities | jq .version`.
 
 `.goreleaser.yaml` emits five archives and `checksums.txt`. The gate adds the
 sealed receipt. Generate any additional SBOM from the actual packaged binary
@@ -289,7 +289,7 @@ macOS/Linux targets) and Scoop (`bv.json` at `63fc917`, Windows amd64) match
 all five archive SHA-256 digests in `checksums.txt`.
 
 Post-publication Linux amd64 verification checked:
-- `bv_0.28.0_linux_amd64.tar.gz` SHA-256 (`6b11b1c652e35b900465e30c59fa5dcd08d289e1bc0e5fee370660c893c34b4b`), extracted binary SHA-256 (`097808f3aa785e7da58c134e70e815de9d6a8947759c6bbe75f753e39d210212`), `go version -m` (`go1.26.11`, `CGO_ENABLED=0`, `vcs.revision=88664e48863ab1959463caadfc67b39689083485`, `vcs.modified=false`), `--version` (`bv v0.28.0`), and `--robot-capabilities` (46 registered commands at `v0.28.0`; `--robot-check-dep` was added post-`v0.28.0` on `main`).
+- `aglv_0.28.0_linux_amd64.tar.gz` SHA-256 (`6b11b1c652e35b900465e30c59fa5dcd08d289e1bc0e5fee370660c893c34b4b`), extracted binary SHA-256 (`097808f3aa785e7da58c134e70e815de9d6a8947759c6bbe75f753e39d210212`), `go version -m` (`go1.26.11`, `CGO_ENABLED=0`, `vcs.revision=88664e48863ab1959463caadfc67b39689083485`, `vcs.modified=false`), `--version` (`aglv v0.28.0`), and `--robot-capabilities` (46 registered commands at `v0.28.0`; `--robot-check-dep` was added post-`v0.28.0` on `main`).
 - `tests/scripts/install_sh_test.sh` against real `v0.28.0` and `v0.27.0` archives passed all six positive and failed-install preservation controls (`matching-release`, `wrong-version`, `corrupt-checksum`, `corrupt-archive`, `missing-checksum`, `missing-binary`).
 - Live `install.sh --version v0.27.0` into an isolated directory containing spaces, followed by `--check-update`, `--update --yes` (`v0.27.0` to `v0.28.0`), idempotent `--update --yes`, `--rollback` (`v0.28.0` to `v0.27.0`), and re-update to `v0.28.0`, produced the exact packaged binary SHA-256.
 - Dual-binary vision checks (six-issue readiness/label/search counterexample, partial and colliding-ID workspaces, `--as-of HEAD~1` action withholding, and copied README `sprint-review` recipe exports in Markdown/JSON/CSV/Mermaid) passed on both packaged `v0.28.0` and compiled `main`.
@@ -309,7 +309,7 @@ updates.
 
 Published at 04:07 UTC from `721353e7` after all ten gate stages passed
 without skips on the x86_64 Linux release host (Go 1.26.8, GoReleaser 2.18.1, PowerShell 7.6.5,
-br 0.6.0, wasm-bindgen 0.2.128, Binaryen 132). Packaging sealed and verified
+agl 0.6.0, wasm-bindgen 0.2.128, Binaryen 132). Packaging sealed and verified
 all five archives; DSR uploaded them with `checksums.txt`, the receipt and an
 SPDX SBOM of the packaged Linux amd64 binary as a draft without dispatch, and
 `SHA256SUMS` plus the per-archive `.sha256` files completed the same 14-asset
@@ -335,7 +335,7 @@ previous run on the same host -23%); a rerun on the same commit passed.
 
 Published at 17:22 UTC from `4db2f8dc` after all ten gate stages passed
 without skips on the x86_64 Linux release host (Go 1.26.8, GoReleaser 2.18.1, PowerShell 7.6.5,
-br 0.6.0, the pinned wasm-bindgen 0.2.128 and Binaryen 132). Packaging sealed
+agl 0.6.0, the pinned wasm-bindgen 0.2.128 and Binaryen 132). Packaging sealed
 and verified all five archives. DSR uploaded the archives, `checksums.txt`,
 the sealed receipt and an SPDX SBOM of the packaged Linux amd64 binary as a
 draft without dispatch; `SHA256SUMS` and the per-archive `.sha256` files were
@@ -350,10 +350,10 @@ second run reports it is up to date; the macOS arm64 archive runs and reports
 v0.25.1. Native Windows execution, native macOS amd64 and Linux arm64 hardware,
 and Nix were not run for this release.
 
-Gate-host notes from this release: the default `br` 0.7.1 fails
-`TestRobotActionRoutesLiveTrackers/db` (a read-only `br --db … show` on a fresh
+Gate-host notes from this release: the default `agl` 0.7.1 fails
+`TestRobotActionRoutesLiveTrackers/db` (a read-only `agl --db … show` on a fresh
 tracker exits 2 with "database is busy (recovery in progress)"), so the gate
-used br 0.6.0 from a per-run tools directory. On one x86_64 Linux workstation
+used agl 0.6.0 from a per-run tools directory. On one x86_64 Linux workstation
 the graph-WASM rebuild produced a `bv_graph_bg.wasm` 8 bytes shorter than the
 manifest with the same pinned tools; the release host and a second x86_64 Linux
 host reproduce it exactly. On heavily loaded hosts
@@ -381,7 +381,7 @@ Nix build, native macOS amd64/Linux arm64 execution, or P1 performance completio
 
 On 2026-09-14, the same release source also built through strict RCH with
 Nix 2.35.2 and its pinned Go 1.26.7 on native Linux amd64. The active builder's
-namespaces confirmed sandbox isolation. The derivation's `cmd/bv` tests passed, and independent
+namespaces confirmed sandbox isolation. The derivation's `cmd/aglv` tests passed, and independent
 native checks confirmed version `v0.25.0`, capabilities JSON and the expected
 recommendation from a tiny real issue file. The executable's SHA-256 is
 `c1d288d4f1d19d6a1a05993f7b5952e714af0f48211afc1760f8d240780e2036`.
@@ -394,7 +394,7 @@ separately.
 
 On 2026-09-15, that existing store package was installed offline into a fresh,
 isolated Nix profile on Linux amd64. The active profile entry and executable
-resolved to the same store path and SHA-256 above. Invoking the profile's `bv`
+resolved to the same store path and SHA-256 above. Invoking the profile's `aglv`
 returned v0.25.0, 41 robot capabilities, and the expected diagnostic pick from
 a tiny JSONL project. That project intentionally had no tracker metadata, so
 no live claim command was expected or emitted. The check changed neither the
@@ -453,14 +453,14 @@ release was v0.23.0; all five store archive hashes matched the v0.22.0 checksum
 manifest. `skip_upload: true` means publishing a GitHub Release does not update
 either store. After explicit authorization, update the formula's four platform
 URLs/hashes and Scoop's Windows URL/hash and version from the same verified
-release. Use its actual asset names: v0.23.0 adds `bv_0.23.0_` to the archive
+release. Use its actual asset names: v0.23.0 adds `aglv_0.23.0_` to the archive
 names, so replacing only the tag in a v0.22.0 URL is insufficient.
 Publish those changes to the respective repositories' `main` branches,
 then fetch the public manifests again and verify their version and hashes.
 Until that separate step completes, do not describe the package-store install
 as installing the latest GitHub release.
 
-On 2026-09-08, [v0.24.1](https://github.com/Dicklesworthstone/beads_viewer/releases/tag/v0.24.1)
+On 2026-09-08, [v0.24.1](https://github.com/PermutationResearch/agent-ledger-viewer/releases/tag/v0.24.1)
 was published through DSR after all ten original gate stages passed without
 skips on commit `3e4e61c91a74dafe211d3f6a62f3c2919969657c`. All five archives
 identify Go 1.25.5, that exact revision, and `vcs.modified=false`. The 14
@@ -502,8 +502,8 @@ on the release host.
 
 ### v0.26.0 verification and receipt qualification (2026-11-02)
 
-On 2026-11-02, [v0.26.0](https://github.com/Dicklesworthstone/beads_viewer/releases/tag/v0.26.0)
-was published with all five platform archives (`bv_0.26.0_<os>_<arch>.tar.gz`
+On 2026-11-02, [v0.26.0](https://github.com/PermutationResearch/agent-ledger-viewer/releases/tag/v0.26.0)
+was published with all five platform archives (`aglv_0.26.0_<os>_<arch>.tar.gz`
 and `.zip`) and `checksums.txt`. As disclosed in `CHANGELOG.md`, the v0.26.0
 release notes record one failed E2E stage and an ineligible diagnostic receipt;
 that historical exception does not authorize any future release (including
@@ -547,7 +547,7 @@ the Nix build keep reading `vendor/` as before.
   Linux PowerShell and establishes archive/checksum handling only; it cannot
   establish native executable identity, Windows paths, or update behavior.
 - The gate does not run the opt-in browser journey. Run
-  `BV_HEADLESS_BROWSER=/path/to/chrome scripts/dashboard_browser_smoke.sh`
+  `AGLV_HEADLESS_BROWSER=/path/to/chrome scripts/dashboard_browser_smoke.sh`
   with Node (native WebSocket support) and Python available. It exports real
   issue data and checks desktop/360-pixel search, filters, keyboard detail,
   comments, copy-link, Mermaid, charts, graph selection, offline reload and

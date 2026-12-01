@@ -199,8 +199,8 @@ func TestSkippedMetrics(t *testing.T) {
 			t.Fatalf("expected all 9 Phase 2 metrics reported skipped under %s=1, got %d: %+v", EnvSkipPhase2, len(allSkipped), allSkipped)
 		}
 		for _, s := range allSkipped {
-			if s.Reason != "BV_SKIP_PHASE2 set" {
-				t.Errorf("metric %s skipped reason = %q, want %q", s.Name, s.Reason, "BV_SKIP_PHASE2 set")
+			if s.Reason != "AGLV_SKIP_PHASE2 set" {
+				t.Errorf("metric %s skipped reason = %q, want %q", s.Name, s.Reason, "AGLV_SKIP_PHASE2 set")
 			}
 		}
 	})
@@ -270,7 +270,7 @@ func TestAnalysisConfigDisableCacheIsNotSerialized(t *testing.T) {
 }
 
 func TestApplyEnvOverrides_SourceDateEpochRunToCompletion(t *testing.T) {
-	t.Setenv("BV_ROBOT", "1")
+	t.Setenv("AGLV_ROBOT", "1")
 	tests := []struct {
 		name  string
 		value string
@@ -302,7 +302,7 @@ func TestApplyEnvOverrides_SourceDateEpochRunToCompletion(t *testing.T) {
 }
 
 func TestApplyEnvOverrides_SourceDateEpochDoesNotUnboundInteractiveAnalysis(t *testing.T) {
-	t.Setenv("BV_ROBOT", "0")
+	t.Setenv("AGLV_ROBOT", "0")
 	t.Setenv(EnvSourceDateEpoch, "1234567890")
 
 	cfg := ApplyEnvOverrides(AnalysisConfig{RunToCompletion: true})

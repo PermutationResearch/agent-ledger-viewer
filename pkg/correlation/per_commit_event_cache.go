@@ -6,7 +6,7 @@ import (
 	"sort"
 	"time"
 
-	"github.com/Dicklesworthstone/beads_viewer/internal/env"
+	"github.com/PermutationResearch/agent-ledger-viewer/internal/env"
 	json "github.com/goccy/go-json"
 )
 
@@ -46,7 +46,7 @@ import (
 //	rather than serving stale events.
 //
 // Storage uses the same XDG cache dir as disk_cache.go / head_artifact_cache.go
-// (BV_CACHE_DIR override, else UserCacheDir under "bv"), goccy JSON codec, flock,
+// (AGLV_CACHE_DIR override, else UserCacheDir under "bv"), goccy JSON codec, flock,
 // age bound, and the pass-1 no-rewrite-on-pure-hit rule. Unlike authoritative
 // data, this rebuildable cache does not require a synchronous durability flush.
 // Missing or malformed cache data is a miss and is reconstructed from Git. The

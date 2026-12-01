@@ -8,8 +8,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Dicklesworthstone/beads_viewer/pkg/agents"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/model"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/agents"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/model"
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/lipgloss"
 )
@@ -253,8 +253,8 @@ func TestCenterModal(t *testing.T) {
 func TestCheckAgentFileCmd_UpgradeAndNegativeControls(t *testing.T) {
 	t.Setenv("HOME", t.TempDir())
 	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
-	t.Setenv("BV_NO_SAVED_CONFIG", "")
-	t.Setenv("BV_TEST_MODE", "")
+	t.Setenv("AGLV_NO_SAVED_CONFIG", "")
+	t.Setenv("AGLV_TEST_MODE", "")
 
 	runCheck := func(t *testing.T, dir string) AgentFileCheckMsg {
 		t.Helper()
@@ -332,8 +332,8 @@ func TestCheckAgentFileCmd_UpgradeAndNegativeControls(t *testing.T) {
 func TestModel_AgentUpgradePromptAcceptAndAsOfGuard(t *testing.T) {
 	t.Setenv("HOME", t.TempDir())
 	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
-	t.Setenv("BV_NO_SAVED_CONFIG", "")
-	t.Setenv("BV_TEST_MODE", "")
+	t.Setenv("AGLV_NO_SAVED_CONFIG", "")
+	t.Setenv("AGLV_TEST_MODE", "")
 
 	// 1. Verify upgrade modal rendering and in-place UpdateBlurbInFile on accept.
 	dir := t.TempDir()
@@ -426,8 +426,8 @@ func TestModel_AgentUpgradePromptAcceptAndAsOfGuard(t *testing.T) {
 func TestCheckAgentFileCmd_ParentDirectoryDetection(t *testing.T) {
 	t.Setenv("HOME", t.TempDir())
 	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
-	t.Setenv("BV_NO_SAVED_CONFIG", "")
-	t.Setenv("BV_TEST_MODE", "")
+	t.Setenv("AGLV_NO_SAVED_CONFIG", "")
+	t.Setenv("AGLV_TEST_MODE", "")
 
 	runCheck := func(t *testing.T, dir string) AgentFileCheckMsg {
 		t.Helper()

@@ -109,7 +109,7 @@ func (ctx *TriageContext) GetBlockerDepth(id string) int {
 
 ### 2.3 HIGH: Phase 2 Blocking for Robot Mode
 
-**Location**: `cmd/bv/main.go:2418`, `pkg/analysis/triage.go:335-337`
+**Location**: `cmd/aglv/main.go:2418`, `pkg/analysis/triage.go:335-337`
 
 **Current**: Robot mode waits for ALL Phase 2 metrics:
 ```go
@@ -142,7 +142,7 @@ stats.WaitForMetrics(opts.RequiredMetrics)  // Only wait for what we need
 
 ### 2.4 HIGH: JSON Pretty-Printing Overhead
 
-**Location**: `cmd/bv/main.go:2524`
+**Location**: `cmd/aglv/main.go:2524`
 
 **Current**:
 ```go
@@ -155,7 +155,7 @@ encoder.SetIndent("", "  ")  // EXPENSIVE: 20-30% overhead
 **Optimization**: Conditional pretty-printing:
 ```go
 encoder := json.NewEncoder(os.Stdout)
-if os.Getenv("BV_PRETTY_JSON") == "1" {
+if os.Getenv("AGLV_PRETTY_JSON") == "1" {
     encoder.SetIndent("", "  ")
 }
 // Default: compact JSON for agents
@@ -543,12 +543,12 @@ To validate optimizations:
 ```bash
 # Baseline
 hyperfine --warmup 5 --runs 50 \
-  'BV_ROBOT=1 ./bv --robot-triage' \
+  'AGLV_ROBOT=1 ./bv --robot-triage' \
   --export-json baseline.json
 
 # After optimization
 hyperfine --warmup 5 --runs 50 \
-  'BV_ROBOT=1 ./bv --robot-triage' \
+  'AGLV_ROBOT=1 ./bv --robot-triage' \
   --export-json optimized.json
 
 # Compare
@@ -574,4 +574,4 @@ Implementing optimizations 1-4 (low effort, high impact):
 | TUI scroll smoothness | Some jank | Smooth | Subjective |
 | Memory per triage | ~8MB | ~5MB | **37%** |
 
-These improvements make `bv --robot-triage` viable for tight feedback loops in AI agent workflows.
+These improvements make `aglv --robot-triage` viable for tight feedback loops in AI agent workflows.

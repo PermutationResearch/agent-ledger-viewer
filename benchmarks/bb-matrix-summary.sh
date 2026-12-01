@@ -7,8 +7,8 @@
 # UI records carry no "side" field; the side is in the parent directory name
 # ui-round-<r>-side-<s>. run_latency enforces the SLO only on side 1.
 set -uo pipefail
-OUT=/data/projects/beads_viewer/benchmarks/bb-p1-matrix-20260918
-LOG=/data/projects/beads_viewer/benchmarks/bb-p1-matrix-20260918.log
+OUT=/data/projects/agent-ledger-viewer/benchmarks/bb-p1-matrix-20260918
+LOG=/data/projects/agent-ledger-viewer/benchmarks/bb-p1-matrix-20260918.log
 
 python3 - "$OUT" <<'PY'
 import json, pathlib, re, sys

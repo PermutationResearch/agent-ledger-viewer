@@ -195,7 +195,7 @@ func TestDownloadFileWithProgressAndPerformUpdate_ChunkedMonotonicProgress(t *te
 	assetName := getAssetName(tag)
 	binaryDir := t.TempDir()
 	execPath := filepath.Join(binaryDir, "bv")
-	if err := os.WriteFile(execPath, []byte("#!/bin/sh\necho 'bv v0.26.1'\n"), 0o755); err != nil {
+	if err := os.WriteFile(execPath, []byte("#!/bin/sh\necho 'aglv v0.26.1'\n"), 0o755); err != nil {
 		t.Fatal(err)
 	}
 	origGetBin := getCurrentBinaryPath
@@ -203,7 +203,7 @@ func TestDownloadFileWithProgressAndPerformUpdate_ChunkedMonotonicProgress(t *te
 	t.Cleanup(func() { getCurrentBinaryPath = origGetBin })
 
 	// Pad script comment so archive exceeds multiple chunks.
-	script := "#!/bin/sh\n# " + strings.Repeat("padding-", 2048) + "\necho 'bv " + tag + "'\n"
+	script := "#!/bin/sh\n# " + strings.Repeat("padding-", 2048) + "\necho 'aglv " + tag + "'\n"
 	archiveBytes := buildTestReleaseArchiveBytes(t, []byte(script))
 	archiveSum := sha256.Sum256(archiveBytes)
 	archiveDigest := hex.EncodeToString(archiveSum[:])
@@ -234,18 +234,18 @@ func TestDownloadFileWithProgressAndPerformUpdate_ChunkedMonotonicProgress(t *te
 
 	rel := &Release{
 		TagName: tag,
-		HTMLURL: "https://github.com/Dicklesworthstone/beads_viewer/releases/tag/" + tag,
+		HTMLURL: "https://github.com/PermutationResearch/agent-ledger-viewer/releases/tag/" + tag,
 		Assets: []Asset{
 			{
 				Name:               assetName,
-				BrowserDownloadURL: "https://github.com/Dicklesworthstone/beads_viewer/releases/download/" + tag + "/" + assetName,
+				BrowserDownloadURL: "https://github.com/PermutationResearch/agent-ledger-viewer/releases/download/" + tag + "/" + assetName,
 				Size:               int64(len(archiveBytes)),
 				Digest:             "sha256:" + archiveDigest,
 				State:              "uploaded",
 			},
 			{
 				Name:               "checksums.txt",
-				BrowserDownloadURL: "https://github.com/Dicklesworthstone/beads_viewer/releases/download/" + tag + "/checksums.txt",
+				BrowserDownloadURL: "https://github.com/PermutationResearch/agent-ledger-viewer/releases/download/" + tag + "/checksums.txt",
 				Size:               int64(len(checksumBody)),
 				Digest:             "sha256:" + hex.EncodeToString(checksumSum[:]),
 				State:              "uploaded",
@@ -273,18 +273,18 @@ func TestDownloadFileWithProgressAndPerformUpdate_ChunkedMonotonicProgress(t *te
 func TestVersionProbeScrubsRobotAndOutputFormatEnv(t *testing.T) {
 	cleaned := cleanVersionProbeEnv([]string{
 		"PATH=/usr/bin",
-		"BV_ROBOT=1",
-		"bv_robot=true",
-		"BV_OUTPUT_FORMAT=json",
-		"Bv_Output_Format=toon",
+		"AGLV_ROBOT=1",
+		"aglv_robot=true",
+		"AGLV_OUTPUT_FORMAT=json",
+		"Aglv_Output_Format=toon",
 		"TOON_DEFAULT_FORMAT=toon",
 		"toon_default_format=json",
-		"BV_OTHER=keep",
+		"AGLV_OTHER=keep",
 	})
-	if len(cleaned) != 2 || cleaned[0] != "PATH=/usr/bin" || cleaned[1] != "BV_OTHER=keep" {
-		t.Fatalf("cleanVersionProbeEnv returned %v, want [PATH=/usr/bin BV_OTHER=keep]", cleaned)
+	if len(cleaned) != 2 || cleaned[0] != "PATH=/usr/bin" || cleaned[1] != "AGLV_OTHER=keep" {
+		t.Fatalf("cleanVersionProbeEnv returned %v, want [PATH=/usr/bin AGLV_OTHER=keep]", cleaned)
 	}
-	if empty := cleanVersionProbeEnv([]string{"BV_ROBOT=1", "TOON_DEFAULT_FORMAT=toon"}); empty == nil || len(empty) != 0 {
+	if empty := cleanVersionProbeEnv([]string{"AGLV_ROBOT=1", "TOON_DEFAULT_FORMAT=toon"}); empty == nil || len(empty) != 0 {
 		t.Fatalf("expected non-nil empty slice so exec.Cmd does not fall back to os.Environ(), got %#v", empty)
 	}
 
@@ -292,15 +292,15 @@ func TestVersionProbeScrubsRobotAndOutputFormatEnv(t *testing.T) {
 		t.Skip("shell-script mock binary test runs on Unix")
 	}
 
-	t.Setenv("BV_ROBOT", "1")
-	t.Setenv("BV_OUTPUT_FORMAT", "json")
+	t.Setenv("AGLV_ROBOT", "1")
+	t.Setenv("AGLV_OUTPUT_FORMAT", "json")
 	t.Setenv("TOON_DEFAULT_FORMAT", "toon")
 
 	const tag = "v0.99.0"
 	assetName := getAssetName(tag)
 	binaryDir := t.TempDir()
 	execPath := filepath.Join(binaryDir, "bv")
-	initialScript := []byte("#!/bin/sh\nif [ -n \"$BV_ROBOT\" ] || [ -n \"$BV_OUTPUT_FORMAT\" ] || [ -n \"$TOON_DEFAULT_FORMAT\" ]; then\n  echo '{\"version\":\"v0.26.1\"}'\n  exit 2\nfi\necho 'bv v0.26.1'\n")
+	initialScript := []byte("#!/bin/sh\nif [ -n \"$AGLV_ROBOT\" ] || [ -n \"$AGLV_OUTPUT_FORMAT\" ] || [ -n \"$TOON_DEFAULT_FORMAT\" ]; then\n  echo '{\"version\":\"v0.26.1\"}'\n  exit 2\nfi\necho 'aglv v0.26.1'\n")
 	if err := os.WriteFile(execPath, initialScript, 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -331,18 +331,18 @@ func TestVersionProbeScrubsRobotAndOutputFormatEnv(t *testing.T) {
 
 		return &Release{
 			TagName: tag,
-			HTMLURL: "https://github.com/Dicklesworthstone/beads_viewer/releases/tag/" + tag,
+			HTMLURL: "https://github.com/PermutationResearch/agent-ledger-viewer/releases/tag/" + tag,
 			Assets: []Asset{
 				{
 					Name:               assetName,
-					BrowserDownloadURL: "https://github.com/Dicklesworthstone/beads_viewer/releases/download/" + tag + "/" + assetName,
+					BrowserDownloadURL: "https://github.com/PermutationResearch/agent-ledger-viewer/releases/download/" + tag + "/" + assetName,
 					Size:               int64(len(archiveBytes)),
 					Digest:             "sha256:" + archiveDigest,
 					State:              "uploaded",
 				},
 				{
 					Name:               "checksums.txt",
-					BrowserDownloadURL: "https://github.com/Dicklesworthstone/beads_viewer/releases/download/" + tag + "/checksums.txt",
+					BrowserDownloadURL: "https://github.com/PermutationResearch/agent-ledger-viewer/releases/download/" + tag + "/checksums.txt",
 					Size:               int64(len(checksumBody)),
 					Digest:             "sha256:" + hex.EncodeToString(checksumSum[:]),
 					State:              "uploaded",
@@ -351,16 +351,16 @@ func TestVersionProbeScrubsRobotAndOutputFormatEnv(t *testing.T) {
 		}
 	}
 
-	// Positive observable: candidate emits JSON when BV_ROBOT or BV_OUTPUT_FORMAT is non-empty,
-	// and "bv v0.99.0" otherwise; PerformUpdate and Rollback both succeed under BV_ROBOT=1 BV_OUTPUT_FORMAT=json.
-	validCandidate := "#!/bin/sh\nif [ -n \"$BV_ROBOT\" ] || [ -n \"$BV_OUTPUT_FORMAT\" ]; then\n  echo '{\"version\":\"v0.99.0\"}'\n  exit 0\nfi\necho 'bv v0.99.0'\n"
+	// Positive observable: candidate emits JSON when AGLV_ROBOT or AGLV_OUTPUT_FORMAT is non-empty,
+	// and "aglv v0.99.0" otherwise; PerformUpdate and Rollback both succeed under AGLV_ROBOT=1 AGLV_OUTPUT_FORMAT=json.
+	validCandidate := "#!/bin/sh\nif [ -n \"$AGLV_ROBOT\" ] || [ -n \"$AGLV_OUTPUT_FORMAT\" ]; then\n  echo '{\"version\":\"v0.99.0\"}'\n  exit 0\nfi\necho 'aglv v0.99.0'\n"
 	validRel := makeReleaseAndServer(t, validCandidate)
 	res, err := PerformUpdate(validRel, io.Discard)
 	if err != nil || res == nil || !res.Success {
-		t.Fatalf("expected PerformUpdate to scrub BV_ROBOT/BV_OUTPUT_FORMAT and succeed, got res=%+v err=%v", res, err)
+		t.Fatalf("expected PerformUpdate to scrub AGLV_ROBOT/AGLV_OUTPUT_FORMAT and succeed, got res=%+v err=%v", res, err)
 	}
 	if err := Rollback(); err != nil {
-		t.Fatalf("expected Rollback to scrub BV_ROBOT/BV_OUTPUT_FORMAT and succeed, got %v", err)
+		t.Fatalf("expected Rollback to scrub AGLV_ROBOT/AGLV_OUTPUT_FORMAT and succeed, got %v", err)
 	}
 	restoredBytes, err := os.ReadFile(execPath)
 	if err != nil || !bytes.Equal(restoredBytes, initialScript) {

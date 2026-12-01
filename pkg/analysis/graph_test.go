@@ -7,8 +7,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Dicklesworthstone/beads_viewer/pkg/analysis"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/model"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/analysis"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/model"
 )
 
 func TestAnalyzerMatchesIssuesRequiresExactUnambiguousRows(t *testing.T) {
@@ -494,7 +494,7 @@ func TestGetActionableIssuesInProgressStatus(t *testing.T) {
 }
 
 func TestGetActionableIssuesBlockedStatus(t *testing.T) {
-	// A "blocked" status is a parked status: `br ready` only surfaces
+	// A "blocked" status is a parked status: `agl ready` only surfaces
 	// status=open, so a blocked-status issue is not actionable even with no
 	// blocking deps (issue #199).
 	issues := []model.Issue{
@@ -510,7 +510,7 @@ func TestGetActionableIssuesBlockedStatus(t *testing.T) {
 }
 
 func TestGetActionableIssuesParkedStatusesExcluded(t *testing.T) {
-	// Issue #199: every non-open, non-in_progress status that `br ready`
+	// Issue #199: every non-open, non-in_progress status that `agl ready`
 	// excludes must be excluded here too, even with no dependencies at all.
 	// The parked bead still blocks its dependents because it is not closed.
 	parked := []model.Status{

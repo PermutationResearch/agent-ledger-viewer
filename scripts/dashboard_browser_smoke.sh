@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Explicit opt-in real Chromium desktop/mobile/offline regression journeys.
 #
-# Usage: BV_HEADLESS_BROWSER=/path/to/chrome scripts/dashboard_browser_smoke.sh [repo-dir]
-# BV_BIN=/path/to/bv skips the build. Artifacts are retained outside the tree.
+# Usage: AGLV_HEADLESS_BROWSER=/path/to/chrome scripts/dashboard_browser_smoke.sh [repo-dir]
+# AGLV_BIN=/path/to/bv skips the build. Artifacts are retained outside the tree.
 # The optional repo-dir receives an additional real bundle boot check; the
 # adversarial four-issue fixture always supplies known journey expectations.
 # The remaining CSP unsafe-eval is required by Alpine; this test does not
@@ -11,25 +11,25 @@ set -euo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
 target="${1:-}"
-browser="${BV_HEADLESS_BROWSER:-}"
+browser="${AGLV_HEADLESS_BROWSER:-}"
 if [ -z "$browser" ] || [ ! -x "$browser" ]; then
-  echo "INCOMPLETE: set BV_HEADLESS_BROWSER to a Chromium/Chrome binary" >&2
+  echo "INCOMPLETE: set AGLV_HEADLESS_BROWSER to a Chromium/Chrome binary" >&2
   exit 2
 fi
 for tool in node python3 git; do
   command -v "$tool" >/dev/null || { echo "INCOMPLETE: $tool is required" >&2; exit 2; }
 done
 node -e 'if (typeof WebSocket !== "function") process.exit(2)' || { echo "INCOMPLETE: Node with native WebSocket is required" >&2; exit 2; }
-export BV_NO_BROWSER=1 BV_TEST_MODE=1 BV_NO_UPDATE_CHECK=1 BV_NO_SAVED_CONFIG=1
+export AGLV_NO_BROWSER=1 AGLV_TEST_MODE=1 AGLV_NO_UPDATE_CHECK=1 AGLV_NO_SAVED_CONFIG=1
 
 tmp="$(mktemp -d "${TMPDIR:-/tmp}/bv-browser-smoke.XXXXXX")"
 echo "dashboard_browser_smoke artifacts: $tmp"
 trap 'echo "Retained browser artifacts: $tmp"' EXIT
 
-bv="${BV_BIN:-}"
-if [ -z "$bv" ]; then
+bv="${AGLV_BIN:-}"
+if [ -z "$aglv" ]; then
   bv="$tmp/bv"
-  (cd "$root" && go build -o "$bv" ./cmd/bv)
+  (cd "$root" && go build -o "$aglv" ./cmd/aglv)
 fi
 mkdir -p "$tmp/fixture/.beads" "$tmp/updated-fixture/.beads"
 python3 - "$tmp/fixture/.beads/issues.jsonl" "$tmp/updated-fixture/.beads/issues.jsonl" <<'PY'
@@ -49,8 +49,8 @@ pathlib.Path(sys.argv[1]).write_text(''.join(json.dumps(issue) + '\n' for issue 
 issues[1]['title'] = 'Orchid searchable detail updated'
 pathlib.Path(sys.argv[2]).write_text(''.join(json.dumps(issue) + '\n' for issue in issues))
 PY
-(cd "$tmp/fixture" && "$bv" --export-pages "$tmp/bundle" --pages-title "Browser journeys" --pages-subtitle "Adversarial <smoke> & offline" >"$tmp/export.log" 2>&1) || { cat "$tmp/export.log"; exit 1; }
-(cd "$tmp/updated-fixture" && "$bv" --export-pages "$tmp/updated-bundle" --pages-title "Browser journeys" --pages-subtitle "Adversarial <smoke> & offline" >"$tmp/updated-export.log" 2>&1) || { cat "$tmp/updated-export.log"; exit 1; }
+(cd "$tmp/fixture" && "$aglv" --export-pages "$tmp/bundle" --pages-title "Browser journeys" --pages-subtitle "Adversarial <smoke> & offline" >"$tmp/export.log" 2>&1) || { cat "$tmp/export.log"; exit 1; }
+(cd "$tmp/updated-fixture" && "$aglv" --export-pages "$tmp/updated-bundle" --pages-title "Browser journeys" --pages-subtitle "Adversarial <smoke> & offline" >"$tmp/updated-export.log" 2>&1) || { cat "$tmp/updated-export.log"; exit 1; }
 
 mkdir -p "$tmp/capabilities-fixture/.beads"
 (
@@ -121,8 +121,8 @@ pathlib.Path(sys.argv[1]).write_text(''.join(json.dumps(i) + '\n' for i in issue
 PY
   git add .beads/issues.jsonl
   GIT_AUTHOR_DATE="2026-09-04T12:00:00Z" GIT_COMMITTER_DATE="2026-09-04T12:00:00Z" git commit -q -m "add cycles, telemetry hub, and close bootstrap"
-  "$bv" --export-pages "$tmp/capabilities-bundle" --pages-title "Capabilities <Title> & Gate" --pages-subtitle "Release <RC-C10> & Proof" >"$tmp/capabilities-export.log" 2>&1
-  "$bv" --export-graph "$tmp/capabilities-bundle/standalone-graph.html" >>"$tmp/capabilities-export.log" 2>&1
+  "$aglv" --export-pages "$tmp/capabilities-bundle" --pages-title "Capabilities <Title> & Gate" --pages-subtitle "Release <RC-C10> & Proof" >"$tmp/capabilities-export.log" 2>&1
+  "$aglv" --export-graph "$tmp/capabilities-bundle/standalone-graph.html" >>"$tmp/capabilities-export.log" 2>&1
 ) || { cat "$tmp/capabilities-export.log" 2>/dev/null || true; exit 1; }
 
 mkdir -p "$tmp/multirepo-fixture/.beads"
@@ -151,12 +151,12 @@ pathlib.Path(sys.argv[2]).write_text(''.join(json.dumps(s) + '\n' for s in sprin
 PY
 (
   cd "$tmp/multirepo-fixture"
-  "$bv" --export-pages "$tmp/multirepo-bundle" --pages-title "Multi-Repo Workspace" >"$tmp/multirepo-export.log" 2>&1
-  "$bv" --export-graph "$tmp/multirepo-bundle/standalone-graph.html" >>"$tmp/multirepo-export.log" 2>&1
+  "$aglv" --export-pages "$tmp/multirepo-bundle" --pages-title "Multi-Repo Workspace" >"$tmp/multirepo-export.log" 2>&1
+  "$aglv" --export-graph "$tmp/multirepo-bundle/standalone-graph.html" >>"$tmp/multirepo-export.log" 2>&1
 ) || { cat "$tmp/multirepo-export.log" 2>/dev/null || true; exit 1; }
 
 if [ -n "$target" ]; then
-  (cd "$target" && "$bv" --export-pages "$tmp/project-bundle" --pages-title "Project browser check" >"$tmp/project-export.log" 2>&1) || { cat "$tmp/project-export.log"; exit 1; }
+  (cd "$target" && "$aglv" --export-pages "$tmp/project-bundle" --pages-title "Project browser check" >"$tmp/project-export.log" 2>&1) || { cat "$tmp/project-export.log"; exit 1; }
   project_bundle="$tmp/project-bundle"
 else
   project_bundle=""

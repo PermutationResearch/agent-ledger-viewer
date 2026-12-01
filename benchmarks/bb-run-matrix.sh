@@ -16,16 +16,16 @@ export GOFLAGS=-mod=vendor
 export GOAMD64=v1
 export CGO_ENABLED=1
 
-OUT=/data/projects/beads_viewer/benchmarks/bb-p1-matrix-20260918
-LOG=/data/projects/beads_viewer/benchmarks/bb-p1-matrix-20260918.log
-SENTINEL=/data/projects/beads_viewer/benchmarks/bb-p1-matrix-20260918.done
+OUT=/data/projects/agent-ledger-viewer/benchmarks/bb-p1-matrix-20260918
+LOG=/data/projects/agent-ledger-viewer/benchmarks/bb-p1-matrix-20260918.log
+SENTINEL=/data/projects/agent-ledger-viewer/benchmarks/bb-p1-matrix-20260918.done
 
 {
   echo "=== bv-apal.1 matrix run ==="
   date -u '+start_utc=%Y-%m-%dT%H:%M:%SZ'
   echo "host=$(hostname) nproc=$(nproc) gomaxprocs_default=$(nproc)"
   free -g | sed -n '1,2p'
-  cd /data/projects/beads_viewer || exit 2
+  cd /data/projects/agent-ledger-viewer || exit 2
   echo "head=$(git rev-parse HEAD)"
   echo "dirty_go=$(git diff --stat -- '*.go' go.mod go.sum | wc -l)"
   go version
@@ -33,8 +33,8 @@ SENTINEL=/data/projects/beads_viewer/benchmarks/bb-p1-matrix-20260918.done
   sha256sum benchmarks/bb-baseline-20260918/comparator-bv benchmarks/bb-baseline-20260918/comparator-ui.test
   echo "=== harness ==="
   bash scripts/benchmark.sh latency \
-    /data/projects/beads_viewer/benchmarks/bb-baseline-20260918/comparator-bv \
-    /data/projects/beads_viewer/benchmarks/bb-baseline-20260918/comparator-ui.test \
+    /data/projects/agent-ledger-viewer/benchmarks/bb-baseline-20260918/comparator-bv \
+    /data/projects/agent-ledger-viewer/benchmarks/bb-baseline-20260918/comparator-ui.test \
     "${OUT}"
   rc=$?
   echo "HARNESS_RC=${rc}"

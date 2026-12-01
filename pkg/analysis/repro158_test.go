@@ -1,12 +1,12 @@
 package analysis_test
 
-// Regression tests for beads_viewer#158: bv's triage code path treated every
+// Regression tests for beads_viewer#158: aglv's triage code path treated every
 // dependency edge as a blocker, ignoring the `type` discriminator. In
 // particular, an open parent-child rollup edge from a child to its parent
 // epic was reported as a blocker of the child, producing inverted advice
-// ("Work on <epic> first to unblock <epic>.1"). The canonical beads_rust
+// ("Work on <epic> first to unblock <epic>.1"). The canonical agent_ledger
 // (`br`) semantics — implemented in
-// `beads_rust/src/storage/sqlite.rs::compute_blocked_issues_map_impl` —
+// `agent_ledger/src/storage/sqlite.rs::compute_blocked_issues_map_impl` —
 // treat only `blocks`, `conditional-blocks`, and `waits-for` as direct
 // predecessor edges; `parent-child` is a rollup, never a direct blocker.
 
@@ -15,8 +15,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Dicklesworthstone/beads_viewer/pkg/analysis"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/model"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/analysis"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/model"
 )
 
 // --- helpers --------------------------------------------------------------
@@ -43,7 +43,7 @@ func repro158FindRec(t *testing.T, recs []analysis.Recommendation, id string) *a
 // --- TriageContext.OpenBlockers ------------------------------------------
 
 // Reproduces the original report: a child with ONLY a parent-child edge to
-// an open parent must have an empty blocked_by set, matching `br ready`.
+// an open parent must have an empty blocked_by set, matching `agl ready`.
 func TestRepro158_ParentChildNotBlocker(t *testing.T) {
 	issues := []model.Issue{
 		{ID: "epic-1", Status: model.StatusOpen, IssueType: model.TypeEpic},
@@ -66,7 +66,7 @@ func TestRepro158_ParentChildNotBlocker(t *testing.T) {
 }
 
 // Mixed edge set: a child has one parent-child edge and two real `blocks`
-// edges. Only the real blockers must surface — exactly what `br ready`
+// edges. Only the real blockers must surface — exactly what `agl ready`
 // reports. This corresponds to the `pp-art-vision-2026-03f9.5.7` case in
 // the bug report.
 func TestRepro158_MixedEdges_OnlyBlocksSurface(t *testing.T) {

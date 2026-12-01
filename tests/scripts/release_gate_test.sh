@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Exercise the real gate against committed toy repositories and real Go builds.
-# Fixture helper stages test marker files; they are not evidence that bv's
+# Fixture helper stages test marker files; they are not evidence that aglv's
 # actual benchmark, browser, installer, or native-platform suites have passed.
 # Artifacts are retained for inspection; this harness never publishes/deletes.
 # `audit-environment` runs a focused, offline subprocess-boundary control with
@@ -14,7 +14,7 @@ export GOTOOLCHAIN=local
 # fixture run would turn diagnostic and the test would report the gate broken.
 # Each case below passes the settings it needs explicitly.
 unset RELEASE_GATE_SKIP RELEASE_GATE_ALLOW_MISSING RELEASE_GATE_RECEIPT RELEASE_GATE_DIST \
-  RELEASE_GATE_OUTPUT_DIR RELEASE_GATE_BENCH_PCT BV_SKIP_ENV_TESTS BENCH_REFERENCE BENCH_DATASET \
+  RELEASE_GATE_OUTPUT_DIR RELEASE_GATE_BENCH_PCT AGLV_SKIP_ENV_TESTS BENCH_REFERENCE BENCH_DATASET \
   BENCH_COUNT ROBOT_SMOKE_BV ROBOT_SMOKE_SYNTHETIC
 scope="${1:-all}"
 case "$scope" in
@@ -72,7 +72,7 @@ PY
   echo "ok: gate $name exit=$status receipt=$gate_receipt"
 }
 
-mkdir -p "$fixture/scripts" "$fixture/cmd/bv" "$fixture/pkg" "$fixture/internal" \
+mkdir -p "$fixture/scripts" "$fixture/cmd/aglv" "$fixture/pkg" "$fixture/internal" \
   "$fixture/tests/e2e" "$fixture/tests/scripts" "$fixture/tests/testdata/benchmark" "$fixture/benchmarks"
 cp "${RELEASE_GATE_TEST_SCRIPT:-$root/scripts/release_gate.sh}" "$fixture/scripts/release_gate.sh"
 cp "$root/.goreleaser.yaml" "$fixture/.goreleaser.yaml"
@@ -90,7 +90,7 @@ printf '# golang.org/x/net %s\n## explicit; go 1.26.0\ngolang.org/x/net/html\ngo
   "$net_version" >"$fixture/vendor/modules.txt"
 printf 'package fixture\n' >"$fixture/pkg/doc.go"
 printf 'package internal\n' >"$fixture/internal/doc.go"
-cat >"$fixture/cmd/bv/main.go" <<'GO'
+cat >"$fixture/cmd/aglv/main.go" <<'GO'
 package main
 
 import (
@@ -100,14 +100,14 @@ import (
 )
 
 func main() {
-    node, err := html.Parse(strings.NewReader("<p>bv release-gate fixture</p>"))
+    node, err := html.Parse(strings.NewReader("<p>aglv release-gate fixture</p>"))
     if err != nil || node == nil {
         panic("fixture HTML parser failed")
     }
-    println("bv release-gate fixture")
+    println("aglv release-gate fixture")
 }
 GO
-cat >"$fixture/cmd/bv/main_test.go" <<'GO'
+cat >"$fixture/cmd/aglv/main_test.go" <<'GO'
 package main
 
 import "testing"
@@ -123,13 +123,13 @@ package e2e
 
 import "testing"
 
-func TestFixtureE2E(t *testing.T) { t.Log("synthetic gate fixture, not bv E2E") }
+func TestFixtureE2E(t *testing.T) { t.Log("synthetic gate fixture, not aglv E2E") }
 GO
 printf '{}\n' >"$fixture/tests/testdata/benchmark/medium.jsonl"
 printf '# synthetic fixture baseline\n' >"$fixture/benchmarks/baseline.txt"
 printf 'fixture\n' >"$fixture/fixture.marker"
 printf 'Fixture release source.\n' >"$fixture/README.md"
-printf 'cmd/bv/ignored.go\n' >"$fixture/.gitignore"
+printf 'cmd/aglv/ignored.go\n' >"$fixture/.gitignore"
 for script in scripts/check_action_pins.sh scripts/verify_vendor.sh scripts/benchmark.sh \
     scripts/robot_smoke.sh tests/scripts/benchmark_compare_test.sh \
     tests/scripts/release_gate_test.sh tests/scripts/graph_wasm_test.sh \
@@ -154,7 +154,7 @@ SH
 done
 printf '#!/usr/bin/env bash\nprintf "fixture pwsh runner\\n"\n' >"$tmp/tools/pwsh-fixture"
 chmod +x "$tmp/tools/pwsh-fixture"
-gofmt -w "$fixture/cmd/bv/main.go"
+gofmt -w "$fixture/cmd/aglv/main.go"
 git -C "$fixture" init -q -b main
 commit_fixture "$fixture" 'release gate fixture'
 revision="$(git -C "$fixture" rev-parse HEAD)"
@@ -166,7 +166,7 @@ if [ "$scope" != all ]; then
   # Replace only the scanner installation/identity boundary. All Go compiler,
   # source/receipt checks and the gate's actual scanner subprocess invocation
   # still execute. The observer reports the environment it really received;
-  # this is not evidence of a vulnerability scan or release eligibility for bv.
+  # this is not evidence of a vulnerability scan or release eligibility for aglv.
   mkdir -p "$tmp/audit-observer-tools"
   export REAL_GO_FOR_FIXTURE="$fixture_go"
   export FIXTURE_SCANNER_OBSERVER="$tmp/scanner-observer.py"
@@ -242,9 +242,9 @@ echo 'ok: empty GOFLAGS and resource-only -p=2 accepted'
 external="$tmp/external-go-inputs"
 mkdir -p "$external"
 cp "$fixture/go.mod" "$external/external.mod"
-cp "$fixture/cmd/bv/main.go" "$external/overlay-main.go"
+cp "$fixture/cmd/aglv/main.go" "$external/overlay-main.go"
 printf '\n// external overlay fixture\n' >>"$external/overlay-main.go"
-python3 - "$fixture/cmd/bv/main.go" "$external/overlay-main.go" "$external/overlay.json" <<'PY'
+python3 - "$fixture/cmd/aglv/main.go" "$external/overlay-main.go" "$external/overlay.json" <<'PY'
 import json, sys
 json.dump({'Replace': {sys.argv[1]: sys.argv[2]}}, open(sys.argv[3], 'w'))
 PY
@@ -485,10 +485,10 @@ reject dirty-run diagnostic env RELEASE_GATE_RECEIPT="$gate_receipt" bash "$dirt
 run_gate override "$fixture" 2 BENCH_COUNT=1
 reject override-run diagnostic env RELEASE_GATE_RECEIPT="$gate_receipt" bash "$fixture/scripts/release_gate.sh" verify-source
 untracked="$(clone_fixture untracked)"
-printf 'package main\n' >"$untracked/cmd/bv/extra.go"
+printf 'package main\n' >"$untracked/cmd/aglv/extra.go"
 reject untracked-input 'source is dirty' bash "$untracked/scripts/release_gate.sh" verify-source
 ignored="$(clone_fixture ignored)"
-printf 'package main\n' >"$ignored/cmd/bv/ignored.go"
+printf 'package main\n' >"$ignored/cmd/aglv/ignored.go"
 reject ignored-input 'undeclared build inputs' bash "$ignored/scripts/release_gate.sh" verify-source
 changed="$(clone_fixture changed-revision)"
 printf 'new committed source\n' >>"$changed/README.md"
@@ -555,7 +555,7 @@ mkdir -p "$dist" "$tmp/binaries"
 for target in linux/amd64 linux/arm64 darwin/amd64 darwin/arm64 windows/amd64; do
   os="${target%/*}" arch="${target#*/}"
   binary="$tmp/binaries/bv-$os-$arch"
-  (cd "$fixture" && CGO_ENABLED=0 GOWORK=off GOOS="$os" GOARCH="$arch" go build -buildvcs=true -o "$binary" ./cmd/bv)
+  (cd "$fixture" && CGO_ENABLED=0 GOWORK=off GOOS="$os" GOARCH="$arch" go build -buildvcs=true -o "$binary" ./cmd/aglv)
   bash "$fixture/scripts/release_gate.sh" verify-binary "$binary"
   python3 - "$binary" "$dist" "$os" "$arch" <<'PY'
 import hashlib, pathlib, sys, tarfile, zipfile
@@ -563,10 +563,10 @@ binary, dist = map(pathlib.Path, sys.argv[1:3]); goos, arch = sys.argv[3:]
 name = f'bv_fixture_{goos}_{arch}'
 if goos == 'windows':
     archive = dist / (name + '.zip')
-    with zipfile.ZipFile(archive, 'w') as z: z.write(binary, 'bv.exe')
+    with zipfile.ZipFile(archive, 'w') as z: z.write(binary, 'aglv.exe')
 else:
     archive = dist / (name + '.tar.gz')
-    with tarfile.open(archive, 'w:gz') as t: t.add(binary, arcname='bv')
+    with tarfile.open(archive, 'w:gz') as t: t.add(binary, arcname='aglv')
 with open(dist / 'checksums.txt', 'a') as f:
     f.write(hashlib.sha256(archive.read_bytes()).hexdigest() + '  ' + archive.name + '\n')
 PY
@@ -728,11 +728,11 @@ PY
   bash "$fixture/scripts/release_gate.sh" verify
 fi
 
-(cd "$dirty" && CGO_ENABLED=0 GOWORK=off go build -buildvcs=true -o "$tmp/dirty-bv" ./cmd/bv)
+(cd "$dirty" && CGO_ENABLED=0 GOWORK=off go build -buildvcs=true -o "$tmp/dirty-bv" ./cmd/aglv)
 reject dirty-binary 'dirty/unknown source' bash "$fixture/scripts/release_gate.sh" verify-binary "$tmp/dirty-bv"
-(cd "$changed" && CGO_ENABLED=0 GOWORK=off go build -buildvcs=true -o "$tmp/wrong-revision-bv" ./cmd/bv)
+(cd "$changed" && CGO_ENABLED=0 GOWORK=off go build -buildvcs=true -o "$tmp/wrong-revision-bv" ./cmd/aglv)
 reject wrong-binary 'binary revision mismatch' bash "$fixture/scripts/release_gate.sh" verify-binary "$tmp/wrong-revision-bv"
-(cd "$fixture" && CGO_ENABLED=0 GOWORK=off go build -buildvcs=false -o "$tmp/no-build-info-bv" ./cmd/bv)
+(cd "$fixture" && CGO_ENABLED=0 GOWORK=off go build -buildvcs=false -o "$tmp/no-build-info-bv" ./cmd/aglv)
 reject no-build-info 'binary revision mismatch' bash "$fixture/scripts/release_gate.sh" verify-binary "$tmp/no-build-info-bv"
 
 # Feed altered build-info records into the real verification path. These are

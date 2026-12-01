@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/Dicklesworthstone/beads_viewer/pkg/agents"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/agents"
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/lipgloss"
 )
@@ -161,7 +161,7 @@ func (m AgentPromptModal) View() string {
 		if m.existingVersion == agents.BlurbVersion {
 			b.WriteString(titleStyle.Render("🔄 Consolidate AI Agent Instructions?"))
 			b.WriteString("\n\n")
-			b.WriteString(bodyStyle.Render(fmt.Sprintf("We found %s with duplicate beads_viewer instruction blocks (v%d).", m.fileType, agents.BlurbVersion)))
+			b.WriteString(bodyStyle.Render(fmt.Sprintf("We found %s with duplicate agent-ledger-viewer instruction blocks (v%d).", m.fileType, agents.BlurbVersion)))
 			b.WriteString("\n")
 			b.WriteString(bodyStyle.Render(fmt.Sprintf("Would you like to consolidate them into a single clean v%d blurb?", agents.BlurbVersion)))
 			b.WriteString("\n\n")
@@ -180,7 +180,7 @@ func (m AgentPromptModal) View() string {
 			if m.existingVersion > 0 {
 				existingDesc = fmt.Sprintf("v%d", m.existingVersion)
 			}
-			b.WriteString(bodyStyle.Render(fmt.Sprintf("We found %s with outdated beads_viewer instructions (%s).", m.fileType, existingDesc)))
+			b.WriteString(bodyStyle.Render(fmt.Sprintf("We found %s with outdated agent-ledger-viewer instructions (%s).", m.fileType, existingDesc)))
 			b.WriteString("\n")
 			b.WriteString(bodyStyle.Render(fmt.Sprintf("Would you like to update the instructions blurb to v%d?", agents.BlurbVersion)))
 			b.WriteString("\n\n")
@@ -198,7 +198,7 @@ func (m AgentPromptModal) View() string {
 
 		b.WriteString(bodyStyle.Render("We found " + m.fileType + " in this project but it"))
 		b.WriteString("\n")
-		b.WriteString(bodyStyle.Render("doesn't include beads_viewer instructions."))
+		b.WriteString(bodyStyle.Render("doesn't include agent-ledger-viewer instructions."))
 		b.WriteString("\n\n")
 		b.WriteString(bodyStyle.Render("Adding these helps AI coding agents understand"))
 		b.WriteString("\n")

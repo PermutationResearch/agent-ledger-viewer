@@ -17,14 +17,14 @@ import (
 const (
 	testSHA256DigestA   = "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
 	testSHA256DigestB   = "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
-	testVersionProbeEnv = "BV_UPDATER_TEST_VERSION_PROBE"
+	testVersionProbeEnv = "AGLV_UPDATER_TEST_VERSION_PROBE"
 )
 
 // TestMain also provides a portable candidate binary for verifyBinaryVersion.
 // The exact argument and environment gate keep ordinary test runs unaffected.
 func TestMain(m *testing.M) {
 	if len(os.Args) == 2 && os.Args[1] == "--version" && os.Getenv(testVersionProbeEnv) != "" {
-		output := "bv v1.2.3\n"
+		output := "aglv v1.2.3\n"
 		switch os.Getenv(testVersionProbeEnv) {
 		case "normal":
 		case "at-limit":
@@ -130,7 +130,7 @@ func TestRelease_FindPlatformAssetWithChecksumPrefersCheckedVersionedName(t *tes
 func TestRelease_FindChecksumAsset(t *testing.T) {
 	rel := &Release{
 		Assets: []Asset{
-			{Name: "bv_v1.0.0_darwin_arm64.tar.gz"},
+			{Name: "aglv_v1.0.0_darwin_arm64.tar.gz"},
 			{Name: "checksums.txt", BrowserDownloadURL: "http://example.com/checksums"},
 		},
 	}
@@ -144,18 +144,18 @@ func TestValidateReleaseForUpdate(t *testing.T) {
 	newRelease := func() *Release {
 		return &Release{
 			TagName: "v99.0.0",
-			HTMLURL: "https://github.com/Dicklesworthstone/beads_viewer/releases/tag/v99.0.0",
+			HTMLURL: "https://github.com/PermutationResearch/agent-ledger-viewer/releases/tag/v99.0.0",
 			Assets: []Asset{
 				{
 					Name:               stableAssetName(),
-					BrowserDownloadURL: "https://github.com/Dicklesworthstone/beads_viewer/releases/download/v99.0.0/" + stableAssetName(),
+					BrowserDownloadURL: "https://github.com/PermutationResearch/agent-ledger-viewer/releases/download/v99.0.0/" + stableAssetName(),
 					Size:               1024,
 					Digest:             testSHA256DigestA,
 					State:              "uploaded",
 				},
 				{
 					Name:               "checksums.txt",
-					BrowserDownloadURL: "https://github.com/Dicklesworthstone/beads_viewer/releases/download/v99.0.0/checksums.txt",
+					BrowserDownloadURL: "https://github.com/PermutationResearch/agent-ledger-viewer/releases/download/v99.0.0/checksums.txt",
 					Size:               256,
 					Digest:             testSHA256DigestB,
 					State:              "uploaded",
@@ -176,7 +176,7 @@ func TestValidateReleaseForUpdate(t *testing.T) {
 		{"non-GitHub release page", func(release *Release) { release.HTMLURL = "https://example.com/release" }},
 		{"wrong release repository", func(release *Release) { release.HTMLURL = "https://github.com/other/repo/releases/tag/v99.0.0" }},
 		{"wrong release tag path", func(release *Release) {
-			release.HTMLURL = "https://github.com/Dicklesworthstone/beads_viewer/releases/tag/v98.0.0"
+			release.HTMLURL = "https://github.com/PermutationResearch/agent-ledger-viewer/releases/tag/v98.0.0"
 		}},
 		{"missing platform asset", func(release *Release) { release.Assets = release.Assets[1:] }},
 		{"zero-sized platform asset", func(release *Release) { release.Assets[0].Size = 0 }},
@@ -186,7 +186,7 @@ func TestValidateReleaseForUpdate(t *testing.T) {
 			release.Assets[0].BrowserDownloadURL = "https://github.com/other/repo/releases/download/v99.0.0/" + stableAssetName()
 		}},
 		{"wrong platform tag path", func(release *Release) {
-			release.Assets[0].BrowserDownloadURL = "https://github.com/Dicklesworthstone/beads_viewer/releases/download/v98.0.0/" + stableAssetName()
+			release.Assets[0].BrowserDownloadURL = "https://github.com/PermutationResearch/agent-ledger-viewer/releases/download/v98.0.0/" + stableAssetName()
 		}},
 		{"missing platform digest", func(release *Release) { release.Assets[0].Digest = "" }},
 		{"malformed platform digest", func(release *Release) { release.Assets[0].Digest = "sha256:not-a-hash" }},
@@ -194,7 +194,7 @@ func TestValidateReleaseForUpdate(t *testing.T) {
 		{"empty checksum asset", func(release *Release) { release.Assets[1].Size = 0 }},
 		{"oversized checksum asset", func(release *Release) { release.Assets[1].Size = maxChecksumManifestBytes + 1 }},
 		{"wrong checksum tag path", func(release *Release) {
-			release.Assets[1].BrowserDownloadURL = "https://github.com/Dicklesworthstone/beads_viewer/releases/download/v98.0.0/checksums.txt"
+			release.Assets[1].BrowserDownloadURL = "https://github.com/PermutationResearch/agent-ledger-viewer/releases/download/v98.0.0/checksums.txt"
 		}},
 		{"missing checksum digest", func(release *Release) { release.Assets[1].Digest = "" }},
 	}
@@ -219,7 +219,7 @@ func TestValidateReleaseForUpdate(t *testing.T) {
 func TestValidateReleaseIdentityRejectsTagWhitespace(t *testing.T) {
 	release := &Release{
 		TagName: " v99.0.0 ",
-		HTMLURL: "https://github.com/Dicklesworthstone/beads_viewer/releases/tag/%20v99.0.0%20",
+		HTMLURL: "https://github.com/PermutationResearch/agent-ledger-viewer/releases/tag/%20v99.0.0%20",
 	}
 	if err := validateReleaseIdentity(release); err == nil {
 		t.Fatal("release tag with surrounding whitespace was accepted")
@@ -249,7 +249,7 @@ func TestCheckedPlatformAssetRequiresDigestAgreement(t *testing.T) {
 		Assets: []Asset{
 			{
 				Name:               assetName,
-				BrowserDownloadURL: "https://github.com/Dicklesworthstone/beads_viewer/releases/download/v99.0.0/" + assetName,
+				BrowserDownloadURL: "https://github.com/PermutationResearch/agent-ledger-viewer/releases/download/v99.0.0/" + assetName,
 				Size:               1024,
 				Digest:             testSHA256DigestA,
 				State:              "uploaded",
@@ -292,14 +292,14 @@ func TestCheckBinaryDirectoryWritablePreservesExistingProbeLikeFile(t *testing.T
 }
 
 func TestParseBinaryVersionOutput(t *testing.T) {
-	version, err := parseBinaryVersionOutput([]byte("bv v1.2.3\n"))
+	version, err := parseBinaryVersionOutput([]byte("aglv v1.2.3\n"))
 	if err != nil {
 		t.Fatalf("valid version output rejected: %v", err)
 	}
 	if version != "v1.2.3" {
 		t.Fatalf("version = %q, want v1.2.3", version)
 	}
-	for _, output := range []string{"", "v1.2.3", "bv latest", "bv v1.2.3 extra"} {
+	for _, output := range []string{"", "v1.2.3", "aglv latest", "aglv v1.2.3 extra"} {
 		if _, err := parseBinaryVersionOutput([]byte(output)); err == nil {
 			t.Errorf("invalid version output %q accepted", output)
 		}
@@ -382,7 +382,7 @@ func TestVerifyBinaryVersionBoundsChildOutput(t *testing.T) {
 
 func TestGetAssetName_UsesRuntimeAndTrimsV(t *testing.T) {
 	name := getAssetName("v9.8.7")
-	want := "bv_9.8.7_" + runtime.GOOS + "_" + runtime.GOARCH + platformArchiveExtension(runtime.GOOS)
+	want := "aglv_9.8.7_" + runtime.GOOS + "_" + runtime.GOARCH + platformArchiveExtension(runtime.GOOS)
 	if name != want {
 		t.Fatalf("getAssetName mismatch: got %q want %q", name, want)
 	}
@@ -402,7 +402,7 @@ func TestParseChecksums(t *testing.T) {
 	path := filepath.Join(tmpDir, "checksums.txt")
 
 	content := "" +
-		"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  bv_1.0.0_darwin_arm64.tar.gz\n" +
+		"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  aglv_1.0.0_darwin_arm64.tar.gz\n" +
 		"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  checksums.txt\n" +
 		"\n"
 	if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
@@ -413,7 +413,7 @@ func TestParseChecksums(t *testing.T) {
 	if err != nil {
 		t.Fatalf("parseChecksums failed: %v", err)
 	}
-	if got := m["bv_1.0.0_darwin_arm64.tar.gz"]; got != "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" {
+	if got := m["aglv_1.0.0_darwin_arm64.tar.gz"]; got != "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" {
 		t.Fatalf("unexpected checksum for archive: %q", got)
 	}
 	if got := m["checksums.txt"]; got != "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb" {
@@ -446,7 +446,7 @@ func TestParseChecksums_NormalizesUppercaseAndSkipsInvalidHashes(t *testing.T) {
 	path := filepath.Join(tmpDir, "checksums.txt")
 
 	content := "" +
-		"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA  bv_1.0.0_linux_amd64.tar.gz\n" +
+		"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA  aglv_1.0.0_linux_amd64.tar.gz\n" +
 		"not-a-sha256  ignored.tar.gz\n"
 	if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
 		t.Fatalf("write checksums: %v", err)
@@ -459,7 +459,7 @@ func TestParseChecksums_NormalizesUppercaseAndSkipsInvalidHashes(t *testing.T) {
 	if len(m) != 1 {
 		t.Fatalf("expected one valid checksum, got %d: %#v", len(m), m)
 	}
-	if got := m["bv_1.0.0_linux_amd64.tar.gz"]; got != "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" {
+	if got := m["aglv_1.0.0_linux_amd64.tar.gz"]; got != "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" {
 		t.Fatalf("unexpected normalized checksum: %q", got)
 	}
 }

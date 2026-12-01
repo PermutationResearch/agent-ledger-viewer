@@ -13,9 +13,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/Dicklesworthstone/beads_viewer/pkg/model"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/model"
 
-	"github.com/Dicklesworthstone/beads_viewer/pkg/metrics"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/metrics"
 	"gonum.org/v1/gonum/graph"
 	"gonum.org/v1/gonum/graph/network"
 	"gonum.org/v1/gonum/graph/simple"

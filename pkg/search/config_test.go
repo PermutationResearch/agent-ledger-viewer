@@ -289,7 +289,7 @@ func saveSearchEnv() func() {
 	}
 }
 
-// A preset only affects hybrid ranking, so BV_SEARCH_PRESET alone must switch
+// A preset only affects hybrid ranking, so AGLV_SEARCH_PRESET alone must switch
 // the mode to hybrid instead of being silently ignored under the text default.
 func TestSearchConfigFromEnv_PresetImpliesHybrid(t *testing.T) {
 	restore := saveSearchEnv()
@@ -326,7 +326,7 @@ func TestSearchConfigFromEnv_PresetImpliesHybrid(t *testing.T) {
 	// An explicit text mode with a hybrid preset is a contradiction.
 	os.Setenv(EnvSearchMode, string(SearchModeText))
 	if _, err := SearchConfigFromEnv(); err == nil {
-		t.Fatal("BV_SEARCH_MODE=text with a hybrid preset must be rejected")
+		t.Fatal("AGLV_SEARCH_MODE=text with a hybrid preset must be rejected")
 	}
 }
 
@@ -351,10 +351,10 @@ func TestSearchConfigFromEnv_WeightsImpliesHybridAndRejectsExplicitText(t *testi
 		t.Fatal("expected HasWeights=true")
 	}
 
-	// Explicit BV_SEARCH_MODE=text alongside BV_SEARCH_WEIGHTS is a contradiction.
+	// Explicit AGLV_SEARCH_MODE=text alongside AGLV_SEARCH_WEIGHTS is a contradiction.
 	os.Setenv(EnvSearchMode, string(SearchModeText))
 	if _, err := SearchConfigFromEnv(); err == nil {
-		t.Fatal("expected error when BV_SEARCH_MODE=text is combined with BV_SEARCH_WEIGHTS")
+		t.Fatal("expected error when AGLV_SEARCH_MODE=text is combined with AGLV_SEARCH_WEIGHTS")
 	}
 }
 
@@ -399,10 +399,10 @@ func TestNewEmbedderFromConfig_ModelDistinctEmbeddings(t *testing.T) {
 	}
 
 	if reflect.DeepEqual(vDefault, vA) {
-		t.Fatal("expected non-empty BV_SEMANTIC_MODEL to produce distinct embeddings from default")
+		t.Fatal("expected non-empty AGLV_SEMANTIC_MODEL to produce distinct embeddings from default")
 	}
 	if reflect.DeepEqual(vA, vB) {
-		t.Fatal("expected distinct BV_SEMANTIC_MODEL values to produce distinct embeddings")
+		t.Fatal("expected distinct AGLV_SEMANTIC_MODEL values to produce distinct embeddings")
 	}
 }
 
@@ -580,23 +580,23 @@ func TestProviderConstants(t *testing.T) {
 
 func TestEnvironmentVariableConstants(t *testing.T) {
 	// Verify env var names follow expected pattern
-	if EnvSemanticEmbedder != "BV_SEMANTIC_EMBEDDER" {
-		t.Errorf("EnvSemanticEmbedder = %q, want %q", EnvSemanticEmbedder, "BV_SEMANTIC_EMBEDDER")
+	if EnvSemanticEmbedder != "AGLV_SEMANTIC_EMBEDDER" {
+		t.Errorf("EnvSemanticEmbedder = %q, want %q", EnvSemanticEmbedder, "AGLV_SEMANTIC_EMBEDDER")
 	}
-	if EnvSemanticModel != "BV_SEMANTIC_MODEL" {
-		t.Errorf("EnvSemanticModel = %q, want %q", EnvSemanticModel, "BV_SEMANTIC_MODEL")
+	if EnvSemanticModel != "AGLV_SEMANTIC_MODEL" {
+		t.Errorf("EnvSemanticModel = %q, want %q", EnvSemanticModel, "AGLV_SEMANTIC_MODEL")
 	}
-	if EnvSemanticDim != "BV_SEMANTIC_DIM" {
-		t.Errorf("EnvSemanticDim = %q, want %q", EnvSemanticDim, "BV_SEMANTIC_DIM")
+	if EnvSemanticDim != "AGLV_SEMANTIC_DIM" {
+		t.Errorf("EnvSemanticDim = %q, want %q", EnvSemanticDim, "AGLV_SEMANTIC_DIM")
 	}
-	if EnvSearchMode != "BV_SEARCH_MODE" {
-		t.Errorf("EnvSearchMode = %q, want %q", EnvSearchMode, "BV_SEARCH_MODE")
+	if EnvSearchMode != "AGLV_SEARCH_MODE" {
+		t.Errorf("EnvSearchMode = %q, want %q", EnvSearchMode, "AGLV_SEARCH_MODE")
 	}
-	if EnvSearchPreset != "BV_SEARCH_PRESET" {
-		t.Errorf("EnvSearchPreset = %q, want %q", EnvSearchPreset, "BV_SEARCH_PRESET")
+	if EnvSearchPreset != "AGLV_SEARCH_PRESET" {
+		t.Errorf("EnvSearchPreset = %q, want %q", EnvSearchPreset, "AGLV_SEARCH_PRESET")
 	}
-	if EnvSearchWeights != "BV_SEARCH_WEIGHTS" {
-		t.Errorf("EnvSearchWeights = %q, want %q", EnvSearchWeights, "BV_SEARCH_WEIGHTS")
+	if EnvSearchWeights != "AGLV_SEARCH_WEIGHTS" {
+		t.Errorf("EnvSearchWeights = %q, want %q", EnvSearchWeights, "AGLV_SEARCH_WEIGHTS")
 	}
 }
 

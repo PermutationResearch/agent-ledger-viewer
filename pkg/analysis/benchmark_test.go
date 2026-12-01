@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/Dicklesworthstone/beads_viewer/pkg/testutil"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/testutil"
 )
 
 func BenchmarkAnalyzePhase1Only(b *testing.B) {

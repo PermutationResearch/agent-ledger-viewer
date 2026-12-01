@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # check_action_pins.sh: every GitHub Actions `uses:` reference must be pinned to
 # a 40-hex commit SHA (mutable tags can be moved under a supply-chain attack).
-# Scans .github/workflows/*.yml and the workflow template bv generates for
+# Scans .github/workflows/*.yml and the workflow template aglv generates for
 # GitHub Pages deployments (pkg/export/github.go). Exit 1 on any violation.
 #
 # Usage: scripts/check_action_pins.sh [file ...]   (default: the two sources above)

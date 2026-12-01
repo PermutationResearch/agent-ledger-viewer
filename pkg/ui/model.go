@@ -20,24 +20,24 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/Dicklesworthstone/beads_viewer/internal/datasource"
-	"github.com/Dicklesworthstone/beads_viewer/internal/env"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/agents"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/analysis"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/baseline"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/cass"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/correlation"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/debug"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/drift"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/export"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/instance"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/loader"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/model"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/recipe"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/search"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/updater"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/watcher"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/workspace"
+	"github.com/PermutationResearch/agent-ledger-viewer/internal/datasource"
+	"github.com/PermutationResearch/agent-ledger-viewer/internal/env"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/agents"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/analysis"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/baseline"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/cass"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/correlation"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/debug"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/drift"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/export"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/instance"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/loader"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/model"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/recipe"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/search"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/updater"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/watcher"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/workspace"
 
 	"github.com/charmbracelet/bubbles/list"
 	"github.com/charmbracelet/bubbles/textinput"
@@ -455,7 +455,7 @@ func (m *Model) SetBackgroundAutoPromote(allow bool) {
 }
 
 // SetBackgroundSourceReload attaches an auto-discovery reload loader to an
-// active BackgroundWorker (e.g., under BV_BACKGROUND_MODE=1 with sibling
+// active BackgroundWorker (e.g., under AGLV_BACKGROUND_MODE=1 with sibling
 // SQLite/JSONL watchers) without tearing down background mode.
 func (m *Model) SetBackgroundSourceReload(reload func(context.Context) (SourceReloadResult, error)) {
 	if m == nil {
@@ -778,7 +778,7 @@ func refreshEditorExport(ctx context.Context, origin model.IssueOrigin, sourcePa
 	if origin.Tracker == "bd" {
 		return loader.RefreshBDExport(ctx, origin)
 	}
-	// An installed br may have sync.auto_flush disabled. An explicit guarded
+	// An installed agl may have sync.auto_flush disabled. An explicit guarded
 	// flush keeps JSONL viewers current without enabling import or bypassing
 	// native stale/empty database protections.
 	_, diagnostic, err := runEditorTracker(ctx, origin, true, "sync", "--flush-only", "--json")
@@ -898,11 +898,11 @@ const (
 )
 
 func freshnessWarnThreshold() time.Duration {
-	return envDurationSeconds("BV_FRESHNESS_WARN_S", 30*time.Second)
+	return envDurationSeconds("AGLV_FRESHNESS_WARN_S", 30*time.Second)
 }
 
 func freshnessStaleThreshold() time.Duration {
-	return envDurationSeconds("BV_FRESHNESS_STALE_S", 2*time.Minute)
+	return envDurationSeconds("AGLV_FRESHNESS_STALE_S", 2*time.Minute)
 }
 
 func workerPollTickCmd() tea.Cmd {
@@ -1211,15 +1211,15 @@ type cassSessionRequest struct {
 }
 
 // defaultCassLookupBudget bounds a `V` session lookup across all of its
-// search strategies unless BV_CASS_SEARCH_TIMEOUT_MS says otherwise.
+// search strategies unless AGLV_CASS_SEARCH_TIMEOUT_MS says otherwise.
 const defaultCassLookupBudget = 3 * time.Second
 
-// maxCassLookupBudget caps BV_CASS_SEARCH_TIMEOUT_MS so an oversized value
+// maxCassLookupBudget caps AGLV_CASS_SEARCH_TIMEOUT_MS so an oversized value
 // cannot overflow the duration.
 const maxCassLookupBudget = time.Hour
 
 // cassLookupBudget returns the session lookup's time budget: a positive
-// BV_CASS_SEARCH_TIMEOUT_MS in milliseconds, else the default (#212).
+// AGLV_CASS_SEARCH_TIMEOUT_MS in milliseconds, else the default (#212).
 func cassLookupBudget() time.Duration {
 	raw := strings.TrimSpace(env.CassSearchTimeoutMS.Get())
 	if raw == "" {
@@ -1485,7 +1485,7 @@ func loadHistoryForWorkDirAtRevisionCmd(
 		// over the followed file, and a binary (and usually gitignored) beads.db
 		// yields zero lifecycle events. The smart data-source selector, however,
 		// hands us whatever source has the freshest mtime — and after a normal
-		// `br sync` the DB is routinely a few milliseconds newer than the JSONL,
+		// `agl sync` the DB is routinely a few milliseconds newer than the JSONL,
 		// so beadsPath arrives pointing at beads.db and every correlation is lost
 		// (bv #171). The watch/load paths legitimately prefer the DB, so we scope
 		// the JSONL preference to *this* (correlation) path only and resolve the
@@ -2695,7 +2695,7 @@ type advancedInsightsCacheKey struct {
 	scopeKey    string
 }
 
-// Model is the main Bubble Tea model for the beads viewer
+// Model is the main Bubble Tea model for the Agent Ledger viewer
 type Model struct {
 	// Data
 	issues                   []model.Issue
@@ -4683,7 +4683,7 @@ func (m *Model) recordCorrelationFeedback(action string) tea.Cmd {
 		return nil
 	}
 	if savedConfigDisabled() {
-		m.statusMsg = "Correlation feedback persistence disabled (BV_NO_SAVED_CONFIG)"
+		m.statusMsg = "Correlation feedback persistence disabled (AGLV_NO_SAVED_CONFIG)"
 		m.statusIsError = false
 		return nil
 	}
@@ -5001,14 +5001,14 @@ func (m *Model) resolveCorrelationFeedbackTarget(beadID string) (feedbackDir str
 
 // feedbackBeadsDir returns the target .beads directory for persisting interactive
 // triage feedback, or a human-readable refusal reason when persistence must be
-// disabled (historical/time-travel snapshots, BV_NO_SAVED_CONFIG, multi-repo workspaces,
+// disabled (historical/time-travel snapshots, AGLV_NO_SAVED_CONFIG, multi-repo workspaces,
 // or explicit standalone --db outside a .beads directory).
 func (m *Model) feedbackBeadsDir() (string, string) {
 	if m.timeTravelMode || m.asOfRevision != "" || isHistoricalGitBeadsPath(m.beadsPath) {
 		return "", "Feedback disabled in time-travel / historical snapshot mode"
 	}
 	if savedConfigDisabled() {
-		return "", "Feedback persistence disabled (BV_NO_SAVED_CONFIG)"
+		return "", "Feedback persistence disabled (AGLV_NO_SAVED_CONFIG)"
 	}
 	if m.workspaceMode && len(m.availableRepos) > 1 {
 		return "", "Feedback disabled in multi-repo workspace mode"
@@ -5482,14 +5482,14 @@ func (m *Model) Init() tea.Cmd {
 			cmds = append(cmds, hybridCmd)
 		}
 	}
-	// The automatic release check is opt-out (BV_NO_UPDATE_CHECK=1 or
+	// The automatic release check is opt-out (AGLV_NO_UPDATE_CHECK=1 or
 	// updates.check: false in ~/.config/bv/config.yaml); explicit
 	// --check-update/--update still work when it is disabled (#197).
-	// CheckUpdateCmd itself suppresses outbound network calls under BV_TEST_MODE.
+	// CheckUpdateCmd itself suppresses outbound network calls under AGLV_TEST_MODE.
 	if updater.StartupCheckEnabled() {
 		cmds = append(cmds, CheckUpdateCmd())
 	}
-	// cass detection at startup (E4); tests opt back in by clearing BV_TEST_MODE.
+	// cass detection at startup (E4); tests opt back in by clearing AGLV_TEST_MODE.
 	if env.TestMode.Get() == "" {
 		cmds = append(cmds, CheckCassHealthCmd())
 	}
@@ -6562,7 +6562,7 @@ func (m *Model) updateInternal(msg tea.Msg) (tea.Model, tea.Cmd) {
 			switch {
 			case msg.result.TimedOut:
 				// Not "no sessions": the searches did not finish (#212).
-				m.statusMsg = fmt.Sprintf("⚠️ Session lookup timed out after %s (BV_CASS_SEARCH_TIMEOUT_MS); press V to retry", msg.request.budget)
+				m.statusMsg = fmt.Sprintf("⚠️ Session lookup timed out after %s (AGLV_CASS_SEARCH_TIMEOUT_MS); press V to retry", msg.request.budget)
 			case msg.result.Error != "":
 				m.statusMsg = "⚠️ Session lookup incomplete; press V to retry"
 			default:
@@ -7714,7 +7714,7 @@ func (m *Model) updateInternal(msg tea.Msg) (tea.Model, tea.Cmd) {
 			addTiming("total", "total")
 			m.statusMsg += "]"
 		}
-		// Auto-enable background mode after slow sync reloads (opt-out via BV_BACKGROUND_MODE=0).
+		// Auto-enable background mode after slow sync reloads (opt-out via AGLV_BACKGROUND_MODE=0).
 		autoEnabled := false
 		slowReload := reloadDuration >= time.Second
 		sourceCanPromote := m.sourceReload == nil || m.allowBackgroundAutoPromote || m.restoreBackgroundAfterEdit
@@ -7767,7 +7767,7 @@ func (m *Model) updateInternal(msg tea.Msg) (tea.Model, tea.Cmd) {
 			if autoEnabled {
 				m.statusMsg += "; background mode auto-enabled"
 			} else {
-				m.statusMsg += "; consider BV_BACKGROUND_MODE=1"
+				m.statusMsg += "; consider AGLV_BACKGROUND_MODE=1"
 			}
 		}
 		m.statusIsError = false
@@ -11523,7 +11523,7 @@ func normalizeGitRemoteWebURL(remote string) string {
 }
 
 // openBrowserURL opens a URL in the default browser (bv-xf4p)
-// Set BV_NO_BROWSER=1 to suppress browser opening (useful for tests).
+// Set AGLV_NO_BROWSER=1 to suppress browser opening (useful for tests).
 func openBrowserURL(url string) error {
 	// Skip browser opening in test mode or when explicitly disabled
 	if env.NoBrowser.Get() != "" || env.TestMode.Get() != "" {
@@ -12745,7 +12745,7 @@ func (m *Model) renderQuitConfirm() string {
 		Foreground(t.Primary).
 		Bold(true)
 
-	content := titleStyle.Render("Quit bv?") + "\n\n" +
+	content := titleStyle.Render("Quit aglv?") + "\n\n" +
 		textStyle.Render("Press ") + keyStyle.Render("Esc") + textStyle.Render(" or ") + keyStyle.Render("Y") + textStyle.Render(" to quit\n") +
 		textStyle.Render("Press any other key to cancel")
 
@@ -17832,7 +17832,7 @@ func (m *Model) baselineSaveBlockedReason() string {
 		return "Baseline save disabled in historical/time-travel mode"
 	}
 	if strings.TrimSpace(env.NoSavedConfig.Get()) != "" {
-		return "Baseline save disabled (BV_NO_SAVED_CONFIG)"
+		return "Baseline save disabled (AGLV_NO_SAVED_CONFIG)"
 	}
 	if !m.workspaceMode && m.isExplicitDB && filepath.Base(filepath.Dir(m.beadsPath)) != ".beads" {
 		return "Baseline save disabled for standalone --db outside a .beads directory"
@@ -19029,7 +19029,7 @@ func startAllowlistedGUIEditor(kind allowlistedGUIEditorKind, targetFile string)
 	if env.NoBrowser.Get() != "" && !testAllowed {
 		switch kind {
 		case allowlistedGUIEditorOpenText, allowlistedGUIEditorXdgOpen:
-			return kind, fmt.Errorf("browser-capable opener %s suppressed when BV_NO_BROWSER is set", allowlistedGUIEditorDisplayName(kind))
+			return kind, fmt.Errorf("browser-capable opener %s suppressed when AGLV_NO_BROWSER is set", allowlistedGUIEditorDisplayName(kind))
 		}
 	}
 	noDesktopFallback := isGUIFallbackSuppressed()

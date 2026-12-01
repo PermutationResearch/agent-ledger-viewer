@@ -5,7 +5,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Dicklesworthstone/beads_viewer/internal/env"
+	"github.com/PermutationResearch/agent-ledger-viewer/internal/env"
 )
 
 // AnalysisConfig controls which metrics to compute and their timeouts.
@@ -389,9 +389,9 @@ type SkippedMetric struct {
 
 const (
 	// EnvSkipPhase2 disables most Phase 2 metrics (centrality, cycles, critical path).
-	EnvSkipPhase2 = "BV_SKIP_PHASE2"
+	EnvSkipPhase2 = "AGLV_SKIP_PHASE2"
 	// EnvPhase2TimeoutSeconds overrides per-metric Phase 2 timeouts when set (>0).
-	EnvPhase2TimeoutSeconds = "BV_PHASE2_TIMEOUT_S"
+	EnvPhase2TimeoutSeconds = "AGLV_PHASE2_TIMEOUT_S"
 	// EnvSourceDateEpoch requests reproducible output when it contains a valid
 	// base-10 int64 Unix timestamp, matching the robot CLI clock contract.
 	EnvSourceDateEpoch = "SOURCE_DATE_EPOCH"
@@ -400,9 +400,9 @@ const (
 // ApplyEnvOverrides applies environment-variable tunables to the analysis config.
 //
 // Supported:
-//   - BV_SKIP_PHASE2=1: skip all Phase 2 metrics (PageRank, Betweenness, HITS, Cycles,
+//   - AGLV_SKIP_PHASE2=1: skip all Phase 2 metrics (PageRank, Betweenness, HITS, Cycles,
 //     Eigenvector, Critical Path, k-core, Articulation Points, Slack).
-//   - BV_PHASE2_TIMEOUT_S=N: override per-metric timeouts to N seconds (must be >0).
+//   - AGLV_PHASE2_TIMEOUT_S=N: override per-metric timeouts to N seconds (must be >0).
 //   - SOURCE_DATE_EPOCH=N: in robot mode, run timeout-raced metrics to completion
 //     when N is a valid base-10 int64, making their result state reproducible.
 func ApplyEnvOverrides(cfg AnalysisConfig) AnalysisConfig {
@@ -413,16 +413,16 @@ func ApplyEnvOverrides(cfg AnalysisConfig) AnalysisConfig {
 	if envBool(EnvSkipPhase2) {
 		cfg.ComputeBetweenness = false
 		cfg.BetweennessMode = BetweennessSkip
-		cfg.BetweennessSkipReason = "BV_SKIP_PHASE2 set"
+		cfg.BetweennessSkipReason = "AGLV_SKIP_PHASE2 set"
 
 		cfg.ComputePageRank = false
-		cfg.PageRankSkipReason = "BV_SKIP_PHASE2 set"
+		cfg.PageRankSkipReason = "AGLV_SKIP_PHASE2 set"
 
 		cfg.ComputeHITS = false
-		cfg.HITSSkipReason = "BV_SKIP_PHASE2 set"
+		cfg.HITSSkipReason = "AGLV_SKIP_PHASE2 set"
 
 		cfg.ComputeCycles = false
-		cfg.CyclesSkipReason = "BV_SKIP_PHASE2 set"
+		cfg.CyclesSkipReason = "AGLV_SKIP_PHASE2 set"
 
 		cfg.ComputeEigenvector = false
 		cfg.ComputeCriticalPath = false
@@ -458,7 +458,7 @@ func validSourceDateEpoch() bool {
 	if err != nil {
 		return false
 	}
-	// Keep this activation contract aligned with cmd/bv's pinned robot clock:
+	// Keep this activation contract aligned with cmd/aglv's pinned robot clock:
 	// RFC3339 and time.Time's JSON encoding require a four-digit year. An
 	// unencodable epoch must not silently remove every analysis timeout while
 	// the rest of the robot output falls back to wall-clock time.

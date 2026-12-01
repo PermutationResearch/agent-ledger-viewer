@@ -10,10 +10,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Dicklesworthstone/beads_viewer/internal/datasource"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/analysis"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/baseline"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/model"
+	"github.com/PermutationResearch/agent-ledger-viewer/internal/datasource"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/analysis"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/baseline"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/model"
 )
 
 // Severity represents the severity level of a drift alert
@@ -468,7 +468,7 @@ func (c *Calculator) checkCycles(result *Result) {
 		result.Alerts = append(result.Alerts, Alert{
 			Type:            AlertNewCycle,
 			Severity:        SeverityCritical,
-			SuggestedAction: "Break the cycle by removing or reversing one dependency edge (bv --robot-suggest lists cycle-break candidates)",
+			SuggestedAction: "Break the cycle by removing or reversing one dependency edge (aglv --robot-suggest lists cycle-break candidates)",
 			Message:         fmt.Sprintf("%d new cycle(s) detected", len(newCycles)),
 			BaselineVal:     float64(blCount),
 			CurrentVal:      float64(curCount),
@@ -540,7 +540,7 @@ func (c *Calculator) checkGraphSize(result *Result) {
 			result.Alerts = append(result.Alerts, Alert{
 				Type:            AlertNodeCountChange,
 				Severity:        SeverityInfo,
-				SuggestedAction: "Confirm the graph change is intended (bv --robot-diff --diff-since <baseline commit> lists it)",
+				SuggestedAction: "Confirm the graph change is intended (aglv --robot-diff --diff-since <baseline commit> lists it)",
 				Message:         fmt.Sprintf("Node count changed by %+d (%.1f%%)", nodeDelta, nodePct),
 				BaselineVal:     float64(blNodes),
 				CurrentVal:      float64(curNodes),
@@ -586,7 +586,7 @@ func (c *Calculator) checkBlocked(result *Result) {
 		result.Alerts = append(result.Alerts, Alert{
 			Type:            AlertBlockedIncrease,
 			Severity:        SeverityWarning,
-			SuggestedAction: "Clear the top blockers first: bv --robot-triage lists blockers_to_clear",
+			SuggestedAction: "Clear the top blockers first: aglv --robot-triage lists blockers_to_clear",
 			Message:         fmt.Sprintf("Blocked issues increased by %d", delta),
 			BaselineVal:     float64(blBlocked),
 			CurrentVal:      float64(curBlocked),
@@ -624,7 +624,7 @@ func (c *Calculator) checkActionable(result *Result) {
 			result.Alerts = append(result.Alerts, Alert{
 				Type:            AlertActionableChange,
 				Severity:        SeverityInfo,
-				SuggestedAction: "Review the actionable queue shift with bv --robot-triage to rebalance parallel work",
+				SuggestedAction: "Review the actionable queue shift with aglv --robot-triage to rebalance parallel work",
 				Message:         fmt.Sprintf("Actionable issues changed by %+d (%.1f%%)", delta, pct),
 				BaselineVal:     float64(blAction),
 				CurrentVal:      float64(curAction),
@@ -1120,7 +1120,7 @@ func (c *Calculator) checkVelocityDrop(result *Result) {
 			fmt.Sprintf("prior_window_closed=%d", prior),
 			fmt.Sprintf("recent_window_closed=%d", recent),
 		},
-		SuggestedAction: "Check for blocked or abandoned in-progress work; bv --robot-triage shows what is actually ready",
+		SuggestedAction: "Check for blocked or abandoned in-progress work; aglv --robot-triage shows what is actually ready",
 	})
 }
 
@@ -1350,15 +1350,15 @@ func (c *Calculator) checkPriorityMismatch(result *Result) {
 			Delta:           float64(rec.SuggestedPriority - rec.CurrentPriority),
 			DetectedAt:      c.nowUTC(),
 			Details:         rec.Reasoning,
-			SuggestedAction: fmt.Sprintf("Review with bv --robot-priority; if it holds, set the priority to P%d", rec.SuggestedPriority),
+			SuggestedAction: fmt.Sprintf("Review with aglv --robot-priority; if it holds, set the priority to P%d", rec.SuggestedPriority),
 		})
 	}
 }
 
 const (
-	sourceInconsistencySuggestedActionGeneric    = "Check which source is authoritative before running 'br sync --flush-only' (SQLite -> JSONL) vs 'br sync --import-only' (JSONL -> SQLite)"
-	sourceInconsistencySuggestedActionImportOnly = "Run 'br sync --import-only' to import JSONL changes into SQLite without overwriting newer external JSONL edits"
-	sourceInconsistencySuggestedActionFlushOnly  = "Run 'br sync --flush-only' to export SQLite changes to JSONL"
+	sourceInconsistencySuggestedActionGeneric    = "Check which source is authoritative before running 'agl sync --flush-only' (SQLite -> JSONL) vs 'agl sync --import-only' (JSONL -> SQLite)"
+	sourceInconsistencySuggestedActionImportOnly = "Run 'agl sync --import-only' to import JSONL changes into SQLite without overwriting newer external JSONL edits"
+	sourceInconsistencySuggestedActionFlushOnly  = "Run 'agl sync --flush-only' to export SQLite changes to JSONL"
 )
 
 func classifySourceKind(path string) string {

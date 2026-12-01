@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Dicklesworthstone/beads_viewer/pkg/loader"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/loader"
 	_ "modernc.org/sqlite"
 )
 
@@ -21,7 +21,7 @@ func TestValidateJSONL_OversizedNewlineFreeLineBoundedByEnv(t *testing.T) {
 	corruptPath := filepath.Join(dir, "corrupt_newline_free.jsonl")
 
 	// Write an 8 MiB newline-free corrupt stream in 1 MiB chunks so the file is
-	// 8x larger than BV_MAX_LINE_SIZE_MB=1 while validateJSONL drains in O(1) memory.
+	// 8x larger than AGLV_MAX_LINE_SIZE_MB=1 while validateJSONL drains in O(1) memory.
 	f, err := os.Create(corruptPath)
 	if err != nil {
 		t.Fatalf("create corrupt file: %v", err)
@@ -56,7 +56,7 @@ func TestValidateJSONL_OversizedNewlineFreeLineBoundedByEnv(t *testing.T) {
 	runtime.ReadMemStats(&afterMem)
 
 	if err == nil {
-		t.Fatal("expected ValidateSourceWithOptions to fail on 8 MiB newline-free corrupt line under BV_MAX_LINE_SIZE_MB=1")
+		t.Fatal("expected ValidateSourceWithOptions to fail on 8 MiB newline-free corrupt line under AGLV_MAX_LINE_SIZE_MB=1")
 	}
 	if source.Valid {
 		t.Fatal("expected source.Valid to be false")
@@ -74,8 +74,8 @@ func TestValidateJSONL_OversizedNewlineFreeLineBoundedByEnv(t *testing.T) {
 		t.Fatalf("validateJSONL allocated %d bytes draining 8 MiB corrupt line (expected bounded < 4 MiB)", allocDelta)
 	}
 
-	// Verify BV_MAX_LINE_SIZE_MB also raises the ceiling for valid large JSONL lines
-	// and invalidates the validation cache across different BV_MAX_LINE_SIZE_MB values.
+	// Verify AGLV_MAX_LINE_SIZE_MB also raises the ceiling for valid large JSONL lines
+	// and invalidates the validation cache across different AGLV_MAX_LINE_SIZE_MB values.
 	validLargePath := filepath.Join(dir, "valid_2mb.jsonl")
 	desc2MB := strings.Repeat("z", 2*1024*1024)
 	validLine := fmt.Sprintf(`{"id":"BIG-1","title":"Two MB","description":%q,"status":"open","issue_type":"task"}`+"\n", desc2MB)
@@ -85,12 +85,12 @@ func TestValidateJSONL_OversizedNewlineFreeLineBoundedByEnv(t *testing.T) {
 
 	largeSource := DataSource{Type: SourceTypeJSONLLocal, Path: validLargePath}
 	if err := ValidateSource(&largeSource); err == nil {
-		t.Fatal("expected 2 MiB line to be rejected under BV_MAX_LINE_SIZE_MB=1")
+		t.Fatal("expected 2 MiB line to be rejected under AGLV_MAX_LINE_SIZE_MB=1")
 	}
 
 	t.Setenv(loader.MaxLineSizeEnvVar, "4")
 	if err := ValidateSource(&largeSource); err != nil {
-		t.Fatalf("expected 2 MiB line to pass under BV_MAX_LINE_SIZE_MB=4, got: %v", err)
+		t.Fatalf("expected 2 MiB line to pass under AGLV_MAX_LINE_SIZE_MB=4, got: %v", err)
 	}
 	if !largeSource.Valid || largeSource.IssueCount != 1 {
 		t.Fatalf("largeSource = (Valid=%v, IssueCount=%d), want (true, 1)", largeSource.Valid, largeSource.IssueCount)
@@ -212,7 +212,7 @@ func TestValidateSQLite_ExcludesTombstonesInReadOnlySnapshot(t *testing.T) {
 			wantCount: 2,
 		},
 		{
-			name:               "modern br schema without tombstone column matches SQLiteReader LoadIssues",
+			name:               "modern agl schema without tombstone column matches SQLiteReader LoadIssues",
 			hasTombstoneColumn: false,
 			inserts: []string{
 				`INSERT INTO issues (id, title, status) VALUES ('ACT-1', 'Open issue', 'open')`,

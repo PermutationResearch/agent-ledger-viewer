@@ -19,7 +19,7 @@ func TestDeployToGitHubPages_SkipConfirmation_UnauthenticatedReturnsError(t *tes
 
 	ghScript := `#!/bin/sh
 set -eu
-state_dir="${BV_TEST_STATE_DIR:-}"
+state_dir="${AGLV_TEST_STATE_DIR:-}"
 authed_file="$state_dir/gh_authed"
 case "${1-}" in
   auth)
@@ -41,7 +41,7 @@ exit 0
 
 	origPath := os.Getenv("PATH")
 	t.Setenv("PATH", fmt.Sprintf("%s%c%s", binDir, os.PathListSeparator, origPath))
-	t.Setenv("BV_TEST_STATE_DIR", stateDir)
+	t.Setenv("AGLV_TEST_STATE_DIR", stateDir)
 
 	_, err := DeployToGitHubPages(GitHubDeployConfig{
 		RepoName:         "repo",
@@ -69,7 +69,7 @@ func TestDeployToGitHubPages_BundleMissingAfterConfirmations(t *testing.T) {
 
 	ghScript := `#!/bin/sh
 set -eu
-state_dir="${BV_TEST_STATE_DIR:-}"
+state_dir="${AGLV_TEST_STATE_DIR:-}"
 authed_file="$state_dir/gh_authed"
 case "${1-}" in
   auth)
@@ -91,7 +91,7 @@ exit 0
 
 	origPath := os.Getenv("PATH")
 	t.Setenv("PATH", fmt.Sprintf("%s%c%s", binDir, os.PathListSeparator, origPath))
-	t.Setenv("BV_TEST_STATE_DIR", stateDir)
+	t.Setenv("AGLV_TEST_STATE_DIR", stateDir)
 
 	// Mark as authenticated.
 	if err := os.WriteFile(filepath.Join(stateDir, "gh_authed"), []byte("ok"), 0644); err != nil {
@@ -132,7 +132,7 @@ func TestDeployToGitHubPages_CreateRepository_ErrorSurfaced(t *testing.T) {
 
 	ghScript := `#!/bin/sh
 set -eu
-state_dir="${BV_TEST_STATE_DIR:-}"
+state_dir="${AGLV_TEST_STATE_DIR:-}"
 authed_file="$state_dir/gh_authed"
 
 case "${1-}" in
@@ -168,7 +168,7 @@ exit 0
 
 	origPath := os.Getenv("PATH")
 	t.Setenv("PATH", fmt.Sprintf("%s%c%s", binDir, os.PathListSeparator, origPath))
-	t.Setenv("BV_TEST_STATE_DIR", stateDir)
+	t.Setenv("AGLV_TEST_STATE_DIR", stateDir)
 
 	// Mark as authenticated so we reach repository creation.
 	if err := os.WriteFile(filepath.Join(stateDir, "gh_authed"), []byte("ok"), 0644); err != nil {
@@ -203,7 +203,7 @@ func TestDeployToGitHubPages_AuthenticateFlow_StopsAtGitIdentityCheck(t *testing
 
 	ghScript := `#!/bin/sh
 set -eu
-state_dir="${BV_TEST_STATE_DIR:-}"
+state_dir="${AGLV_TEST_STATE_DIR:-}"
 authed_file="$state_dir/gh_authed"
 case "${1-}" in
   auth)
@@ -230,7 +230,7 @@ exit 0
 
 	origPath := os.Getenv("PATH")
 	t.Setenv("PATH", fmt.Sprintf("%s%c%s", binDir, os.PathListSeparator, origPath))
-	t.Setenv("BV_TEST_STATE_DIR", stateDir)
+	t.Setenv("AGLV_TEST_STATE_DIR", stateDir)
 
 	// Force "git identity not configured" via isolated HOME (loader.SanitizedGitEnv strips GIT_CONFIG_*).
 	tmpHome := t.TempDir()
@@ -280,7 +280,7 @@ func TestDeployToCloudflarePages_SkipConfirmation_UnauthenticatedReturnsError(t 
 
 	wranglerScript := `#!/bin/sh
 set -eu
-state_dir="${BV_TEST_STATE_DIR:-}"
+state_dir="${AGLV_TEST_STATE_DIR:-}"
 authed_file="$state_dir/wrangler_authed"
 case "${1-}" in
   whoami)
@@ -299,7 +299,7 @@ exit 0
 
 	origPath := os.Getenv("PATH")
 	t.Setenv("PATH", fmt.Sprintf("%s%c%s", binDir, os.PathListSeparator, origPath))
-	t.Setenv("BV_TEST_STATE_DIR", stateDir)
+	t.Setenv("AGLV_TEST_STATE_DIR", stateDir)
 	// Override HOME so the real machine's wrangler config file isn't found
 	// by checkWranglerConfigFile(), ensuring the stub wrangler binary controls auth.
 	t.Setenv("HOME", t.TempDir())
@@ -327,7 +327,7 @@ func TestDeployToCloudflarePages_AuthenticateFlow_ReachesBundleCheck(t *testing.
 
 	wranglerScript := `#!/bin/sh
 set -eu
-state_dir="${BV_TEST_STATE_DIR:-}"
+state_dir="${AGLV_TEST_STATE_DIR:-}"
 authed_file="$state_dir/wrangler_authed"
 case "${1-}" in
   whoami)
@@ -350,7 +350,7 @@ exit 0
 
 	origPath := os.Getenv("PATH")
 	t.Setenv("PATH", fmt.Sprintf("%s%c%s", binDir, os.PathListSeparator, origPath))
-	t.Setenv("BV_TEST_STATE_DIR", stateDir)
+	t.Setenv("AGLV_TEST_STATE_DIR", stateDir)
 	// Override HOME so the real machine's wrangler config file isn't found.
 	t.Setenv("HOME", t.TempDir())
 
@@ -380,7 +380,7 @@ func TestDeployToCloudflarePages_BundleMissingAfterAccountConfirm(t *testing.T) 
 
 	wranglerScript := `#!/bin/sh
 set -eu
-state_dir="${BV_TEST_STATE_DIR:-}"
+state_dir="${AGLV_TEST_STATE_DIR:-}"
 authed_file="$state_dir/wrangler_authed"
 case "${1-}" in
   whoami)
@@ -399,7 +399,7 @@ exit 0
 
 	origPath := os.Getenv("PATH")
 	t.Setenv("PATH", fmt.Sprintf("%s%c%s", binDir, os.PathListSeparator, origPath))
-	t.Setenv("BV_TEST_STATE_DIR", stateDir)
+	t.Setenv("AGLV_TEST_STATE_DIR", stateDir)
 	// Override HOME so the real machine's wrangler config file isn't found.
 	t.Setenv("HOME", t.TempDir())
 

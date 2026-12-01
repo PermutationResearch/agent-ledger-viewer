@@ -18,16 +18,16 @@ import (
 	"github.com/charmbracelet/x/ansi"
 	"github.com/muesli/termenv"
 
-	"github.com/Dicklesworthstone/beads_viewer/pkg/analysis"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/baseline"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/cass"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/correlation"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/drift"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/model"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/recipe"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/search"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/updater"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/watcher"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/analysis"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/baseline"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/cass"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/correlation"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/drift"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/model"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/recipe"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/search"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/updater"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/watcher"
 )
 
 func TestMain(m *testing.M) {
@@ -39,7 +39,7 @@ func TestMain(m *testing.M) {
 	// no platform shell or GUI program is required. Check the executable name
 	// so an inherited capture variable cannot turn the suite into a zero-run pass.
 	editorName := filepath.Base(os.Args[0])
-	if capture := os.Getenv("BV_TEST_EDITOR_CAPTURE"); capture != "" && (editorName == "gedit" || editorName == "gedit.exe") {
+	if capture := os.Getenv("AGLV_TEST_EDITOR_CAPTURE"); capture != "" && (editorName == "gedit" || editorName == "gedit.exe") {
 		args, err := json.Marshal(os.Args[1:])
 		if err != nil {
 			panic(err)
@@ -51,14 +51,14 @@ func TestMain(m *testing.M) {
 	}
 
 	// Prevent any test from accidentally opening a browser
-	os.Setenv("BV_NO_BROWSER", "1")
-	os.Setenv("BV_TEST_MODE", "1")
+	os.Setenv("AGLV_NO_BROWSER", "1")
+	os.Setenv("AGLV_TEST_MODE", "1")
 
 	// Keep every test away from the developer's real ~/.config/bv: saved
 	// config (tutorial progress, update-check disclosure) is disabled unless a
 	// test opts back in with t.Setenv, and the XDG config dir points at a
 	// throwaway directory so even opted-in tests never touch the real one.
-	os.Setenv("BV_NO_SAVED_CONFIG", "1")
+	os.Setenv("AGLV_NO_SAVED_CONFIG", "1")
 	isolatedConfig, err := os.MkdirTemp("", "bv-ui-test-config-*")
 	if err != nil {
 		panic("creating isolated XDG_CONFIG_HOME: " + err.Error())
@@ -610,7 +610,7 @@ func TestNewModelHonorsSearchConfigFromEnvAndCustomWeights(t *testing.T) {
 	m := NewModel(issues, nil, "/repo/.beads/issues.jsonl")
 	t.Cleanup(func() { m.Stop() })
 	if !m.semanticHybridEnabled {
-		t.Fatalf("expected semanticHybridEnabled=true from BV_SEARCH_MODE=hybrid")
+		t.Fatalf("expected semanticHybridEnabled=true from AGLV_SEARCH_MODE=hybrid")
 	}
 	if m.semanticHybridPreset != search.PresetImpactFirst {
 		t.Fatalf("semanticHybridPreset = %q, want %q", m.semanticHybridPreset, search.PresetImpactFirst)
@@ -736,7 +736,7 @@ func TestFileChangedAndPhase2PreserveFilterSortRecipeAndSprintDashboard(t *testi
 func TestModel_StartupUpdateDisclosureShownOnce(t *testing.T) {
 	cfgRoot := t.TempDir()
 	t.Setenv("XDG_CONFIG_HOME", cfgRoot)
-	t.Setenv("BV_NO_SAVED_CONFIG", "")
+	t.Setenv("AGLV_NO_SAVED_CONFIG", "")
 
 	if !updater.StartupDisclosurePending() {
 		t.Fatal("expected StartupDisclosurePending to be true on fresh config dir")
@@ -768,19 +768,19 @@ func TestModel_StartupUpdateDisclosureShownOnce(t *testing.T) {
 		t.Fatalf("expected second StartupUpdateCheckMsg to stay quiet, got %q", m.statusMsg)
 	}
 
-	// Under BV_NO_SAVED_CONFIG=1, nothing is shown and no config directory is created.
+	// Under AGLV_NO_SAVED_CONFIG=1, nothing is shown and no config directory is created.
 	noSaveRoot := filepath.Join(t.TempDir(), "unsaved-xdg")
 	t.Setenv("XDG_CONFIG_HOME", noSaveRoot)
-	t.Setenv("BV_NO_SAVED_CONFIG", "1")
+	t.Setenv("AGLV_NO_SAVED_CONFIG", "1")
 	m2 := NewModel(issues, nil, "")
 	t.Cleanup(func() { m2.Stop() })
 	updated2, _ := m2.Update(StartupUpdateCheckMsg{TagName: "", URL: "", Err: nil})
 	m2 = updated2.(*Model)
 	if m2.statusMsg != "" {
-		t.Fatalf("expected BV_NO_SAVED_CONFIG=1 to suppress disclosure, got %q", m2.statusMsg)
+		t.Fatalf("expected AGLV_NO_SAVED_CONFIG=1 to suppress disclosure, got %q", m2.statusMsg)
 	}
 	if _, err := os.Stat(noSaveRoot); !os.IsNotExist(err) {
-		t.Fatalf("expected BV_NO_SAVED_CONFIG=1 not to create config dir, stat err=%v", err)
+		t.Fatalf("expected AGLV_NO_SAVED_CONFIG=1 not to create config dir, stat err=%v", err)
 	}
 }
 
@@ -829,8 +829,8 @@ func TestFlowMatrix_RendersTransitiveCascade(t *testing.T) {
 }
 
 func TestRC38_BackgroundAutoPromotionAndSilentWorkerLogging(t *testing.T) {
-	// 1. Unset BV_WORKER_LOG_LEVEL must default to LogLevelNone and emit zero raw log.Printf stderr bytes.
-	t.Setenv("BV_WORKER_LOG_LEVEL", "")
+	// 1. Unset AGLV_WORKER_LOG_LEVEL must default to LogLevelNone and emit zero raw log.Printf stderr bytes.
+	t.Setenv("AGLV_WORKER_LOG_LEVEL", "")
 	if got := parseWorkerLogLevel(""); got != LogLevelNone {
 		t.Fatalf("parseWorkerLogLevel(\"\") = %v, want LogLevelNone", got)
 	}
@@ -851,17 +851,17 @@ func TestRC38_BackgroundAutoPromotionAndSilentWorkerLogging(t *testing.T) {
 	t.Cleanup(bw.Stop)
 	bw.logEvent(LogLevelWarn, "test_warning_should_be_silent", map[string]any{"k": "v"})
 	if logBuf.Len() != 0 {
-		t.Fatalf("expected zero raw log output when BV_WORKER_LOG_LEVEL unset, got %q", logBuf.String())
+		t.Fatalf("expected zero raw log output when AGLV_WORKER_LOG_LEVEL unset, got %q", logBuf.String())
 	}
 
 	// 2. Single-repo SetSourceReload + SetBackgroundAutoPromote(true) promotes on slow reload (>=1s),
-	// while BV_BACKGROUND_MODE=0 blocks auto-promotion.
+	// while AGLV_BACKGROUND_MODE=0 blocks auto-promotion.
 	issues := []model.Issue{{ID: "bg-1", Title: "BG test", Status: model.StatusOpen, Priority: 1, IssueType: model.TypeTask}}
 	loaderFn := func(ctx context.Context) (SourceReloadResult, error) {
 		return SourceReloadResult{Issues: issues, ReloadDuration: 1200 * time.Millisecond}, nil
 	}
 
-	t.Setenv("BV_BACKGROUND_MODE", "0")
+	t.Setenv("AGLV_BACKGROUND_MODE", "0")
 	mOptOut := NewModel(issues, nil, jsonlPath)
 	t.Cleanup(mOptOut.Stop)
 	mOptOut.SetSourceReload(loaderFn)
@@ -871,10 +871,10 @@ func TestRC38_BackgroundAutoPromotionAndSilentWorkerLogging(t *testing.T) {
 	updatedOptOut, _ := mOptOut.Update(FileChangedMsg{source: &resOptOut, sourceVersion: mOptOut.sourceVersion, request: 1})
 	mOptOut = updatedOptOut.(*Model)
 	if mOptOut.backgroundWorker != nil {
-		t.Fatal("BV_BACKGROUND_MODE=0 must prevent auto-promotion to BackgroundWorker")
+		t.Fatal("AGLV_BACKGROUND_MODE=0 must prevent auto-promotion to BackgroundWorker")
 	}
 
-	t.Setenv("BV_BACKGROUND_MODE", "")
+	t.Setenv("AGLV_BACKGROUND_MODE", "")
 	mPromote := NewModel(issues, nil, jsonlPath)
 	t.Cleanup(mPromote.Stop)
 	mPromote.SetSourceReload(loaderFn)
@@ -1099,7 +1099,7 @@ func TestRC38_ManualUpdateKeyDisclosureGuardAndModalFocus(t *testing.T) {
 	// 2. StartupUpdateCheckMsg must NOT record disclosure when suppressed by an active error message.
 	cfgRoot := t.TempDir()
 	t.Setenv("XDG_CONFIG_HOME", cfgRoot)
-	t.Setenv("BV_NO_SAVED_CONFIG", "")
+	t.Setenv("AGLV_NO_SAVED_CONFIG", "")
 	issues := []model.Issue{{ID: "UP-1", Title: "Update test", Status: model.StatusOpen, Priority: 1, IssueType: model.TypeTask}}
 	m := NewModel(issues, nil, "")
 	t.Cleanup(m.Stop)
@@ -1128,7 +1128,7 @@ func TestRC38_ManualUpdateKeyDisclosureGuardAndModalFocus(t *testing.T) {
 	called := false
 	manualUpdateCheckFunc = func() (string, string, error) {
 		called = true
-		return "v99.0.0", "https://github.com/Dicklesworthstone/beads_viewer/releases/tag/v99.0.0", nil
+		return "v99.0.0", "https://github.com/PermutationResearch/agent-ledger-viewer/releases/tag/v99.0.0", nil
 	}
 	updated, cmd := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune("U")})
 	m = updated.(*Model)

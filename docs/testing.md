@@ -1,6 +1,6 @@
-# Testing Guide for bv Contributors
+# Testing Guide for aglv Contributors
 
-This guide explains how to write and run tests for the bv codebase. All contributions should include appropriate tests.
+This guide explains how to write and run tests for the aglv codebase. All contributions should include appropriate tests.
 
 ## Testing Philosophy
 
@@ -256,7 +256,7 @@ PERF_TEST=1 go test -v ./pkg/analysis/... -run TestE2EStartup
 
 ## E2E Tests
 
-E2E tests verify the complete `bv` binary behavior:
+E2E tests verify the complete `aglv` binary behavior:
 
 ### Running
 
@@ -287,8 +287,8 @@ otherwise a retrieval failure can obscure the underlying test exit status.
 
 ```go
 func TestEndToEnd_Feature(t *testing.T) {
-    // 1. Use the shared bv binary (built once in TestMain)
-    bv := buildBvBinary(t)
+    // 1. Use the shared aglv binary (built once in TestMain)
+    aglv := buildBvBinary(t)
 
     // 2. Create test environment
     envDir := t.TempDir()
@@ -296,7 +296,7 @@ func TestEndToEnd_Feature(t *testing.T) {
     os.WriteFile(filepath.Join(envDir, ".beads", "beads.jsonl"), []byte(jsonl), 0644)
 
     // 3. Execute command
-    runCmd := exec.Command(bv, "--robot-triage")
+    runCmd := exec.Command(aglv, "--robot-triage")
     runCmd.Dir = envDir
     out, err := runCmd.CombinedOutput()
     if err != nil {

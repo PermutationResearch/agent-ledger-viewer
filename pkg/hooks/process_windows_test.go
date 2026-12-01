@@ -27,11 +27,11 @@ const windowsHookHelperTest = "^TestWindowsHookProcessHelper$"
 // use only Go and local files, so these native regressions need neither network
 // access nor locale-dependent Windows commands.
 func TestWindowsHookProcessHelper(t *testing.T) {
-	mode := os.Getenv("BV_HOOK_HELPER_MODE")
+	mode := os.Getenv("AGLV_HOOK_HELPER_MODE")
 	if mode == "" {
 		return
 	}
-	dir := os.Getenv("BV_HOOK_HELPER_DIR")
+	dir := os.Getenv("AGLV_HOOK_HELPER_DIR")
 	fail := func(err error) {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(21)
@@ -78,8 +78,8 @@ func TestWindowsHookProcessHelper(t *testing.T) {
 		write("child-side-effect", "child survived hook completion")
 	case "parent-success", "parent-error", "parent-cancel", "parent-deadline":
 		child := exec.Command(os.Args[0], "-test.run="+windowsHookHelperTest)
-		child.Env = append(os.Environ(), "BV_HOOK_HELPER_MODE=child")
-		if os.Getenv("BV_HOOK_CHILD_REDIRECT") == "" {
+		child.Env = append(os.Environ(), "AGLV_HOOK_HELPER_MODE=child")
+		if os.Getenv("AGLV_HOOK_CHILD_REDIRECT") == "" {
 			child.Stdout = os.Stdout
 			child.Stderr = os.Stderr
 		}
@@ -104,7 +104,7 @@ func windowsHookHelperCommand(t *testing.T, ctx context.Context, mode, dir strin
 		t.Fatal(err)
 	}
 	cmd := exec.CommandContext(ctx, executable, "-test.run="+windowsHookHelperTest)
-	cmd.Env = append(os.Environ(), "BV_HOOK_HELPER_MODE="+mode, "BV_HOOK_HELPER_DIR="+dir, "BV_HOOK_CHILD_REDIRECT=")
+	cmd.Env = append(os.Environ(), "AGLV_HOOK_HELPER_MODE="+mode, "AGLV_HOOK_HELPER_DIR="+dir, "AGLV_HOOK_CHILD_REDIRECT=")
 	cmd.WaitDelay = hookWaitDelay
 	return cmd
 }
@@ -177,7 +177,7 @@ func TestRunHookCommandWindowsCleansDescendants(t *testing.T) {
 			defer cancel()
 			cmd := windowsHookHelperCommand(t, ctx, mode, dir)
 			if tc.redirect {
-				cmd.Env = append(cmd.Env, "BV_HOOK_CHILD_REDIRECT=1")
+				cmd.Env = append(cmd.Env, "AGLV_HOOK_CHILD_REDIRECT=1")
 			}
 			var stdout, stderr bytes.Buffer
 			cmd.Stdout, cmd.Stderr = &stdout, &stderr
@@ -275,7 +275,7 @@ func TestExecutorWindowsPreservesQuotedCommandArguments(t *testing.T) {
 	command := `"` + spacedExecutable + `" -test.run=` + windowsHookHelperTest + ` -- "two words" "" "literal&value" "literal|value" "(parentheses)" "caret^value" > "` + outputPath + `" && echo completed > "` + completionPath + `"`
 	config := &Config{Hooks: HooksByPhase{PreExport: []Hook{{
 		Name: "quoted arguments", Command: command, Timeout: 5 * time.Second, OnError: "fail",
-		Env: map[string]string{"BV_HOOK_HELPER_MODE": "args", "BV_HOOK_HELPER_DIR": dir},
+		Env: map[string]string{"AGLV_HOOK_HELPER_MODE": "args", "AGLV_HOOK_HELPER_DIR": dir},
 	}}}}
 	executor := newApprovedExecutor(t, config, ExportContext{})
 	if err := executor.RunPreExport(); err != nil {

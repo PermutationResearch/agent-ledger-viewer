@@ -34,7 +34,7 @@ func TestSearcher_CassWireResponse(t *testing.T) {
 	output := []byte(`{"hits":[{"source_path":"/sessions/one.jsonl","line_number":42,"agent":"codex","title":"OAuth repair","score":33.5,"content":"Refresh token timeout","created_at":1788322597432,"workspace":"/work/api"}],"count":1,"total_matches":3,"hits_clamped":true,"budget":{"elapsed_ms":9}}`)
 	resp := NewSearcher(NewDetector()).parseResponse(output, 12)
 	if resp.Meta.Error != "" || len(resp.Results) != 1 {
-		t.Fatalf("producer returned a hit, bv returned %+v", resp)
+		t.Fatalf("producer returned a hit, aglv returned %+v", resp)
 	}
 	got := resp.Results[0]
 	if got.SourcePath != "/sessions/one.jsonl" || got.LineNumber != 42 || got.Agent != "codex" || got.Title != "OAuth repair" || got.Snippet != "Refresh token timeout" || got.Score != 33.5 || !got.Timestamp.Equal(time.UnixMilli(1788322597432)) {

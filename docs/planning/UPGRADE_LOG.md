@@ -1,6 +1,6 @@
 # Dependency Upgrade Log
 
-**Date:** 2026-01-18  |  **Project:** beads_viewer  |  **Language:** Go
+**Date:** 2026-01-18  |  **Project:** agent-ledger-viewer  |  **Language:** Go
 
 ## Summary
 - **Updated:** 27 modules
@@ -33,7 +33,7 @@
 
 ---
 
-**Date:** 2026-11-25  |  **Project:** beads_viewer  |  **Language:** Go 1.26.11
+**Date:** 2026-11-25  |  **Project:** agent-ledger-viewer  |  **Language:** Go 1.26.11
 
 `go get -u ./...` offered six updates. One was taken; five were held.
 

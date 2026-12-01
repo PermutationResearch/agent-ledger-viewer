@@ -11,14 +11,14 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/Dicklesworthstone/beads_viewer/internal/env"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/metrics"
+	"github.com/PermutationResearch/agent-ledger-viewer/internal/env"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/metrics"
 	json "github.com/goccy/go-json"
 )
 
 // diskCacheForced lets a non-robot caller (notably the `--export-pages` /
 // `--watch-export` path) opt the correlation caches in for its own process
-// without setting BV_ROBOT=1 (which also flips unrelated robot-mode output).
+// without setting AGLV_ROBOT=1 (which also flips unrelated robot-mode output).
 // The history export re-runs the same HEAD-keyed extraction on every re-export;
 // enabling the content-addressed per-commit / HEAD-artifact / report caches for
 // it means a long-lived watcher pays the full git-blob materialization once and
@@ -27,7 +27,7 @@ import (
 var diskCacheForced atomic.Bool
 
 // SetDiskCacheEnabled force-enables (or disables) the persistent correlation
-// caches for the current process regardless of BV_ROBOT. BV_NO_CACHE=1 still
+// caches for the current process regardless of AGLV_ROBOT. AGLV_NO_CACHE=1 still
 // wins as a hard off switch. Intended for the export path, which needs the
 // caches' incrementality but does not run in robot mode.
 func SetDiskCacheEnabled(on bool) { diskCacheForced.Store(on) }
@@ -36,7 +36,7 @@ func SetDiskCacheEnabled(on bool) { diskCacheForced.Store(on) }
 // robot triage/next/history paths. The expensive part of GenerateReport is the
 // git blob I/O (git log --raw --follow, git cat-file --batch streaming the
 // historical .beads/issues.jsonl blobs, plus the batched co-commit git logs).
-// Agents call `bv --robot-triage` repeatedly in a loop and between calls
+// Agents call `aglv --robot-triage` repeatedly in a loop and between calls
 // usually NOTHING relevant has changed, so the entire report is recomputable-
 // identical and can be served from disk without spawning any extraction git
 // subprocesses.
@@ -109,7 +109,7 @@ func correlationDiskCacheEnabled() bool {
 }
 
 // correlationDiskCachePath resolves the cache file location, honoring the same
-// conventions as the analysis disk cache: BV_CACHE_DIR override, otherwise the
+// conventions as the analysis disk cache: AGLV_CACHE_DIR override, otherwise the
 // user cache dir (which respects XDG_CACHE_HOME), under a shared "bv" subdir.
 func correlationDiskCachePath(create bool) (string, error) {
 	base := env.CacheDir.Get()
@@ -385,8 +385,8 @@ func putCorrelationDiskCachedReport(namespace, headSHA, beadsHash, optsHash stri
 //
 //  2. INNER HEAD-artifact cache (head_artifact_cache.go), keyed on namespace +
 //     HEAD + options ONLY (no hashBeads). When the outer cache misses *because
-//     beads changed* but HEAD is unchanged (the `br update X;
-//     bv --robot-triage` loop), the cached history artifact — the expensive,
+//     beads changed* but HEAD is unchanged (the `agl update X;
+//     aglv --robot-triage` loop), the cached history artifact — the expensive,
 //     purely-history-derived []BeadEvent + co-commit data — is loaded cheaply
 //     and the report is re-assembled against the *current* beads via
 //     assembleReport, skipping the 232MB git-blob extraction entirely. The
@@ -400,7 +400,7 @@ func putCorrelationDiskCachedReport(namespace, headSHA, beadsHash, optsHash stri
 // artifact, because assembleReport is a pure function of (beads, opts, artifact)
 // and the artifact is reproduced exactly from the same HEAD+options.
 //
-// When the cache is disabled (non-robot mode, BV_NO_CACHE=1) or the HEAD cannot
+// When the cache is disabled (non-robot mode, AGLV_NO_CACHE=1) or the HEAD cannot
 // be resolved, it falls straight through to GenerateReport unchanged.
 func (c *Correlator) GenerateReportCached(beads []BeadInfo, opts CorrelatorOptions) (*HistoryReport, error) {
 	if !correlationDiskCacheEnabled() {

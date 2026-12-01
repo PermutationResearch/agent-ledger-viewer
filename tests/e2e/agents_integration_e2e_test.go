@@ -7,12 +7,12 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Dicklesworthstone/beads_viewer/pkg/agents"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/agents"
 )
 
 // TestAgentsE2E_DetectionFlow tests the complete detection flow across different scenarios.
 func TestAgentsE2E_DetectionFlow(t *testing.T) {
-	t.Setenv("BV_NO_SAVED_CONFIG", "")
+	t.Setenv("AGLV_NO_SAVED_CONFIG", "")
 	t.Run("no_agent_file_prompts", func(t *testing.T) {
 		tmpDir := t.TempDir()
 
@@ -126,7 +126,7 @@ func TestAgentsE2E_DetectionFlow(t *testing.T) {
 
 // TestAgentsE2E_AcceptFlow tests the complete accept flow end-to-end.
 func TestAgentsE2E_AcceptFlow(t *testing.T) {
-	t.Setenv("BV_NO_SAVED_CONFIG", "")
+	t.Setenv("AGLV_NO_SAVED_CONFIG", "")
 	tmpDir := t.TempDir()
 	agentsPath := filepath.Join(tmpDir, "AGENTS.md")
 
@@ -176,8 +176,8 @@ func TestAgentsE2E_AcceptFlow(t *testing.T) {
 	if !strings.Contains(contentStr, agents.BlurbEndMarker) {
 		t.Error("Blurb end marker missing")
 	}
-	if !strings.Contains(contentStr, "br update <id> --claim --json") {
-		t.Error("Rust br workflow missing from injected blurb")
+	if !strings.Contains(contentStr, "agl update <id> --claim --json") {
+		t.Error("Rust agl workflow missing from injected blurb")
 	}
 	if !strings.Contains(contentStr, "bd update <id> --claim --json") {
 		t.Error("Go bd workflow missing from injected blurb")
@@ -203,7 +203,7 @@ func TestAgentsE2E_AcceptFlow(t *testing.T) {
 
 // TestAgentsE2E_DeclineFlow tests the decline flow.
 func TestAgentsE2E_DeclineFlow(t *testing.T) {
-	t.Setenv("BV_NO_SAVED_CONFIG", "")
+	t.Setenv("AGLV_NO_SAVED_CONFIG", "")
 	tmpDir := t.TempDir()
 	agentsPath := filepath.Join(tmpDir, "AGENTS.md")
 
@@ -235,7 +235,7 @@ func TestAgentsE2E_DeclineFlow(t *testing.T) {
 
 // TestAgentsE2E_NeverAskFlow tests the "don't ask again" flow.
 func TestAgentsE2E_NeverAskFlow(t *testing.T) {
-	t.Setenv("BV_NO_SAVED_CONFIG", "")
+	t.Setenv("AGLV_NO_SAVED_CONFIG", "")
 	tmpDir := t.TempDir()
 	agentsPath := filepath.Join(tmpDir, "AGENTS.md")
 
@@ -265,7 +265,7 @@ func TestAgentsE2E_NeverAskFlow(t *testing.T) {
 
 // TestAgentsE2E_PreferencePersistence tests that preferences persist correctly.
 func TestAgentsE2E_PreferencePersistence(t *testing.T) {
-	t.Setenv("BV_NO_SAVED_CONFIG", "")
+	t.Setenv("AGLV_NO_SAVED_CONFIG", "")
 	tmpDir := t.TempDir()
 	agentsPath := filepath.Join(tmpDir, "AGENTS.md")
 
@@ -337,7 +337,7 @@ func TestAgentsE2E_LegacyBlurbMigration(t *testing.T) {
 	}
 
 	// Verify new content
-	if !strings.Contains(string(content), "br ready") {
+	if !strings.Contains(string(content), "agl ready") {
 		t.Error("Should have current blurb content")
 	}
 }

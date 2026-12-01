@@ -18,9 +18,9 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 
-	"github.com/Dicklesworthstone/beads_viewer/pkg/loader"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/model"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/recipe"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/loader"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/model"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/recipe"
 )
 
 func TestBackgroundWorker_NewWithoutPath(t *testing.T) {
@@ -44,9 +44,9 @@ func TestBackgroundWorker_NewWithoutPath(t *testing.T) {
 }
 
 func TestBackgroundWorker_NewWithoutPath_EnvDefaults(t *testing.T) {
-	t.Setenv("BV_DEBOUNCE_MS", "123")
-	t.Setenv("BV_HEARTBEAT_INTERVAL_S", "9")
-	t.Setenv("BV_WATCHDOG_INTERVAL_S", "11")
+	t.Setenv("AGLV_DEBOUNCE_MS", "123")
+	t.Setenv("AGLV_HEARTBEAT_INTERVAL_S", "9")
+	t.Setenv("AGLV_WATCHDOG_INTERVAL_S", "11")
 
 	worker, err := NewBackgroundWorker(WorkerConfig{BeadsPath: ""})
 	if err != nil {
@@ -69,12 +69,12 @@ func TestBackgroundWorker_NewWithoutPath_EnvDefaults(t *testing.T) {
 }
 
 func TestEnvMaxLineSizeBytes(t *testing.T) {
-	t.Setenv("BV_MAX_LINE_SIZE_MB", "12")
+	t.Setenv("AGLV_MAX_LINE_SIZE_MB", "12")
 	if got := envMaxLineSizeBytes(); got != 12*1024*1024 {
 		t.Errorf("envMaxLineSizeBytes()=%d, want %d", got, 12*1024*1024)
 	}
 
-	t.Setenv("BV_MAX_LINE_SIZE_MB", "-1")
+	t.Setenv("AGLV_MAX_LINE_SIZE_MB", "-1")
 	if got := envMaxLineSizeBytes(); got != 0 {
 		t.Errorf("envMaxLineSizeBytes() with invalid env=%d, want %d", got, 0)
 	}
@@ -788,7 +788,7 @@ func TestBackgroundWorker_ContentHashChanges(t *testing.T) {
 }
 
 func TestBackgroundWorker_MetricsSnapshot(t *testing.T) {
-	t.Setenv("BV_WORKER_METRICS", "1")
+	t.Setenv("AGLV_WORKER_METRICS", "1")
 
 	tmpDir := t.TempDir()
 	beadsPath := filepath.Join(tmpDir, "beads.jsonl")
@@ -839,7 +839,7 @@ func TestBackgroundWorker_MetricsSnapshot(t *testing.T) {
 }
 
 func TestBackgroundWorker_IncrementalListMetrics(t *testing.T) {
-	t.Setenv("BV_WORKER_METRICS", "1")
+	t.Setenv("AGLV_WORKER_METRICS", "1")
 
 	tmpDir := t.TempDir()
 	beadsPath := filepath.Join(tmpDir, "beads.jsonl")
@@ -1829,7 +1829,7 @@ func TestInstallBackgroundWorkerResetsInstanceLocalSequenceFences(t *testing.T) 
 }
 
 func TestSyncReloadAfterTerminalWorkerErrorDetachesOldSnapshot(t *testing.T) {
-	t.Setenv("BV_BACKGROUND_MODE", "0")
+	t.Setenv("AGLV_BACKGROUND_MODE", "0")
 	tmpDir := t.TempDir()
 	beadsPath := filepath.Join(tmpDir, "issues.jsonl")
 	if err := os.WriteFile(beadsPath, []byte(`{"id":"new-1","title":"New issue","status":"open","issue_type":"task"}`), 0o644); err != nil {

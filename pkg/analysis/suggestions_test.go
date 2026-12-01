@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Dicklesworthstone/beads_viewer/pkg/model"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/model"
 )
 
 // Synthetic origins exercise command construction only. Real tracker execution
@@ -223,7 +223,7 @@ func TestSuggestion_IsActionable(t *testing.T) {
 		want   bool
 	}{
 		{"no_action", "", false},
-		{"with_action", "br dep add BEAD-123 BEAD-456", true},
+		{"with_action", "agl dep add BEAD-123 BEAD-456", true},
 		{"whitespace_action", "   ", true}, // Non-empty string is actionable
 	}
 
@@ -261,11 +261,11 @@ func TestSuggestion_WithRelatedBead(t *testing.T) {
 func TestSuggestion_WithAction(t *testing.T) {
 	s := NewSuggestion(SuggestionCycleWarning, "BEAD-1", "Break cycle", "Cycle detected", 0.95)
 
-	s2 := s.WithAction(&model.IssueCommand{Shell: "br dep remove BEAD-1 BEAD-2"})
+	s2 := s.WithAction(&model.IssueCommand{Shell: "agl dep remove BEAD-1 BEAD-2"})
 	if s.ActionCommand != "" {
 		t.Error("Original suggestion should not be modified")
 	}
-	if s2.ActionCommand != "br dep remove BEAD-1 BEAD-2" {
+	if s2.ActionCommand != "agl dep remove BEAD-1 BEAD-2" {
 		t.Errorf("WithAction() ActionCommand mismatch")
 	}
 
@@ -315,7 +315,7 @@ func TestSuggestion_WithMetadata(t *testing.T) {
 func TestSuggestion_JSON(t *testing.T) {
 	s := NewSuggestion(SuggestionMissingDependency, "BEAD-1", "Add dep", "Content match", 0.75).
 		WithRelatedBead("BEAD-2").
-		WithAction(&model.IssueCommand{Shell: "br dep add BEAD-1 BEAD-2"}).
+		WithAction(&model.IssueCommand{Shell: "agl dep add BEAD-1 BEAD-2"}).
 		WithMetadata("source", "content_analysis")
 
 	// Serialize
@@ -373,7 +373,7 @@ func TestNewSuggestionSet_Empty(t *testing.T) {
 
 func TestNewSuggestionSet_SingleSuggestion(t *testing.T) {
 	s := NewSuggestion(SuggestionMissingDependency, "BEAD-1", "Add dep", "Reason", 0.8).
-		WithAction(&model.IssueCommand{Shell: "br dep add BEAD-1 BEAD-2"})
+		WithAction(&model.IssueCommand{Shell: "agl dep add BEAD-1 BEAD-2"})
 
 	set := NewSuggestionSet([]Suggestion{s}, "hash456")
 

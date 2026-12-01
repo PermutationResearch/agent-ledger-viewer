@@ -6,9 +6,9 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/Dicklesworthstone/beads_viewer/internal/env"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/loader"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/model"
+	"github.com/PermutationResearch/agent-ledger-viewer/internal/env"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/loader"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/model"
 )
 
 // maxLoadReportWarnings caps how many per-line warning messages a LoadReport
@@ -71,7 +71,7 @@ func (r *LoadReport) addWarning(message string) {
 
 // loadRecorder wires a single JSONL parse to a LoadReport: it collects
 // ParseStats plus the loader's per-line skip warnings, mirroring the default
-// warning behavior (stderr in interactive mode, quiet under BV_ROBOT=1 so
+// warning behavior (stderr in interactive mode, quiet under AGLV_ROBOT=1 so
 // robot stdout/stderr stay clean — the accounting surfaces in the JSON
 // payload instead).
 type loadRecorder struct {
@@ -147,7 +147,7 @@ func tombstoneIDs(issues []model.Issue) []string {
 // It discovers all available sources (SQLite, JSONL), validates them, selects
 // the freshest valid source, and loads issues from it. SQLite is preferred over
 // JSONL when both exist at comparable freshness, since SQLite reflects the most
-// recent state (including status changes from br operations).
+// recent state (including status changes from agl operations).
 //
 // Falls back to legacy JSONL-only loading via loader.LoadIssues if smart
 // detection finds no valid sources.

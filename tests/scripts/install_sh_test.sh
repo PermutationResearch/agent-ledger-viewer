@@ -33,11 +33,11 @@ done
 mkdir -p "$work/current" "$work/previous"
 tar -xzf "$current_archive" -C "$work/current"
 tar -xzf "$previous_archive" -C "$work/previous"
-current_binary="$(find "$work/current" -type f -name bv | head -1)"
-previous_binary="$(find "$work/previous" -type f -name bv | head -1)"
+current_binary="$(find "$work/current" -type f -name aglv | head -1)"
+previous_binary="$(find "$work/previous" -type f -name aglv | head -1)"
 if [ -z "$current_binary" ] || [ -z "$previous_binary" ]; then echo 'release binary missing' >&2; exit 1; fi
-[ "$("$current_binary" --version)" = "bv $current_tag" ] || { echo 'current binary does not run natively with the requested version' >&2; exit 1; }
-[ "$("$previous_binary" --version)" = "bv $previous_tag" ] || { echo 'previous binary does not run natively with the requested version' >&2; exit 1; }
+[ "$("$current_binary" --version)" = "aglv $current_tag" ] || { echo 'current binary does not run natively with the requested version' >&2; exit 1; }
+[ "$("$previous_binary" --version)" = "aglv $previous_tag" ] || { echo 'previous binary does not run natively with the requested version' >&2; exit 1; }
 good_hash="$(hash_file "$current_binary")"
 echo "Native host: $(uname -s) $(uname -m); installer SHA256=$(hash_file "$installer"); current archive=$current_sha; previous archive=$previous_sha"
 
@@ -72,7 +72,7 @@ archive = pathlib.Path(sys.argv[1])
 print(json.dumps({"tag_name": sys.argv[2], "assets": [{"name": archive.name, "browser_download_url": archive.as_uri()}]}))
 PY
     rc=0
-    INSTALL_DIR="$dir/existing bin" BV_NO_BROWSER=1 BV_TEST_MODE=1 BV_NO_UPDATE_CHECK=1 \
+    INSTALL_DIR="$dir/existing bin" AGLV_NO_BROWSER=1 AGLV_TEST_MODE=1 AGLV_NO_UPDATE_CHECK=1 \
         bash -c '
             source "$1"
             metadata="$2"

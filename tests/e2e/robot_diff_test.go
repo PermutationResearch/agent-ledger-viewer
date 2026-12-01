@@ -194,7 +194,7 @@ func TestDiffSinceAutoJSON_MalformedIssues_NoStderr(t *testing.T) {
 	}
 	// Per-snapshot load statistics (from_load_stats / to_load_stats) and the
 	// robot_diff_*_load_incomplete degradation codes were proposed on the
-	// wip/fresh-eyes-20260826 branch but its cmd/bv hunks did not land
+	// wip/fresh-eyes-20260826 branch but its cmd/aglv hunks did not land
 	// (tracker item H4); the payload documents only the current load.
 	if payload.Diff.Summary.IssuesAdded != 1 {
 		t.Fatalf("expected issues_added=1, got %d", payload.Diff.Summary.IssuesAdded)

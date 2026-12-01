@@ -58,8 +58,8 @@ func TestExecutorBoundsOutputWithoutChangingExitStatus(t *testing.T) {
 				Name: "bounded-output", Command: quotedExecutable + ` "-test.run=^TestHookOutputSubprocessProbe$"`,
 				Timeout: 10 * time.Second, OnError: "fail",
 				Env: map[string]string{
-					"BV_HOOK_OUTPUT_SIZE": strconv.Itoa(tc.size),
-					"BV_HOOK_OUTPUT_EXIT": strconv.Itoa(tc.exitCode),
+					"AGLV_HOOK_OUTPUT_SIZE": strconv.Itoa(tc.size),
+					"AGLV_HOOK_OUTPUT_EXIT": strconv.Itoa(tc.exitCode),
 				},
 			}}}}
 			if testing.CoverMode() != "" {
@@ -120,7 +120,7 @@ func TestExecutorBoundsOutputWithoutChangingExitStatus(t *testing.T) {
 // A finite real subprocess exercises os/exec's copy path, including any
 // io.Copy fast paths that could accidentally bypass the writer's capture cap.
 func TestHookOutputSubprocessProbe(t *testing.T) {
-	sizeValue := os.Getenv("BV_HOOK_OUTPUT_SIZE")
+	sizeValue := os.Getenv("AGLV_HOOK_OUTPUT_SIZE")
 	if sizeValue == "" {
 		return
 	}
@@ -138,10 +138,10 @@ func TestHookOutputSubprocessProbe(t *testing.T) {
 			remaining -= n
 		}
 	}
-	if err := os.WriteFile(os.Getenv("BV_EXPORT_PATH"), []byte("complete"), 0o600); err != nil {
+	if err := os.WriteFile(os.Getenv("AGLV_EXPORT_PATH"), []byte("complete"), 0o600); err != nil {
 		os.Exit(33)
 	}
-	exitCode, err := strconv.Atoi(os.Getenv("BV_HOOK_OUTPUT_EXIT"))
+	exitCode, err := strconv.Atoi(os.Getenv("AGLV_HOOK_OUTPUT_EXIT"))
 	if err != nil {
 		os.Exit(34)
 	}

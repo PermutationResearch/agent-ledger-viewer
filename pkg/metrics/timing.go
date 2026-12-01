@@ -6,7 +6,7 @@
 // - Memory usage snapshots
 //
 // Metrics are collected in-memory with atomic operations for thread-safety.
-// Collection is enabled by default but can be disabled via BV_METRICS=0.
+// Collection is enabled by default but can be disabled via AGLV_METRICS=0.
 //
 // Usage:
 //
@@ -20,11 +20,11 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/Dicklesworthstone/beads_viewer/internal/env"
+	"github.com/PermutationResearch/agent-ledger-viewer/internal/env"
 )
 
 // enabled controls whether metrics are collected.
-// Defaults to true unless BV_METRICS=0 is set.
+// Defaults to true unless AGLV_METRICS=0 is set.
 // Uses atomic.Bool for thread-safe concurrent access.
 var enabled atomic.Bool
 

@@ -8,8 +8,8 @@ import (
 	"time"
 	"unicode"
 
-	"github.com/Dicklesworthstone/beads_viewer/pkg/analysis"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/model"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/analysis"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/model"
 
 	"github.com/charmbracelet/bubbles/viewport"
 	"github.com/charmbracelet/lipgloss"
@@ -666,7 +666,7 @@ func NewBoardModel(issues []model.Issue, theme Theme) BoardModel {
 	cols := groupIssuesByMode(issues, SwimByStatus)
 
 	// Initialize dedicated theme-aware markdown renderers for detail panel vs inline cards
-	// so their widths never thrash each other across frames (honors --theme / BV_THEME / BV_NO_BG_QUERY).
+	// so their widths never thrash each other across frames (honors --theme / AGLV_THEME / AGLV_NO_BG_QUERY).
 	wantDark := boardDarkMode(theme)
 	mdRenderer := NewMarkdownRendererWithTheme(50, theme)
 	if mdRenderer.IsDarkMode() != wantDark {

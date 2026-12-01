@@ -19,21 +19,21 @@ import (
 
 	pflag "github.com/spf13/pflag"
 
-	"github.com/Dicklesworthstone/beads_viewer/internal/datasource"
-	"github.com/Dicklesworthstone/beads_viewer/internal/env"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/analysis"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/baseline"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/cass"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/correlation"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/drift"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/export"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/loader"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/metrics"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/model"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/recipe"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/ui"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/version"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/workspace"
+	"github.com/PermutationResearch/agent-ledger-viewer/internal/datasource"
+	"github.com/PermutationResearch/agent-ledger-viewer/internal/env"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/analysis"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/baseline"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/cass"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/correlation"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/drift"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/export"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/loader"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/metrics"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/model"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/recipe"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/ui"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/version"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/workspace"
 )
 
 type RobotCommand struct {
@@ -296,7 +296,7 @@ type phaseThreeRobotHandlerConfig struct {
 	CapacityLabel           *string
 	// NotReadyLabels (issue #173): opt-in label-class excluded from claimable
 	// top picks. Resolved from --robot-not-ready-labels (comma-separated) with a
-	// BV_ROBOT_NOT_READY_LABELS env fallback; nil/empty disables the gate.
+	// AGLV_ROBOT_NOT_READY_LABELS env fallback; nil/empty disables the gate.
 	NotReadyLabels *string
 }
 
@@ -968,10 +968,10 @@ func writeRobotHelpFromRegistries(out io.Writer, registries ...*RobotRegistry) e
 		return nil
 	}
 
-	_, err := io.WriteString(out, `bv (Beads Viewer) AI Agent Interface
+	_, err := io.WriteString(out, `aglv (Agent Ledger Viewer) AI Agent Interface
 ====================================
 Use --robot-* flags for deterministic automation output.
-Bare bv launches the interactive TUI.
+Bare aglv launches the interactive TUI.
 
 Start here:
   --robot-triage        Unified triage output (recommended entry point)
@@ -1072,7 +1072,7 @@ readiness; source_authority.claim_safe must be true before claiming work.
 	if err := writeln(); err != nil {
 		return fmt.Errorf("writing robot help footer spacer: %w", err)
 	}
-	if err := writeln("Run bv --help for all options."); err != nil {
+	if err := writeln("Run aglv --help for all options."); err != nil {
 		return fmt.Errorf("writing robot help footer: %w", err)
 	}
 	return nil
@@ -1110,7 +1110,7 @@ func registerPhaseOneRobotHandlers(registry *RobotRegistry, cfg phaseOneRobotHan
 			if (cfg.StructuredOutput != nil && cfg.StructuredOutput()) || ctx.EnvRobot {
 				if err := ctx.EncoderOrDefault().Encode(map[string]interface{}{
 					"generated_at":  robotNow().Format(time.RFC3339),
-					"tool":          "bv",
+					"tool":          "aglv",
 					"version":       version.Version,
 					"output_format": robotOutputFormat,
 				}); err != nil {
@@ -1118,7 +1118,7 @@ func registerPhaseOneRobotHandlers(registry *RobotRegistry, cfg phaseOneRobotHan
 				}
 				return nil
 			}
-			_, err := fmt.Fprintf(ctx.StdoutOrDefault(), "bv %s\n", version.Version)
+			_, err := fmt.Fprintf(ctx.StdoutOrDefault(), "aglv %s\n", version.Version)
 			if err != nil {
 				return fmt.Errorf("writing version output: %w", err)
 			}
@@ -1721,7 +1721,7 @@ func registerPhaseTwoRobotHandlers(registry *RobotRegistry, cfg phaseTwoRobotHan
 					"--severity=warning --alert-type=stale_issue   # stale warnings only",
 					"--alert-type=blocking_cascade                 # high-unblock opportunities",
 					"--alert-type=high_impact_unblock|abandoned_claim|potential_duplicate|priority_mismatch|velocity_drop|source_inconsistency   # proactive checks (no baseline needed)",
-					"--alert-type=new_cycle|density_growth|node_count_change|edge_count_change|scope_creep|blocked_increase|actionable_change|pagerank_change   # drift vs saved baseline (bv --save-baseline)",
+					"--alert-type=new_cycle|density_growth|node_count_change|edge_count_change|scope_creep|blocked_increase|actionable_change|pagerank_change   # drift vs saved baseline (aglv --save-baseline)",
 					"--alert-label=backend                        # only alerts on issues carrying that label",
 					"jq '.alerts | map({issue_id, type, suggested_action})'   # what to do about each",
 					"thresholds: .bv/drift.yaml; every key and its default is listed in the README 'Alerts System' table",
@@ -1763,7 +1763,7 @@ func registerPhaseTwoRobotHandlers(registry *RobotRegistry, cfg phaseTwoRobotHan
 			}
 			if !baseline.Exists(baselinePath) {
 				fmt.Fprintln(ctx.StderrOrDefault(), "Error: No baseline found.")
-				fmt.Fprintln(ctx.StderrOrDefault(), "Create one with: bv --save-baseline \"description\"")
+				fmt.Fprintln(ctx.StderrOrDefault(), "Create one with: aglv --save-baseline \"description\"")
 				return newReportedRobotHandlerExit(1)
 			}
 
@@ -1981,7 +1981,7 @@ func registerPhaseTwoRobotHandlers(registry *RobotRegistry, cfg phaseTwoRobotHan
 				config.FilterType = analysis.SuggestionCycleWarning
 			case "":
 			default:
-				fmt.Fprintf(ctx.StderrOrDefault(), "Invalid suggest-type: %s (use: duplicate, dependency, label, cycle; for stale issues use: bv --robot-alerts --alert-type=stale_issue)\n", suggestType)
+				fmt.Fprintf(ctx.StderrOrDefault(), "Invalid suggest-type: %s (use: duplicate, dependency, label, cycle; for stale issues use: aglv --robot-alerts --alert-type=stale_issue)\n", suggestType)
 				return newReportedRobotHandlerExit(1)
 			}
 
@@ -3337,7 +3337,7 @@ func buildRobotInsightsPayload(ctx RobotContext, includeInactive, forceFull bool
 			"jq '.Slack[:5]' - Nodes with slack (good parallel work candidates)",
 			"jq '.Cycles | length' - Count of detected cycles",
 			"jq '.advanced_insights.cycle_break' - Cycle break suggestions (bv-181)",
-			"BV_INSIGHTS_MAP_LIMIT=50 bv --robot-insights - Reduce map sizes",
+			"AGLV_INSIGHTS_MAP_LIMIT=50 aglv --robot-insights - Reduce map sizes",
 		},
 	}
 
@@ -3397,7 +3397,7 @@ func robotHistoryTimeoutFromMilliseconds(ms int64) (time.Duration, bool) {
 
 // resolveRobotHistoryTimeout returns the history-prologue budget. Precedence:
 // the --robot-history-timeout-ms flag (when explicitly set, i.e. >= 0), then
-// the BV_ROBOT_HISTORY_TIMEOUT_MS environment variable, then the 10s default.
+// the AGLV_ROBOT_HISTORY_TIMEOUT_MS environment variable, then the 10s default.
 // A value of 0 disables the bound entirely (legacy run-to-completion).
 func resolveRobotHistoryTimeout(cfg phaseThreeRobotHandlerConfig) time.Duration {
 	if cfg.HistoryTimeoutMs != nil && *cfg.HistoryTimeoutMs >= 0 {
@@ -3417,7 +3417,7 @@ func resolveRobotHistoryTimeout(cfg phaseThreeRobotHandlerConfig) time.Duration 
 // resolveNotReadyLabels returns the opt-in not-ready label-class (issue #173)
 // used to exclude graph-ready-but-not-work-ready beads from claimable robot top
 // picks. Precedence: the --robot-not-ready-labels flag (comma-separated) when
-// set, else the BV_ROBOT_NOT_READY_LABELS environment variable. Returns nil
+// set, else the AGLV_ROBOT_NOT_READY_LABELS environment variable. Returns nil
 // (gate disabled, zero behavior change) when neither is configured. Labels are
 // trimmed; empty entries are dropped. Matching is case-insensitive (handled in
 // the analysis layer), so labels are returned as written.
@@ -3885,7 +3885,7 @@ func robotNextClaimabilityReasons(pick analysis.TopPick, issueByID map[string]mo
 		reasons = append(reasons, fmt.Sprintf("%s is a template", pick.ID))
 	}
 	// Scheduler deferral (issue #191): a future defer_until withholds the bead
-	// from claiming, exactly as `br ready` hides it.
+	// from claiming, exactly as `agl ready` hides it.
 	if issue.IsDeferredAt(now) {
 		reasons = append(reasons, fmt.Sprintf("%s is deferred until %s", pick.ID, issue.DeferUntil.UTC().Format(time.RFC3339)))
 	}
@@ -4234,11 +4234,11 @@ func handleRobotNext(ctx RobotContext, cfg phaseThreeRobotHandlerConfig) error {
 			hasBrRetryScript = true
 		}
 	}
-	actionableHint := "Use br ready --json plus the claim gate before mutating Beads state in crowded swarms."
-	noActionableRepair := "Use br ready --json for authoritative claim candidates."
+	actionableHint := "Use agl ready --json plus the claim gate before mutating Beads state in crowded swarms."
+	noActionableRepair := "Use agl ready --json for authoritative claim candidates."
 	if hasBrRetryScript {
 		actionableHint = "Use scripts/br_retry.sh actionable --json plus the claim gate before mutating Beads state in crowded swarms."
-		noActionableRepair = "Use br ready --json or scripts/br_retry.sh actionable --json for authoritative claim candidates."
+		noActionableRepair = "Use agl ready --json or scripts/br_retry.sh actionable --json for authoritative claim candidates."
 	}
 
 	output := robotNextOutput{
@@ -4325,7 +4325,7 @@ func handleRobotNext(ctx RobotContext, cfg phaseThreeRobotHandlerConfig) error {
 			Code:     "robot_next_metric_incomplete",
 			Severity: "warning",
 			Message:  strings.Join(unsafeReasons, "; "),
-			Repair:   "Retry bv --robot-next after graph metrics are available, or use the authoritative Beads actionable queue plus claim gate.",
+			Repair:   "Retry aglv --robot-next after graph metrics are available, or use the authoritative Beads actionable queue plus claim gate.",
 		}}
 		if err := ctx.EncoderOrDefault().Encode(output); err != nil {
 			return fmt.Errorf("encoding robot-next: %w", err)
@@ -7499,7 +7499,7 @@ func handleRobotCass(ctx RobotContext, cfg phaseThreeRobotHandlerConfig) error {
 		UsageHints: []string{
 			"jq '.sessions[0].expand_command' - Command to expand surrounding transcript turns",
 			"jq '.sessions[] | {agent, title, final_score, strategy, view_command}' - Ranked prior agent sessions",
-			"Set BV_CASS_SEARCH_TIMEOUT_MS=8000 if timed_out is true on a large session archive",
+			"Set AGLV_CASS_SEARCH_TIMEOUT_MS=8000 if timed_out is true on a large session archive",
 		},
 	}
 	if err := ctx.EncoderOrDefault().Encode(output); err != nil {

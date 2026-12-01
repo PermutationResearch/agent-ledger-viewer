@@ -33,22 +33,22 @@ if ([Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString() -ne 
 }
 $InstallerPath = (Resolve-Path -LiteralPath $InstallerPath).Path
 if (-not $WorkDir) {
-    $WorkDir = Join-Path ([IO.Path]::GetTempPath()) ('bv native tests ' + [Guid]::NewGuid().ToString('N'))
+    $WorkDir = Join-Path ([IO.Path]::GetTempPath()) ('aglv native tests ' + [Guid]::NewGuid().ToString('N'))
 }
 if (Test-Path -LiteralPath $WorkDir) { throw "WorkDir must be new: $WorkDir" }
 New-Item -ItemType Directory -Path $WorkDir | Out-Null
 $WorkDir = (Resolve-Path -LiteralPath $WorkDir).Path
 $userPathBefore = [Environment]::GetEnvironmentVariable('PATH', 'User')
 $savedEnv = @{}
-foreach ($key in @('BV_INSTALL_API_URL', 'BV_INSTALL_DOWNLOAD_URL', 'BV_INSTALL_SOURCE_URL', 'BV_NO_BROWSER', 'BV_TEST_MODE', 'BV_NO_UPDATE_CHECK')) {
+foreach ($key in @('AGLV_INSTALL_API_URL', 'AGLV_INSTALL_DOWNLOAD_URL', 'AGLV_INSTALL_SOURCE_URL', 'AGLV_NO_BROWSER', 'AGLV_TEST_MODE', 'AGLV_NO_UPDATE_CHECK')) {
     $savedEnv[$key] = [Environment]::GetEnvironmentVariable($key, 'Process')
 }
-$env:BV_NO_BROWSER = '1'
-$env:BV_TEST_MODE = '1'
-$env:BV_NO_UPDATE_CHECK = '1'
-$env:BV_INSTALL_API_URL = ''
-$env:BV_INSTALL_DOWNLOAD_URL = ''
-$env:BV_INSTALL_SOURCE_URL = ''
+$env:AGLV_NO_BROWSER = '1'
+$env:AGLV_TEST_MODE = '1'
+$env:AGLV_NO_UPDATE_CHECK = '1'
+$env:AGLV_INSTALL_API_URL = ''
+$env:AGLV_INSTALL_DOWNLOAD_URL = ''
+$env:AGLV_INSTALL_SOURCE_URL = ''
 $server = $null
 $failures = @()
 $utf8 = New-Object Text.UTF8Encoding($false)
@@ -83,7 +83,7 @@ function Resolve-DefaultReleasePair {
     try {
         [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
         $headers = @{ 'User-Agent' = 'bv-native-installer-test' }
-        $releases = Invoke-RestMethod -Uri 'https://api.github.com/repos/Dicklesworthstone/beads_viewer/releases?per_page=10' -Headers $headers -TimeoutSec 15
+        $releases = Invoke-RestMethod -Uri 'https://api.github.com/repos/PermutationResearch/agent-ledger-viewer/releases?per_page=10' -Headers $headers -TimeoutSec 15
         $tags = @()
         foreach ($rel in @($releases)) {
             if ($rel.draft -or $rel.prerelease -or -not $rel.tag_name) { continue }
@@ -114,7 +114,7 @@ function Assert-Version {
             throw "First invocation exceeded 10s ceiling: $($watch.ElapsedMilliseconds)ms"
         }
     }
-    if ($result.Output -cne "bv $Tag") { throw "Expected bv $Tag, got $($result.Output)" }
+    if ($result.Output -cne "aglv $Tag") { throw "Expected aglv $Tag, got $($result.Output)" }
     $caps = Invoke-Logged "$Name-capabilities" $Binary @('--robot-capabilities')
     $manifest = $caps.Output | ConvertFrom-Json
     if ($manifest.version.TrimStart('v') -cne $Tag.TrimStart('v')) { throw 'Capabilities version differs from executable version' }
@@ -135,12 +135,12 @@ try {
     Write-Host "Installer SHA256=$((Get-FileHash $InstallerPath -Algorithm SHA256).Hash)"
     if ($SourceOnly) {
         if (-not $SourceRepository -or $SourceCommit -notmatch '^[0-9a-f]{40}$') {
-            throw '-SourceOnly requires the real tagged bv SourceRepository and its full SourceCommit'
+            throw '-SourceOnly requires the real tagged aglv SourceRepository and its full SourceCommit'
         }
         $realGo = (Get-Command go -ErrorAction Stop).Source
-        $env:BV_INSTALL_SOURCE_URL = $SourceRepository
+        $env:AGLV_INSTALL_SOURCE_URL = $SourceRepository
         $sourceDir = Join-Path $WorkDir 'native source install with spaces'
-        $sourceBinary = Join-Path $sourceDir 'bv.exe'
+        $sourceBinary = Join-Path $sourceDir 'aglv.exe'
         $null = Invoke-Installer 'source-positive' $Version $sourceDir -FromSource
         Assert-Version 'source-positive' $sourceBinary $Version -MeasureFirstStart
         $info = Invoke-Logged 'source-positive-build-info' $realGo @('version', '-m', $sourceBinary)
@@ -178,12 +178,12 @@ try {
         if ((Get-FileHash $issueFile -Algorithm SHA256).Hash -cne $fixtureHash) { throw 'Source-built analysis mutated the input' }
 
         # Actual Git refusal: no mock fetch or invented source identity.
-        $env:BV_INSTALL_SOURCE_URL = Join-Path $WorkDir 'missing source repository'
+        $env:AGLV_INSTALL_SOURCE_URL = Join-Path $WorkDir 'missing source repository'
         $result = Invoke-Installer 'source-missing-repository' $Version $sourceDir -FromSource -AllowFailure
         if ($result.ExitCode -eq 0 -or (Get-FileHash $sourceBinary -Algorithm SHA256).Hash -cne $goodHash) {
             throw 'Failed source fetch did not preserve the installed executable'
         }
-        $env:BV_INSTALL_SOURCE_URL = $SourceRepository
+        $env:AGLV_INSTALL_SOURCE_URL = $SourceRepository
         $result = Invoke-Installer 'source-missing-tag' 'v9876.5432.1098' $sourceDir -FromSource -AllowFailure
         if ($result.ExitCode -eq 0 -or (Get-FileHash $sourceBinary -Algorithm SHA256).Hash -cne $goodHash) {
             throw 'Missing source tag did not preserve the installed executable'
@@ -199,14 +199,14 @@ try {
         $null = Invoke-Logged 'invalid-source-add' 'git' @('-C', $invalidSource, 'add', 'go.mod', 'vendor/modules.txt')
         $null = Invoke-Logged 'invalid-source-commit' 'git' @('-C', $invalidSource, '-c', 'user.name=Installer Test', '-c', 'user.email=installer@example.invalid', '-c', 'commit.gpgsign=false', 'commit', '-m', 'Invalid module fixture')
         $null = Invoke-Logged 'invalid-source-tag' 'git' @('-C', $invalidSource, 'tag', $Version)
-        $env:BV_INSTALL_SOURCE_URL = $invalidSource
+        $env:AGLV_INSTALL_SOURCE_URL = $invalidSource
         $result = Invoke-Installer 'source-wrong-module' $Version $sourceDir -FromSource -AllowFailure
         if ($result.ExitCode -eq 0 -or (Get-FileHash $sourceBinary -Algorithm SHA256).Hash -cne $goodHash -or $result.Output -notmatch 'unexpected module identity') {
             throw 'Wrong source identity was not explicitly refused before promotion'
         }
 
         # Controlled compiler faults, separately labelled from the real positive
-        # above. The wrong-version case still compiles real bv with real Go; only
+        # above. The wrong-version case still compiles real aglv with real Go; only
         # its version ldflag is changed. Build-info is never fabricated.
         $compiler = Join-Path $WorkDir 'source compiler faults'
         New-Item -ItemType Directory -Path $compiler | Out-Null
@@ -214,28 +214,28 @@ try {
 $ErrorActionPreference = 'Continue'
 $arguments = @($args)
 if ($arguments[0] -eq 'build') {
-    if ($env:BV_TEST_SOURCE_FAULT -eq 'build') { Write-Error 'controlled compiler failure'; exit 37 }
-    if ($env:BV_TEST_SOURCE_FAULT -eq 'version') {
+    if ($env:AGLV_TEST_SOURCE_FAULT -eq 'build') { Write-Error 'controlled compiler failure'; exit 37 }
+    if ($env:AGLV_TEST_SOURCE_FAULT -eq 'version') {
         for ($i = 0; $i -lt $arguments.Count; $i++) {
-            if ($arguments[$i] -eq '-ldflags') { $arguments[$i + 1] = '-X github.com/Dicklesworthstone/beads_viewer/pkg/version.version=v0.0.0' }
+            if ($arguments[$i] -eq '-ldflags') { $arguments[$i + 1] = '-X github.com/PermutationResearch/agent-ledger-viewer/pkg/version.version=v0.0.0' }
         }
     }
 }
-& $env:BV_TEST_REAL_GO @arguments
+& $env:AGLV_TEST_REAL_GO @arguments
 exit $LASTEXITCODE
 '@
         [IO.File]::WriteAllText((Join-Path $compiler 'go.cmd'), "@echo off`r`npowershell.exe -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File `"%~dp0go.ps1`" %*`r`nexit /b %errorlevel%`r`n", [Text.Encoding]::ASCII)
         $previousPath = $env:PATH
-        $previousGo = $env:BV_TEST_REAL_GO
-        $previousFault = $env:BV_TEST_SOURCE_FAULT
+        $previousGo = $env:AGLV_TEST_REAL_GO
+        $previousFault = $env:AGLV_TEST_SOURCE_FAULT
         try {
             $env:PATH = "$compiler;$previousPath"
-            $env:BV_TEST_REAL_GO = $realGo
-            $env:BV_INSTALL_SOURCE_URL = $SourceRepository
+            $env:AGLV_TEST_REAL_GO = $realGo
+            $env:AGLV_INSTALL_SOURCE_URL = $SourceRepository
             foreach ($fault in @('build', 'version')) {
-                $env:BV_TEST_SOURCE_FAULT = $fault
+                $env:AGLV_TEST_SOURCE_FAULT = $fault
                 $result = Invoke-Installer "source-failed-$fault" $Version $sourceDir -FromSource -AllowFailure
-                $reason = if ($fault -eq 'build') { 'Source build exited with code 37' } else { 'reports bv v0.0.0' }
+                $reason = if ($fault -eq 'build') { 'Source build exited with code 37' } else { 'reports aglv v0.0.0' }
                 if ($result.ExitCode -eq 0 -or $result.Output -notmatch [regex]::Escape($reason) -or
                     (Get-FileHash $sourceBinary -Algorithm SHA256).Hash -cne $goodHash) {
                     throw "Source $fault fault did not reach the expected refusal and preserve the installed executable: $($result.Output)"
@@ -243,15 +243,15 @@ exit $LASTEXITCODE
             }
         } finally {
             $env:PATH = $previousPath
-            $env:BV_TEST_REAL_GO = $previousGo
-            $env:BV_TEST_SOURCE_FAULT = $previousFault
+            $env:AGLV_TEST_REAL_GO = $previousGo
+            $env:AGLV_TEST_SOURCE_FAULT = $previousFault
         }
         Assert-Version 'source-preserved-after-failures' $sourceBinary $Version
         Write-Host "PASS native source build and five refusal controls; binary SHA256=$goodHash; fixture SHA256=$fixtureHash"
         return
     }
     $liveDir = Join-Path $WorkDir 'live install with spaces'
-    $liveBinary = Join-Path $liveDir 'bv.exe'
+    $liveBinary = Join-Path $liveDir 'aglv.exe'
     $null = Invoke-Installer 'live-install-previous' $PreviousVersion $liveDir
     Assert-Version 'previous' $liveBinary $PreviousVersion
     $oldBinary = Join-Path $WorkDir 'previous.exe'
@@ -289,10 +289,10 @@ exit $LASTEXITCODE
     } finally { Pop-Location }
 
     # Exercise the real released self-updater, then the no-update path, without
-    # touching whichever bv is installed in the user's PATH.
+    # touching whichever aglv is installed in the user's PATH.
     $updateDir = Join-Path $WorkDir 'self update with spaces'
     New-Item -ItemType Directory -Path $updateDir | Out-Null
-    $updateBinary = Join-Path $updateDir 'bv.exe'
+    $updateBinary = Join-Path $updateDir 'aglv.exe'
     Copy-Item -LiteralPath $oldBinary -Destination $updateBinary
     $null = Invoke-Logged 'live-self-update' $updateBinary @('--update', '--yes')
     Assert-Version 'self-updated' $updateBinary $Version
@@ -303,7 +303,7 @@ exit $LASTEXITCODE
         if (-not (Get-Command go -ErrorAction SilentlyContinue)) { throw '-IncludeSource requires a real Go toolchain' }
         $sourceDir = Join-Path $WorkDir 'live source install with spaces'
         $null = Invoke-Installer 'live-source-install' $Version $sourceDir -FromSource
-        Assert-Version 'source-installed' (Join-Path $sourceDir 'bv.exe') $Version
+        Assert-Version 'source-installed' (Join-Path $sourceDir 'aglv.exe') $Version
     }
 
     # Controlled compiler output tests the source installer's promotion boundary.
@@ -317,7 +317,7 @@ if "%~1" == "version" (
   exit /b 0
 )
 if "%~1" == "install" (
-  copy /Y "%BV_TEST_SOURCE_BINARY%" "%GOBIN%\bv.exe"
+  copy /Y "%AGLV_TEST_SOURCE_BINARY%" "%GOBIN%\aglv.exe"
   exit /b %errorlevel%
 )
 :findoutput
@@ -327,26 +327,26 @@ shift
 goto findoutput
 :output
 shift
-copy /Y "%BV_TEST_SOURCE_BINARY%" "%~1"
+copy /Y "%AGLV_TEST_SOURCE_BINARY%" "%~1"
 exit /b %errorlevel%
 '@
     [IO.File]::WriteAllText((Join-Path $compiler 'go.cmd'), $compilerScript, [Text.Encoding]::ASCII)
     $sourceTarget = Join-Path $WorkDir 'wrong source version existing install'
     New-Item -ItemType Directory -Path $sourceTarget | Out-Null
-    $sourceBinary = Join-Path $sourceTarget 'bv.exe'
+    $sourceBinary = Join-Path $sourceTarget 'aglv.exe'
     Copy-Item -LiteralPath $liveBinary -Destination $sourceBinary
     $previousPath = $env:PATH
-    $previousSourceBinary = $env:BV_TEST_SOURCE_BINARY
+    $previousSourceBinary = $env:AGLV_TEST_SOURCE_BINARY
     try {
         $env:PATH = "$compiler;$previousPath"
-        $env:BV_TEST_SOURCE_BINARY = $oldBinary
+        $env:AGLV_TEST_SOURCE_BINARY = $oldBinary
         $result = Invoke-Installer 'negative-controlled-source-version' $Version $sourceTarget -FromSource -AllowFailure
     } finally {
         $env:PATH = $previousPath
-        $env:BV_TEST_SOURCE_BINARY = $previousSourceBinary
+        $env:AGLV_TEST_SOURCE_BINARY = $previousSourceBinary
     }
     $unchanged = (Get-FileHash $sourceBinary -Algorithm SHA256).Hash -ceq $goodHash
-    $versionRefused = $result.Output.Contains("Downloaded binary reports bv $PreviousVersion, expected $Version; existing installation was not changed")
+    $versionRefused = $result.Output.Contains("Downloaded binary reports aglv $PreviousVersion, expected $Version; existing installation was not changed")
     if ($result.ExitCode -eq 0 -or -not $unchanged -or -not $versionRefused) {
         $failures += "controlled source version expected version-mismatch refusal and preserved install; exit=$($result.ExitCode), preserved=$unchanged, versionRefused=$versionRefused"
     } else {
@@ -368,10 +368,10 @@ exit /b %errorlevel%
         $payload = Join-Path $WorkDir "$name payload"
         New-Item -ItemType Directory -Path $payload | Out-Null
         $source = if ($name -eq 'wrong-version') { $oldBinary } else { $liveBinary }
-        Copy-Item -LiteralPath $source -Destination (Join-Path $payload 'bv.exe')
+        Copy-Item -LiteralPath $source -Destination (Join-Path $payload 'aglv.exe')
         $archive = Join-Path $dl $asset
         if ($name -eq 'corrupt-archive') { Write-Utf8 $archive 'This is not a zip archive.' }
-        else { Compress-Archive -LiteralPath (Join-Path $payload 'bv.exe') -DestinationPath $archive }
+        else { Compress-Archive -LiteralPath (Join-Path $payload 'aglv.exe') -DestinationPath $archive }
         $hash = (Get-FileHash $archive -Algorithm SHA256).Hash.ToLowerInvariant()
         if ($name -eq 'corrupt-checksum') { $hash = '0' * 64 }
         Write-Utf8 (Join-Path $dl 'checksums.txt') "$hash  $asset`n"
@@ -421,10 +421,10 @@ exit /b %errorlevel%
     foreach ($name in @('wrong-version', 'corrupt-checksum', 'corrupt-archive', 'missing-checksums')) {
         $target = Join-Path $WorkDir "$name existing install"
         New-Item -ItemType Directory -Path $target | Out-Null
-        $binary = Join-Path $target 'bv.exe'
+        $binary = Join-Path $target 'aglv.exe'
         Copy-Item -LiteralPath $liveBinary -Destination $binary
-        $env:BV_INSTALL_API_URL = "$base/$name/api"
-        $env:BV_INSTALL_DOWNLOAD_URL = "$base/$name/dl"
+        $env:AGLV_INSTALL_API_URL = "$base/$name/api"
+        $env:AGLV_INSTALL_DOWNLOAD_URL = "$base/$name/dl"
         $result = Invoke-Installer "negative-$name" $Version $target -AllowFailure
         $unchanged = (Get-FileHash $binary -Algorithm SHA256).Hash -ceq $goodHash
         if ($result.ExitCode -eq 0 -or -not $unchanged) {

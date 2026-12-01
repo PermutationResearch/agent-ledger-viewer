@@ -5,8 +5,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Dicklesworthstone/beads_viewer/pkg/model"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/updater"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/model"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/updater"
 
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/lipgloss"
@@ -874,7 +874,7 @@ func TestUpdateModalCtrlCContextHelpAndRollbackState(t *testing.T) {
 		t.Fatal("expected updateAvailable=false immediately after successful update")
 	}
 	afterUpdateView := ansi.Strip(m.updateModal.View())
-	if !strings.Contains(afterUpdateView, "Restart bv to use the updated binary.") {
+	if !strings.Contains(afterUpdateView, "Restart aglv to use the updated binary.") {
 		t.Fatalf("expected 'updated binary' restart prompt after update:\n%s", afterUpdateView)
 	}
 
@@ -885,10 +885,10 @@ func TestUpdateModalCtrlCContextHelpAndRollbackState(t *testing.T) {
 		Message: "Restored backup binary",
 	})
 	afterRollbackView := ansi.Strip(m.updateModal.View())
-	if !strings.Contains(afterRollbackView, "Restart bv to use the rolled-back binary.") {
+	if !strings.Contains(afterRollbackView, "Restart aglv to use the rolled-back binary.") {
 		t.Fatalf("expected 'rolled-back binary' restart prompt after rollback:\n%s", afterRollbackView)
 	}
-	if strings.Contains(afterRollbackView, "Restart bv to use the updated binary.") {
+	if strings.Contains(afterRollbackView, "Restart aglv to use the updated binary.") {
 		t.Fatalf("rollback success view must not say 'updated binary':\n%s", afterRollbackView)
 	}
 	if !m.updateAvailable || m.updateTag != "v9.9.9" || m.updateURL != "https://example.com/releases/v9.9.9" {

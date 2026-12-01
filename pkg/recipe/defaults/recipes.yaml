@@ -1,4 +1,4 @@
-# Built-in bv recipes
+# Built-in aglv recipes
 # These are embedded into the binary and serve as defaults.
 #
 # Builtins keep the adaptive TUI layout. Custom recipes can also configure

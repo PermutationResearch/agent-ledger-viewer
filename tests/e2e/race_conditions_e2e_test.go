@@ -325,9 +325,9 @@ func TestRace_DataConsistency(t *testing.T) {
 				cmd.Dir = env
 				cmd.Env = append(os.Environ(),
 					"SOURCE_DATE_EPOCH="+pinnedEpochSeconds,
-					"BV_CACHE_DIR="+cacheDir,
-					"BV_NO_BROWSER=1",
-					"BV_TEST_MODE=1",
+					"AGLV_CACHE_DIR="+cacheDir,
+					"AGLV_NO_BROWSER=1",
+					"AGLV_TEST_MODE=1",
 				)
 				var stdout, stderr bytes.Buffer
 				cmd.Stdout = &stdout
@@ -443,7 +443,7 @@ func TestRobotInsightsPinnedClockOmitsParallelGainDuration(t *testing.T) {
 				defer cancel()
 				cmd := exec.CommandContext(ctx, bv, "--robot-insights")
 				cmd.Dir = project
-				cmd.Env = append(os.Environ(), "BV_CACHE_DIR="+cacheDir, "BV_NO_BROWSER=1", "BV_TEST_MODE=1")
+				cmd.Env = append(os.Environ(), "AGLV_CACHE_DIR="+cacheDir, "AGLV_NO_BROWSER=1", "AGLV_TEST_MODE=1")
 				var stdout, stderr bytes.Buffer
 				cmd.Stdout, cmd.Stderr = &stdout, &stderr
 				if err := cmd.Run(); err != nil {

@@ -48,7 +48,7 @@ func TestExtractIDsFromMessage(t *testing.T) {
 			wantType: "bead",
 		},
 		{
-			name:     "bv format",
+			name:     "aglv format",
 			message:  "Implement bv-67 feature",
 			wantIDs:  []string{"bv-67"},
 			wantType: "bead",
@@ -496,7 +496,7 @@ func TestAhoCorasickKnownIDs_PositiveAndMaximalMunch(t *testing.T) {
 			wantTypes: []string{"resolves", "refs"},
 		},
 		{
-			name:      "numeric bv alias maps to canonical uppercase BV-12",
+			name:      "numeric aglv alias maps to canonical uppercase BV-12",
 			message:   "Closes beads-12",
 			wantIDs:   []string{"BV-12"},
 			wantTypes: []string{"closes"},

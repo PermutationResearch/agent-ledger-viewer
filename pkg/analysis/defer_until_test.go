@@ -5,12 +5,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Dicklesworthstone/beads_viewer/pkg/model"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/model"
 )
 
 // Issue #191: a bead with a future defer_until is withheld from every "ready"
 // surface (actionable set, claimable top picks, track/label top picks, robot
-// reasons) exactly as `br ready` hides it, while an elapsed deferral and an
+// reasons) exactly as `agl ready` hides it, while an elapsed deferral and an
 // absent deferral leave the bead fully claimable.
 func TestComputeTriage_FutureDeferUntilWithheldUntilLapsed(t *testing.T) {
 	now := time.Date(2026, 8, 22, 12, 0, 0, 0, time.UTC)

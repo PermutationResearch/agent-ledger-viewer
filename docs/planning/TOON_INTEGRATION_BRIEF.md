@@ -1,7 +1,7 @@
 > **Status (2026-09-06): historical proposal; current implementation differs**
-> The code uses the `toon-go` module to invoke the external `toon_rust` encoder. Production discovery accepts `TOON_TRU_BIN`, then `TOON_BIN`, followed by validated `tru` or `toon` executables on PATH and the module's fallback paths. An invalid configured override fails discovery instead of falling through. This is the Rust encoder route, not an embedded Go or Node.js encoder. When discovery fails, `bv` warns on stderr and emits JSON; a successful fallback does not prove TOON encoding. The proposed APIs, schemas, completion checkboxes and size estimates below are historical, not current acceptance evidence. Measured TOON vs JSON sizes live in `tests/artifacts/perf/toon_vs_json.md`; README describes their workload limits.
+> The code uses the `toon-go` module to invoke the external `toon_rust` encoder. Production discovery accepts `TOON_TRU_BIN`, then `TOON_BIN`, followed by validated `tru` or `toon` executables on PATH and the module's fallback paths. An invalid configured override fails discovery instead of falling through. This is the Rust encoder route, not an embedded Go or Node.js encoder. When discovery fails, `aglv` warns on stderr and emits JSON; a successful fallback does not prove TOON encoding. The proposed APIs, schemas, completion checkboxes and size estimates below are historical, not current acceptance evidence. Measured TOON vs JSON sizes live in `tests/artifacts/perf/toon_vs_json.md`; README describes their workload limits.
 
-# TOON Integration Brief: beads_viewer (bv)
+# TOON Integration Brief: agent-ledger-viewer (aglv)
 
 **Bead:** bd-19e
 **Author:** RedStone (claude-code / opus-4.5)
@@ -16,16 +16,16 @@
 
 | File | Key Functions/Types | Purpose |
 |------|-------------------|---------|
-| `cmd/bv/main.go:6583-6592` | `newRobotEncoder(w io.Writer)` | Central JSON encoder factory |
-| `cmd/bv/main.go:57-169` | 25+ `--robot-*` flags | Robot mode flag definitions |
+| `cmd/aglv/main.go:6583-6592` | `newRobotEncoder(w io.Writer)` | Central JSON encoder factory |
+| `cmd/aglv/main.go:57-169` | 25+ `--robot-*` flags | Robot mode flag definitions |
 
 ### Current Encoding Pattern
 
 ```go
-// cmd/bv/main.go:6583-6592
+// cmd/aglv/main.go:6583-6592
 func newRobotEncoder(w io.Writer) *json.Encoder {
     encoder := json.NewEncoder(w)
-    if os.Getenv("BV_PRETTY_JSON") == "1" {
+    if os.Getenv("AGLV_PRETTY_JSON") == "1" {
         encoder.SetIndent("", "  ")
     }
     return encoder
@@ -89,7 +89,7 @@ type TriageResult struct {
 
 ## 2. Proposed OutputFormat & CLI Flag Placement
 
-### New Global Flag (`cmd/bv/main.go`)
+### New Global Flag (`cmd/aglv/main.go`)
 
 ```go
 // Add near line 57 with other robot flags
@@ -102,7 +102,7 @@ outputFormat := flag.String("format", "",
 ```go
 // In newRobotEncoder or new helper
 func getRobotFormat() string {
-    if format := os.Getenv("BV_OUTPUT_FORMAT"); format != "" {
+    if format := os.Getenv("AGLV_OUTPUT_FORMAT"); format != "" {
         return format
     }
     if format := os.Getenv("TOON_DEFAULT_FORMAT"); format != "" {
@@ -115,7 +115,7 @@ func getRobotFormat() string {
 ### Format Precedence
 
 1. CLI flag `--format toon` (highest)
-2. Environment variable `BV_OUTPUT_FORMAT=toon`
+2. Environment variable `AGLV_OUTPUT_FORMAT=toon`
 3. Environment variable `TOON_DEFAULT_FORMAT=toon`
 4. Default: `json`
 
@@ -199,7 +199,7 @@ func newRobotEncoder(w io.Writer, format string) *robotEncoder {
     return &robotEncoder{
         w:      w,
         format: Format(format),
-        pretty: os.Getenv("BV_PRETTY_JSON") == "1",
+        pretty: os.Getenv("AGLV_PRETTY_JSON") == "1",
     }
 }
 
@@ -247,7 +247,7 @@ TOON format applies only to robot mode stdout output when `--format toon` is spe
 
 ## 5. Doc Insertion Points
 
-### --help Output (`cmd/bv/main.go`)
+### --help Output (`cmd/aglv/main.go`)
 
 Add to flag definitions:
 ```go
@@ -264,12 +264,12 @@ For AI agents, TOON format reduces token usage by ~50%:
 
 ```bash
 # TOON output (compact, agent-friendly)
-bv --robot-triage --format toon
-bv --robot-insights --format toon
+aglv --robot-triage --format toon
+aglv --robot-insights --format toon
 
 # Environment variable
-export BV_OUTPUT_FORMAT=toon
-bv --robot-next  # Uses TOON automatically
+export AGLV_OUTPUT_FORMAT=toon
+aglv --robot-next  # Uses TOON automatically
 ```
 ```
 
@@ -279,14 +279,14 @@ Add to robot help text:
 ```
 OUTPUT FORMAT
   --format toon    Token-optimized output (~50% fewer tokens than JSON)
-  BV_OUTPUT_FORMAT=toon   Environment variable alternative
+  AGLV_OUTPUT_FORMAT=toon   Environment variable alternative
 ```
 
 ---
 
 ## 6. Sample Outputs for Fixtures
 
-### Fixture: `bv --robot-triage --format toon`
+### Fixture: `aglv --robot-triage --format toon`
 
 **JSON (current):**
 ```json
@@ -330,7 +330,7 @@ recommendations[N]{...}:
   ...
 ```
 
-### Fixture: `bv --robot-next --format toon`
+### Fixture: `aglv --robot-next --format toon`
 
 **JSON:**
 ```json
@@ -346,7 +346,7 @@ reasons[2]: foundation,unblocks 3
 unblocks: 3
 ```
 
-### Fixture: `bv --robot-insights --format toon` (array)
+### Fixture: `aglv --robot-insights --format toon` (array)
 
 **Expected TOON (tabular):**
 ```
@@ -368,7 +368,7 @@ unblocks: 3
 |------|--------|
 | `pkg/robot/toon.go` | NEW: toon_rust `tru` wrapper (see `templates/toon_go_template.go`) |
 | `pkg/robot/format.go` | NEW: Format enum, Encode function |
-| `cmd/bv/main.go` | Add `--format` flag, modify `newRobotEncoder` |
+| `cmd/aglv/main.go` | Add `--format` flag, modify `newRobotEncoder` |
 
 ### Phase 2: Incremental Rollout
 
@@ -396,7 +396,7 @@ All 35+ callsites need this one-line change.
 ## 8. Ergonomics & Non-Regression Checklist
 
 - [x] JSON output remains the default
-- [x] `BV_PRETTY_JSON=1` behavior unchanged
+- [x] `AGLV_PRETTY_JSON=1` behavior unchanged
 - [x] All existing robot flags work identically
 - [x] File exports (--agent-brief, --export-*) remain JSON
 - [x] New flag is optional and additive
@@ -406,7 +406,7 @@ All 35+ callsites need this one-line change.
 
 ## 9. Token Savings Estimate
 
-Based on typical bv output patterns:
+Based on typical aglv output patterns:
 
 | Command | JSON tokens (est.) | TOON tokens (est.) | Savings |
 |---------|--------------------|--------------------|---------|
@@ -419,7 +419,7 @@ Based on typical bv output patterns:
 
 **Aggregate estimate**: 50-55% token reduction across robot commands.
 
-For agent-heavy workflows querying bv frequently (triage, next, priority), this significantly reduces context window consumption.
+For agent-heavy workflows querying aglv frequently (triage, next, priority), this significantly reduces context window consumption.
 
 ---
 
@@ -438,7 +438,7 @@ If TOON becomes a shared Go module:
 import "github.com/Dicklesworthstone/toon-go"
 ```
 
-Recommendation: **Option A** for now. It keeps bv aligned with toon_rust and
+Recommendation: **Option A** for now. It keeps aglv aligned with toon_rust and
 avoids divergence from the canonical implementation.
 
 ---
@@ -475,8 +475,8 @@ func TestRoundTrip(t *testing.T) {
 set -euo pipefail
 
 # Compare JSON vs TOON semantic equivalence
-bv --robot-triage > /tmp/triage.json
-bv --robot-triage --format toon > /tmp/triage.toon
+aglv --robot-triage > /tmp/triage.json
+aglv --robot-triage --format toon > /tmp/triage.toon
 TOON_TRU_BIN="${TOON_TRU_BIN:-tru}"
 "$TOON_TRU_BIN" --decode /tmp/triage.toon > /tmp/triage_decoded.json
 diff <(jq -S . /tmp/triage.json) <(jq -S . /tmp/triage_decoded.json)
@@ -494,7 +494,7 @@ We no longer copy the ntm encoder. Use the toon_rust `tru` binary instead:
 2. **Tabular arrays**: Uniform object arrays → `[N]{fields}: rows`
 3. **Canonical output**: consistent across tools/languages
 
-This covers all bv robot output shapes:
+This covers all aglv robot output shapes:
 - `TriageResult` → nested object ✓
 - `[]Recommendation` → tabular array ✓
 - `TopPick` → simple object ✓

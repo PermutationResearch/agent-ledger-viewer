@@ -164,14 +164,14 @@ func TestStartPreviewWithConfig_PortInUseDoesNotOpenBrowser(t *testing.T) {
 	browserLog := filepath.Join(binDir, "browser.log")
 	browserScript := `#!/bin/sh
 set -eu
-printf '%s\n' "$*" >> "$BV_BROWSER_LOG"
+printf '%s\n' "$*" >> "$AGLV_BROWSER_LOG"
 `
 	writeExecutable(t, binDir, browserCommand, browserScript)
 
 	t.Setenv("PATH", binDir)
-	t.Setenv("BV_BROWSER_LOG", browserLog)
-	t.Setenv("BV_NO_BROWSER", "")
-	t.Setenv("BV_TEST_MODE", "")
+	t.Setenv("AGLV_BROWSER_LOG", browserLog)
+	t.Setenv("AGLV_NO_BROWSER", "")
+	t.Setenv("AGLV_TEST_MODE", "")
 
 	cfg := PreviewConfig{
 		BundlePath:  bundleDir,

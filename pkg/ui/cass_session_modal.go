@@ -10,7 +10,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Dicklesworthstone/beads_viewer/pkg/cass"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/cass"
 
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/lipgloss"

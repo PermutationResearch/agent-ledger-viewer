@@ -1,6 +1,6 @@
 // Package export provides SQLite-based data export for static viewer deployment.
 //
-// This file implements the SQLiteExporter which exports bv's issue data to a SQLite
+// This file implements the SQLiteExporter which exports aglv's issue data to a SQLite
 // database optimized for client-side querying with sql.js WASM.
 package export
 
@@ -20,9 +20,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Dicklesworthstone/beads_viewer/internal/env"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/analysis"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/model"
+	"github.com/PermutationResearch/agent-ledger-viewer/internal/env"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/analysis"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/model"
 
 	_ "modernc.org/sqlite"
 )

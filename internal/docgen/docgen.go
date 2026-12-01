@@ -1,5 +1,5 @@
 // Package docgen generates documentation artifacts and Markdown tables from code
-// for beads_viewer (bv).
+// for agent-ledger-viewer (bv).
 //
 // It generates:
 //   - docs/generated/flags.md
@@ -29,13 +29,13 @@ import (
 
 	"github.com/spf13/pflag"
 
-	"github.com/Dicklesworthstone/beads_viewer/internal/env"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/analysis"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/correlation"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/drift"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/recipe"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/search"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/ui"
+	"github.com/PermutationResearch/agent-ledger-viewer/internal/env"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/analysis"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/correlation"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/drift"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/recipe"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/search"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/ui"
 )
 
 // FlagSection maps flags to a category/group.
@@ -44,8 +44,8 @@ type FlagSection struct {
 	Match func(string) bool
 }
 
-// DefaultFlagSections defines the canonical CLI flag groups shared by `bv --help`
-// and `bv --generate-docs`.
+// DefaultFlagSections defines the canonical CLI flag groups shared by `aglv --help`
+// and `aglv --generate-docs`.
 func DefaultFlagSections() []FlagSection {
 	return []FlagSection{
 		{
@@ -319,7 +319,7 @@ func RenderAlertsTables(cfg *drift.Config) string {
 		sb.WriteString(fmt.Sprintf("| `%s` | %s | %s | %s |\n", p.typ, p.trigger, p.severity, p.keys))
 	}
 
-	sb.WriteString("\n**Drift checks** (compare the current graph with the baseline saved by `bv --save-baseline`):\n\n")
+	sb.WriteString("\n**Drift checks** (compare the current graph with the baseline saved by `aglv --save-baseline`):\n\n")
 	sb.WriteString("| Type | Trigger | Severity | `.bv/drift.yaml` keys (default) |\n")
 	sb.WriteString("|------|---------|----------|----------------------------------|\n")
 

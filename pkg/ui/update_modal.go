@@ -7,8 +7,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/Dicklesworthstone/beads_viewer/pkg/updater"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/version"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/updater"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/version"
 
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/lipgloss"
@@ -232,7 +232,7 @@ func performUpdateWithProgressCmd(expectedVersion string, progress io.Writer) te
 			if result != nil {
 				if result.RequireRoot {
 					requireRoot = true
-					msg = "Update requires elevated permissions. Run: sudo bv --update"
+					msg = "Update requires elevated permissions. Run: sudo aglv --update"
 				}
 			}
 			return UpdateCompleteMsg{
@@ -668,13 +668,13 @@ func (m UpdateModal) View() string {
 		if m.backupPath != "" {
 			b.WriteString(subtextStyle.Render(fmt.Sprintf("Backup: %s", m.backupPath)))
 			b.WriteString("\n")
-			b.WriteString(subtextStyle.Render("Press 'r' or run 'bv --rollback' to restore if needed"))
+			b.WriteString(subtextStyle.Render("Press 'r' or run 'aglv --rollback' to restore if needed"))
 			b.WriteString("\n\n")
 		}
 		if isRollback {
-			b.WriteString(successStyle.Render("Restart bv to use the rolled-back binary."))
+			b.WriteString(successStyle.Render("Restart aglv to use the rolled-back binary."))
 		} else {
-			b.WriteString(successStyle.Render("Restart bv to use the updated binary."))
+			b.WriteString(successStyle.Render("Restart aglv to use the updated binary."))
 		}
 		b.WriteString("\n\n")
 		if m.CanRollback() {

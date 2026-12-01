@@ -6,15 +6,15 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/Dicklesworthstone/beads_viewer/internal/env"
+	"github.com/PermutationResearch/agent-ledger-viewer/internal/env"
 )
 
 // EmbeddingConfigFromEnv reads semantic embedding configuration from environment variables.
 //
 // Supported variables:
-//   - BV_SEMANTIC_EMBEDDER: embedding provider (default: "hash")
-//   - BV_SEMANTIC_MODEL: model identifier (provider-specific, optional)
-//   - BV_SEMANTIC_DIM: embedding dimension (default: DefaultEmbeddingDim)
+//   - AGLV_SEMANTIC_EMBEDDER: embedding provider (default: "hash")
+//   - AGLV_SEMANTIC_MODEL: model identifier (provider-specific, optional)
+//   - AGLV_SEMANTIC_DIM: embedding dimension (default: DefaultEmbeddingDim)
 func EmbeddingConfigFromEnv() EmbeddingConfig {
 	provider := strings.ToLower(strings.TrimSpace(env.SemanticEmbedder.Get()))
 	cfg := EmbeddingConfig{
@@ -56,9 +56,9 @@ const (
 )
 
 const (
-	EnvSearchMode    = "BV_SEARCH_MODE"
-	EnvSearchPreset  = "BV_SEARCH_PRESET"
-	EnvSearchWeights = "BV_SEARCH_WEIGHTS"
+	EnvSearchMode    = "AGLV_SEARCH_MODE"
+	EnvSearchPreset  = "AGLV_SEARCH_PRESET"
+	EnvSearchWeights = "AGLV_SEARCH_WEIGHTS"
 )
 
 // SearchConfig captures hybrid search configuration from env or flags.

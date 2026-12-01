@@ -10,14 +10,14 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Dicklesworthstone/beads_viewer/pkg/analysis"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/model"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/recipe"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/analysis"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/model"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/recipe"
 )
 
 // Issue #191: `--recipe actionable` (filters.actionable: true) must hide a
 // bead whose defer_until is still in the future — the closest bv analog to
-// `br ready` — while an elapsed or absent deferral keeps it visible.
+// `agl ready` — while an elapsed or absent deferral keeps it visible.
 func TestApplyRecipeFilters_ActionableHonoursDeferUntil(t *testing.T) {
 	// The fixture and CLI must share a clock even when the build environment
 	// supplies SOURCE_DATE_EPOCH (as Nix does).
@@ -112,7 +112,7 @@ func TestRobotCommandsHonourDeferUntilEndToEnd(t *testing.T) {
 		t.Helper()
 		cmd := exec.Command(exe, append(args, "--format=json")...)
 		cmd.Dir = dir
-		cmd.Env = append(os.Environ(), "SOURCE_DATE_EPOCH="+pinnedEpoch, "BV_NO_CACHE=1")
+		cmd.Env = append(os.Environ(), "SOURCE_DATE_EPOCH="+pinnedEpoch, "AGLV_NO_CACHE=1")
 		out, err := cmd.Output()
 		if err != nil {
 			if ee, ok := err.(*exec.ExitError); ok {

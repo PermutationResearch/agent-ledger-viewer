@@ -12,8 +12,8 @@ import (
 	"github.com/charmbracelet/bubbles/textinput"
 	tea "github.com/charmbracelet/bubbletea"
 
-	"github.com/Dicklesworthstone/beads_viewer/pkg/analysis"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/model"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/analysis"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/model"
 )
 
 // The KeyRegistry is the help index behind the shortcuts sidebar: it holds
@@ -1689,8 +1689,8 @@ func TestFocusKeyStateMachine(t *testing.T) {
 	})
 
 	t.Run("TreeSaveState_ZeroWritesWhenNoSavedConfigOrTimeTravel", func(t *testing.T) {
-		t.Run("BV_NO_SAVED_CONFIG_prevents_tree_state_write", func(t *testing.T) {
-			t.Setenv("BV_NO_SAVED_CONFIG", "1")
+		t.Run("AGLV_NO_SAVED_CONFIG_prevents_tree_state_write", func(t *testing.T) {
+			t.Setenv("AGLV_NO_SAVED_CONFIG", "1")
 			tmpDir := t.TempDir()
 			beadsDir := filepath.Join(tmpDir, ".beads")
 			if err := os.MkdirAll(beadsDir, 0o755); err != nil {
@@ -1716,12 +1716,12 @@ func TestFocusKeyStateMachine(t *testing.T) {
 
 			statePath := filepath.Join(beadsDir, "tree-state.json")
 			if _, err := os.Stat(statePath); !os.IsNotExist(err) {
-				t.Fatalf("expected zero %s writes when BV_NO_SAVED_CONFIG=1, got stat err=%v", statePath, err)
+				t.Fatalf("expected zero %s writes when AGLV_NO_SAVED_CONFIG=1, got stat err=%v", statePath, err)
 			}
 		})
 
 		t.Run("TimeTravelMode_marks_tree_read_only", func(t *testing.T) {
-			t.Setenv("BV_NO_SAVED_CONFIG", "")
+			t.Setenv("AGLV_NO_SAVED_CONFIG", "")
 			tmpDir := t.TempDir()
 			beadsDir := filepath.Join(tmpDir, ".beads")
 			if err := os.MkdirAll(beadsDir, 0o755); err != nil {

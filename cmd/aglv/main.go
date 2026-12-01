@@ -32,25 +32,25 @@ import (
 	"golang.org/x/term"
 	"gopkg.in/yaml.v3"
 
-	"github.com/Dicklesworthstone/beads_viewer/internal/datasource"
-	"github.com/Dicklesworthstone/beads_viewer/internal/docgen"
-	"github.com/Dicklesworthstone/beads_viewer/internal/env"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/agents"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/analysis"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/baseline"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/correlation"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/drift"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/export"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/hooks"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/loader"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/model"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/recipe"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/search"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/ui"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/updater"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/version"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/watcher"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/workspace"
+	"github.com/PermutationResearch/agent-ledger-viewer/internal/datasource"
+	"github.com/PermutationResearch/agent-ledger-viewer/internal/docgen"
+	"github.com/PermutationResearch/agent-ledger-viewer/internal/env"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/agents"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/analysis"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/baseline"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/correlation"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/drift"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/export"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/hooks"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/loader"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/model"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/recipe"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/search"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/ui"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/updater"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/version"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/watcher"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/workspace"
 
 	tea "github.com/charmbracelet/bubbletea"
 )
@@ -107,67 +107,67 @@ func modifierRecoveryExamples(modifier string) []string {
 	switch modifier {
 	case "robot-search", "search-limit", "search-min-score", "search-mode", "search-preset", "search-weights":
 		return []string{
-			`bv robot-search "login oauth" --json`,
-			`bv --search "login oauth" --robot-search --format json`,
+			`aglv robot-search "login oauth" --json`,
+			`aglv --search "login oauth" --robot-search --format json`,
 		}
 	case "robot-diff":
 		return []string{
-			"bv robot-diff HEAD~1 --json",
-			"bv --robot-diff --diff-since HEAD~1 --format json",
+			"aglv robot-diff HEAD~1 --json",
+			"aglv --robot-diff --diff-since HEAD~1 --format json",
 		}
 	case "schema-command":
-		return []string{"bv robot-schema triage --json"}
+		return []string{"aglv robot-schema triage --json"}
 	case "graph-format", "graph-depth":
-		return []string{"bv robot-graph mermaid --json"}
+		return []string{"aglv robot-graph mermaid --json"}
 	case "graph-root":
-		return []string{"bv robot-graph json --graph-root A --json"}
+		return []string{"aglv robot-graph json --graph-root A --json"}
 	case "severity", "alert-type", "alert-label":
-		return []string{"bv robot-alerts --severity critical --json"}
+		return []string{"aglv robot-alerts --severity critical --json"}
 	case "robot-drift":
-		return []string{"bv --check-drift --robot-drift --format json"}
+		return []string{"aglv --check-drift --robot-drift --format json"}
 	case "history-since", "history-limit", "min-confidence":
-		return []string{"bv robot-history --history-since \"30 days ago\" --json"}
+		return []string{"aglv robot-history --history-since \"30 days ago\" --json"}
 	case "robot-history-timeout-ms":
-		return []string{"bv robot-triage --robot-history-timeout-ms 10000 --json"}
+		return []string{"aglv robot-triage --robot-history-timeout-ms 10000 --json"}
 	case "brief":
-		return []string{"bv robot-triage --brief --json"}
+		return []string{"aglv robot-triage --brief --json"}
 	case "correlation-by", "correlation-reason":
-		return []string{"bv robot-confirm-correlation deadbeef:A --correlation-by agent --json"}
+		return []string{"aglv robot-confirm-correlation deadbeef:A --correlation-by agent --json"}
 	case "orphans-min-score":
-		return []string{"bv robot-orphans --orphans-min-score 30 --json"}
+		return []string{"aglv robot-orphans --orphans-min-score 30 --json"}
 	case "file-beads-limit":
-		return []string{"bv robot-file-beads README.md --file-beads-limit 10 --json"}
+		return []string{"aglv robot-file-beads README.md --file-beads-limit 10 --json"}
 	case "hotspots-limit":
-		return []string{"bv robot-file-hotspots --hotspots-limit 10 --json"}
+		return []string{"aglv robot-file-hotspots --hotspots-limit 10 --json"}
 	case "relations-threshold", "relations-limit":
-		return []string{"bv robot-file-relations README.md --relations-limit 10 --json"}
+		return []string{"aglv robot-file-relations README.md --relations-limit 10 --json"}
 	case "related-min-relevance", "related-max-results", "related-include-closed":
-		return []string{"bv robot-related A --related-max-results 5 --json"}
+		return []string{"aglv robot-related A --related-max-results 5 --json"}
 	case "network-depth":
-		return []string{"bv robot-impact-network A --network-depth 2 --json"}
+		return []string{"aglv robot-impact-network A --network-depth 2 --json"}
 	case "forecast-label", "forecast-sprint", "forecast-agents":
-		return []string{"bv robot-forecast all --forecast-agents 3 --json"}
+		return []string{"aglv robot-forecast all --forecast-agents 3 --json"}
 	case "agents", "capacity-label":
-		return []string{"bv robot-capacity --agents 3 --json"}
+		return []string{"aglv robot-capacity --agents 3 --json"}
 	case "robot-by-label":
 		// Other robot commands are scoped by label with --label, which is
 		// easy to miss when --robot-by-label reads like the general filter.
 		return []string{
-			"bv robot-priority --robot-by-label backend --json",
-			"bv robot-triage --label backend --json",
+			"aglv robot-priority --robot-by-label backend --json",
+			"aglv robot-triage --label backend --json",
 		}
 	case "robot-by-assignee":
-		return []string{"bv robot-priority --robot-by-assignee alice --json"}
+		return []string{"aglv robot-priority --robot-by-assignee alice --json"}
 	case "script-limit", "script-format":
-		return []string{"bv --emit-script --script-limit 5"}
+		return []string{"aglv --emit-script --script-limit 5"}
 	case "pages-title", "pages-include-closed", "pages-include-history":
-		return []string{`bv --export-pages ./bv-pages --pages-title "Nightly Build"`}
+		return []string{`aglv --export-pages ./bv-pages --pages-title "Nightly Build"`}
 	case "no-live-reload":
-		return []string{"bv --preview-pages ./bv-pages --no-live-reload"}
+		return []string{"aglv --preview-pages ./bv-pages --no-live-reload"}
 	case "watch-export":
-		return []string{"bv --export-pages ./bv-pages --watch-export"}
+		return []string{"aglv --export-pages ./bv-pages --watch-export"}
 	case "debug-width", "debug-height":
-		return []string{"bv --debug-render triage --debug-width 120 --debug-height 40"}
+		return []string{"aglv --debug-render triage --debug-width 120 --debug-height 40"}
 	default:
 		return nil
 	}
@@ -432,7 +432,7 @@ func formatRequiredFlags(names []string) string {
 
 func newRootCommand(run func() error) *cobra.Command {
 	cmd := &cobra.Command{
-		Use:                   "bv",
+		Use:                   "aglv",
 		Short:                 "A TUI viewer for beads issue tracker.",
 		Args:                  cobra.NoArgs,
 		SilenceErrors:         true,
@@ -734,8 +734,8 @@ func rewriteAgentIntentCommand(args []string) ([]string, bool) {
 	}
 }
 
-// rewriteUpgradeIntent maps the ergonomic `bv upgrade` subcommand (mirroring
-// `br upgrade` and `cass upgrade`) onto bv's existing self-update flags. The
+// rewriteUpgradeIntent maps the ergonomic `aglv upgrade` subcommand (mirroring
+// `agl upgrade` and `cass upgrade`) onto aglv's existing self-update flags. The
 // pure translation keeps the network-facing update machinery in pkg/updater
 // while giving agents and humans a discoverable, sibling-consistent verb.
 //
@@ -777,7 +777,7 @@ func rewriteUpgradeIntent(rest []string) []string {
 	var out []string
 	if len(modes) > 0 {
 		// Emit every requested mode flag so conflicting combinations like
-		// `bv upgrade --check --rollback` fail fast via primary exclusivity.
+		// `aglv upgrade --check --rollback` fail fast via primary exclusivity.
 		out = append(out, modes...)
 	} else {
 		out = []string{"--update"}
@@ -1294,7 +1294,7 @@ func rewriteStructuredOutputBoolAliasTokens(arg string) ([]string, bool) {
 	}
 	if isNegatedBoolFlagValue(eqVal) {
 		// Both --json=<neg> and --toon=<neg> preserve non-interactive JSON output
-		// (avoiding the TUI and overriding BV_OUTPUT_FORMAT=toon back to json).
+		// (avoiding the TUI and overriding AGLV_OUTPUT_FORMAT=toon back to json).
 		return []string{"--format=json"}, true
 	}
 	return nil, false
@@ -1568,13 +1568,13 @@ func enrichCommandParseError(err error, args []string) error {
 		return err
 	}
 
-	suggestedCommand := joinCommandWords(append([]string{"bv", suggestion}, tail...))
+	suggestedCommand := joinCommandWords(append([]string{"aglv", suggestion}, tail...))
 	if strings.HasPrefix(suggestion, "robot-") {
 		canonicalTail := rewriteAgentIntentFlagAliases(tail, strings.TrimPrefix(suggestion, "robot-"))
-		canonicalCommand := joinCommandWords(append([]string{"bv", "--" + suggestion}, canonicalTail...))
-		return fmt.Errorf("%w\nDid you mean `%s`?\nCanonical flag form: `%s`.\nRun `bv robot-capabilities --json` for the machine-readable command inventory.", err, suggestedCommand, canonicalCommand)
+		canonicalCommand := joinCommandWords(append([]string{"aglv", "--" + suggestion}, canonicalTail...))
+		return fmt.Errorf("%w\nDid you mean `%s`?\nCanonical flag form: `%s`.\nRun `aglv robot-capabilities --json` for the machine-readable command inventory.", err, suggestedCommand, canonicalCommand)
 	}
-	return fmt.Errorf("%w\nDid you mean `%s`?\nRun `bv robot-capabilities --json` for the machine-readable command inventory.", err, suggestedCommand)
+	return fmt.Errorf("%w\nDid you mean `%s`?\nRun `aglv robot-capabilities --json` for the machine-readable command inventory.", err, suggestedCommand)
 }
 
 func splitUnknownCommandIntent(name string, args []string) (string, []string) {
@@ -1616,7 +1616,7 @@ func shellQuoteWord(word string) string {
 func enrichFlagParseError(err error, flags *flag.FlagSet, args []string) error {
 	if err != nil {
 		if name, ok := missingFlagArgumentName(err.Error()); ok {
-			return fmt.Errorf("%w\nUse --%s VALUE. Run `bv --help` for all flags or `bv --robot-help` for agent-focused docs.", err, name)
+			return fmt.Errorf("%w\nUse --%s VALUE. Run `aglv --help` for all flags or `aglv --robot-help` for agent-focused docs.", err, name)
 		}
 
 		name, ok := unknownLongFlagName(err.Error())
@@ -1633,9 +1633,9 @@ func enrichFlagParseError(err error, flags *flag.FlagSet, args []string) error {
 		if suggestion := suggestClosest(name, candidates); suggestion != "" {
 			correctedCommand := correctedUnknownFlagCommand(args, name, suggestion)
 			if correctedCommand == "" {
-				return fmt.Errorf("%w\nDid you mean --%s?\nRun `bv --help` for all flags or `bv --robot-help` for agent-focused docs.", err, suggestion)
+				return fmt.Errorf("%w\nDid you mean --%s?\nRun `aglv --help` for all flags or `aglv --robot-help` for agent-focused docs.", err, suggestion)
 			}
-			return fmt.Errorf("%w\nDid you mean `%s`?\nRun `bv --help` for all flags or `bv --robot-help` for agent-focused docs.", err, correctedCommand)
+			return fmt.Errorf("%w\nDid you mean `%s`?\nRun `aglv --help` for all flags or `aglv --robot-help` for agent-focused docs.", err, correctedCommand)
 		}
 
 		return err
@@ -1668,7 +1668,7 @@ func correctedUnknownFlagCommand(args []string, unknown, suggestion string) stri
 	if !replaced {
 		correctedArgs = append(correctedArgs, replacement)
 	}
-	return joinCommandWords(append([]string{"bv"}, correctedArgs...))
+	return joinCommandWords(append([]string{"aglv"}, correctedArgs...))
 }
 
 func unknownCommandName(message string) (string, bool) {
@@ -1727,7 +1727,7 @@ func printRootHelp(cmd *cobra.Command) {
 	allFlags := cmd.Flags()
 	seen := make(map[string]bool)
 
-	fmt.Fprintln(out, "Usage: bv [flags]")
+	fmt.Fprintln(out, "Usage: aglv [flags]")
 	fmt.Fprintln(out)
 	fmt.Fprintln(out, "A TUI viewer for beads issue tracker.")
 	fmt.Fprintln(out)
@@ -1741,7 +1741,7 @@ func printRootHelp(cmd *cobra.Command) {
 	otherNames := collectFlagNames(allFlags, seen, func(string) bool { return true })
 	printFlagSection(out, allFlags, "Other Flags", otherNames)
 
-	fmt.Fprintln(out, "Run `bv --robot-help` for detailed AI/robot command documentation.")
+	fmt.Fprintln(out, "Run `aglv --robot-help` for detailed AI/robot command documentation.")
 }
 
 func collectFlagNames(flags *flag.FlagSet, seen map[string]bool, match func(string) bool) []string {
@@ -1816,10 +1816,10 @@ func main() {
 	dbPath := flag.String("db", "", "Path to beads database file or .beads directory (overrides BEADS_DB and BEADS_DIR env vars)")
 	versionFlag := flag.Bool("version", false, "Show version")
 	// Update flags (bv-182)
-	updateFlag := flag.Bool("update", false, "Update bv to the latest version")
+	updateFlag := flag.Bool("update", false, "Update aglv to the latest version")
 	checkUpdateFlag := flag.Bool("check-update", false, "Check if a new version is available")
 	rollbackFlag := flag.Bool("rollback", false, "Rollback to the previous version (from backup)")
-	updateDryRunFlag := flag.Bool("update-dry-run", false, "Show what an update would do without installing (use via 'bv upgrade --dry-run')")
+	updateDryRunFlag := flag.Bool("update-dry-run", false, "Show what an update would do without installing (use via 'aglv upgrade --dry-run')")
 	yesFlag := flag.Bool("yes", false, "Skip confirmation prompts (use with --update)")
 	exportFile := flag.String("export-md", "", "Export issues to a Markdown file (e.g., report.md)")
 	exportReport := flag.String("export", "", "Export a report using recipe defaults or explicit export options")
@@ -1831,7 +1831,7 @@ func main() {
 	robotHelp := flag.Bool("robot-help", false, "Show AI agent help")
 	robotCapabilities := flag.Bool("robot-capabilities", false, "Output machine-readable command capabilities for AI agents")
 	robotDocs := flag.String("robot-docs", "", "Machine-readable JSON docs for AI agents. Topics: guide, commands, examples, env, exit-codes, all")
-	outputFormat := flag.StringP("format", "f", "", "Structured output format for --robot-* commands: json or toon (env: BV_OUTPUT_FORMAT, TOON_DEFAULT_FORMAT)")
+	outputFormat := flag.StringP("format", "f", "", "Structured output format for --robot-* commands: json or toon (env: AGLV_OUTPUT_FORMAT, TOON_DEFAULT_FORMAT)")
 	toonStats := flag.Bool("stats", false, "Show JSON vs TOON token estimates on stderr (env: TOON_STATS=1)")
 	robotInsights := flag.Bool("robot-insights", false, "Output graph analysis and insights as JSON for AI agents")
 	robotPlan := flag.Bool("robot-plan", false, "Output dependency-respecting execution plan as JSON for AI agents")
@@ -1842,7 +1842,7 @@ func main() {
 	robotNext := flag.Bool("robot-next", false, "Output only the top pick recommendation as JSON (minimal triage)")
 	robotTriageBrief := flag.Bool("brief", false, "Compact --robot-triage output: only decision-relevant fields (id, title, status, assignee, blockers, unblocks) (#183)")
 	robotIncludeInactive := flag.Bool("robot-include-inactive", false, "Include parked, blocked, and container-epic diagnostics in triage, priority, insights, script, and export outputs; never enables claims")
-	robotNotReadyLabels := flag.String("robot-not-ready-labels", "", "Comma-separated labels marking a bead not-ready: excluded from claimable --robot-next/--robot-triage top picks (env: BV_ROBOT_NOT_READY_LABELS; #173)")
+	robotNotReadyLabels := flag.String("robot-not-ready-labels", "", "Comma-separated labels marking a bead not-ready: excluded from claimable --robot-next/--robot-triage top picks (env: AGLV_ROBOT_NOT_READY_LABELS; #173)")
 	robotDiff := flag.Bool("robot-diff", false, "Output diff as JSON (use with --diff-since)")
 	robotRecipes := flag.Bool("robot-recipes", false, "Output available recipes as JSON for AI agents")
 	robotLabelHealth := flag.Bool("robot-label-health", false, "Output label health metrics as JSON for AI agents")
@@ -1883,12 +1883,12 @@ func main() {
 	robotSearch := flag.Bool("robot-search", false, "Output keyword or hybrid search results as JSON for AI agents (use with --search)")
 	searchLimit := flag.Int("search-limit", 10, "Max results for --search/--robot-search")
 	searchMinScore := flag.String("search-min-score", "", "Minimum text similarity before hybrid ranking (-1..1); exact IDs also obey this threshold")
-	searchMode := flag.String("search-mode", "", "Search ranking mode: text or hybrid (default: BV_SEARCH_MODE or text)")
-	searchPreset := flag.String("search-preset", "", "Hybrid preset name (default: BV_SEARCH_PRESET or default)")
+	searchMode := flag.String("search-mode", "", "Search ranking mode: text or hybrid (default: AGLV_SEARCH_MODE or text)")
+	searchPreset := flag.String("search-preset", "", "Hybrid preset name (default: AGLV_SEARCH_PRESET or default)")
 	searchWeights := flag.String("search-weights", "", "Hybrid weights JSON (overrides preset; keys: text,pagerank,status,impact,priority,recency)")
 	diffSince := flag.String("diff-since", "", "Show changes since historical point (commit SHA, branch, tag, or date; composable with --export, --export-md, --export-pages, --priority-brief, --agent-brief)")
 	asOf := flag.String("as-of", "", "View state at point in time (commit SHA, branch, tag, or date)")
-	noCache := flag.Bool("no-cache", false, "Bypass disk cache for robot triage (also: BV_NO_CACHE=1)")
+	noCache := flag.Bool("no-cache", false, "Bypass disk cache for robot triage (also: AGLV_NO_CACHE=1)")
 	forceFullAnalysis := flag.Bool("force-full-analysis", false, "Compute all metrics regardless of graph size (may be slow for large graphs)")
 	profileStartup := flag.Bool("profile-startup", false, "Output detailed startup timing profile for diagnostics")
 	profileJSON := flag.Bool("profile-json", false, "Output profile in JSON format (use with --profile-startup)")
@@ -1907,7 +1907,7 @@ func main() {
 	beadHistory := flag.String("bead-history", "", "Show history for specific bead ID")
 	historySince := flag.String("history-since", "", "Limit history to commits after this date/ref (e.g., '30 days ago', '2024-01-01')")
 	historyLimit := flag.Int("history-limit", 500, "Max commits to analyze (0 = unlimited)")
-	robotHistoryTimeoutMs := flag.Int("robot-history-timeout-ms", -1, "Budget in ms for the git-history prologue of robot triage (0 = unbounded; default 10000, env BV_ROBOT_HISTORY_TIMEOUT_MS)")
+	robotHistoryTimeoutMs := flag.Int("robot-history-timeout-ms", -1, "Budget in ms for the git-history prologue of robot triage (0 = unbounded; default 10000, env AGLV_ROBOT_HISTORY_TIMEOUT_MS)")
 	minConfidence := flag.Float64("min-confidence", 0.0, "Filter correlations by minimum confidence (0.0-1.0)")
 	idPatterns := flag.StringArray("id-pattern", nil, "Custom bead ID regex for commit-message matching, e.g. 'bh-[a-z0-9]{5}' (repeatable; capture group 1 is the ID, else the whole match) (#188)")
 	// Correlation audit flags (bv-e1u6)
@@ -2320,9 +2320,9 @@ func main() {
 			defer stopCPUProfile()
 		}
 
-		// Apply --no-cache flag: set BV_NO_CACHE=1 so disk cache is bypassed.
+		// Apply --no-cache flag: set AGLV_NO_CACHE=1 so disk cache is bypassed.
 		if *noCache {
-			os.Setenv("BV_NO_CACHE", "1")
+			os.Setenv("AGLV_NO_CACHE", "1")
 		}
 
 		// Ensure static export flags are retained even when build tags strip features in some environments.
@@ -2375,14 +2375,14 @@ func main() {
 
 		// Mark robot mode for downstream packages (e.g., parsers) to keep stdout JSON clean.
 		if robotMode && !envRobot {
-			_ = os.Setenv("BV_ROBOT", "1")
+			_ = os.Setenv("AGLV_ROBOT", "1")
 			envRobot = true
 		}
 
 		// Resolve and pin the color theme only in human/TUI/debug-render mode so
-		// an invalid BV_THEME env var or user config never writes warnings to
+		// an invalid AGLV_THEME env var or user config never writes warnings to
 		// stderr during pure robot invocations. Precedence:
-		// --theme > BV_THEME > ~/.config/bv/config.yaml > auto-detect. (bv-128)
+		// --theme > AGLV_THEME > ~/.config/bv/config.yaml > auto-detect. (bv-128)
 		if !envRobot {
 			ui.SetThemeOverride(effectiveThemePreference(*themeFlag, flag.CommandLine.Changed("theme"), os.Stderr))
 		}
@@ -2426,9 +2426,9 @@ func main() {
 			if available {
 				fmt.Printf("New version available: %s (current: %s)\n", newVersion, version.Version)
 				fmt.Printf("Release: %s\n", releaseURL)
-				fmt.Println("\nRun 'bv --update' to update automatically")
+				fmt.Println("\nRun 'aglv --update' to update automatically")
 			} else {
-				fmt.Printf("bv is up to date (version %s)\n", version.Version)
+				fmt.Printf("aglv is up to date (version %s)\n", version.Version)
 			}
 			exitCLI(0)
 		}
@@ -2449,7 +2449,7 @@ func main() {
 				exitCLI(1)
 			}
 			if !newer {
-				fmt.Printf("bv is already up to date (version %s)\n", version.Version)
+				fmt.Printf("aglv is already up to date (version %s)\n", version.Version)
 				exitCLI(0)
 			}
 			if err := updater.ValidateReleaseForUpdate(release); err != nil {
@@ -2463,12 +2463,12 @@ func main() {
 				fmt.Fprintf(os.Stderr, "Latest release checksum verification failed: %v\n", err)
 				exitCLI(1)
 			}
-			fmt.Printf("[dry-run] Would update bv from %s to %s\n", version.Version, newVersion)
+			fmt.Printf("[dry-run] Would update aglv from %s to %s\n", version.Version, newVersion)
 			fmt.Printf("[dry-run] Would download %s (%d bytes) for %s/%s\n",
 				asset.Name, asset.Size, runtime.GOOS, runtime.GOARCH)
 			fmt.Printf("[dry-run] From: %s\n", asset.BrowserDownloadURL)
 			fmt.Printf("[dry-run] Verified SHA-256 checksum via %s: %s\n", release.FindChecksumAsset().Name, expectedDigest)
-			fmt.Println("[dry-run] No changes made. Run 'bv upgrade' to apply.")
+			fmt.Println("[dry-run] No changes made. Run 'aglv upgrade' to apply.")
 			exitCLI(0)
 		}
 
@@ -2487,7 +2487,7 @@ func main() {
 				exitCLI(1)
 			}
 			if !newer {
-				fmt.Printf("bv is already up to date (version %s)\n", version.Version)
+				fmt.Printf("aglv is already up to date (version %s)\n", version.Version)
 				exitCLI(0)
 			}
 			if err := updater.ValidateReleaseForUpdate(release); err != nil {
@@ -2497,7 +2497,7 @@ func main() {
 
 			// Confirm unless --yes is provided
 			if !*yesFlag {
-				fmt.Printf("Update bv from %s to %s? [Y/n]: ", version.Version, newVersion)
+				fmt.Printf("Update aglv from %s to %s? [Y/n]: ", version.Version, newVersion)
 				confirmed, err := readUpdateConfirmation(os.Stdin)
 				if err != nil {
 					fmt.Fprintf(os.Stderr, "Cannot read update confirmation: %v\n", err)
@@ -2521,7 +2521,7 @@ func main() {
 			fmt.Println(result.Message)
 			if result.BackupPath != "" {
 				fmt.Printf("Backup saved to: %s\n", result.BackupPath)
-				fmt.Println("Run 'bv --rollback' to restore if needed")
+				fmt.Println("Run 'aglv --rollback' to restore if needed")
 			}
 			exitCLI(0)
 		}
@@ -2591,11 +2591,11 @@ func main() {
 						emitAgentsRobot(map[string]interface{}{
 							"action":         "reset",
 							"cleared":        false,
-							"skipped_reason": "BV_NO_SAVED_CONFIG",
+							"skipped_reason": "AGLV_NO_SAVED_CONFIG",
 							"work_dir":       prefDir,
 						}, 0)
 					}
-					fmt.Printf("Skipped clearing AGENTS.md prompt preference for %s (BV_NO_SAVED_CONFIG is set)\n", prefDir)
+					fmt.Printf("Skipped clearing AGENTS.md prompt preference for %s (AGLV_NO_SAVED_CONFIG is set)\n", prefDir)
 					exitCLI(0)
 				}
 				if err := agents.ClearPreference(prefDir); err != nil {
@@ -2647,36 +2647,36 @@ func main() {
 				// Check mode: report status
 				if !detection.Found() {
 					fmt.Printf("No agent file found (searched up to 3 parent directories from %s)\n", workDir)
-					fmt.Println("Run 'bv --agents-add' to create AGENTS.md with beads workflow instructions.")
+					fmt.Println("Run 'aglv --agents-add' to create AGENTS.md with beads workflow instructions.")
 					exitCLI(0)
 				}
 				if detection.HasMalformedBlurb() {
-					fmt.Printf("Found %s at %s with malformed bv blurb markers: %s\n",
+					fmt.Printf("Found %s at %s with malformed aglv blurb markers: %s\n",
 						detection.FileType, detection.FilePath, detection.BlurbStructureError)
 					fmt.Println("Repair the marker structure before adding, updating, or removing the blurb.")
 					exitCLI(1)
 				}
 				if detection.HasFutureBlurb() {
-					fmt.Printf("Found %s at %s with bv blurb v%d, newer than this bv binary (v%d)\n",
+					fmt.Printf("Found %s at %s with aglv blurb v%d, newer than this aglv binary (v%d)\n",
 						detection.FileType, detection.FilePath, detection.BlurbVersion, agents.BlurbVersion)
-					fmt.Println("Use a matching or newer bv binary; this version will not modify the blurb.")
+					fmt.Println("Use a matching or newer aglv binary; this version will not modify the blurb.")
 					exitCLI(1)
 				}
 				if detection.HasDuplicateBlurbs() {
 					fmt.Printf("Found %s at %s with %d versioned blurbs — needs normalization\n",
 						detection.FileType, detection.FilePath, detection.BlurbCount)
-					fmt.Println("Run 'bv --agents-update' to consolidate them into one current blurb.")
+					fmt.Println("Run 'aglv --agents-update' to consolidate them into one current blurb.")
 					exitCLI(0)
 				}
 				if detection.HasLegacyBlurb {
 					fmt.Printf("Found %s at %s (legacy blurb — needs upgrade)\n", detection.FileType, detection.FilePath)
-					fmt.Println("Run 'bv --agents-update' to upgrade to the current format.")
+					fmt.Println("Run 'aglv --agents-update' to upgrade to the current format.")
 					exitCLI(0)
 				}
 				if detection.HasBlurb && detection.BlurbVersion < agents.BlurbVersion {
 					fmt.Printf("Found %s at %s (blurb v%d, current v%d — needs update)\n",
 						detection.FileType, detection.FilePath, detection.BlurbVersion, agents.BlurbVersion)
-					fmt.Println("Run 'bv --agents-update' to update to the latest version.")
+					fmt.Println("Run 'aglv --agents-update' to update to the latest version.")
 					exitCLI(0)
 				}
 				if detection.HasBlurb {
@@ -2686,17 +2686,17 @@ func main() {
 				}
 				// File exists but no blurb
 				fmt.Printf("Found %s at %s (no beads workflow instructions)\n", detection.FileType, detection.FilePath)
-				fmt.Println("Run 'bv --agents-add' to add beads workflow instructions.")
+				fmt.Println("Run 'aglv --agents-add' to add beads workflow instructions.")
 				exitCLI(0)
 			}
 
 			if *agentsAdd {
 				if detection.Found() && detection.HasMalformedBlurb() {
-					fmt.Fprintf(os.Stderr, "%s has malformed bv blurb markers: %s\n", detection.FilePath, detection.BlurbStructureError)
+					fmt.Fprintf(os.Stderr, "%s has malformed aglv blurb markers: %s\n", detection.FilePath, detection.BlurbStructureError)
 					exitCLI(1)
 				}
 				if detection.Found() && detection.HasFutureBlurb() {
-					fmt.Fprintf(os.Stderr, "%s contains bv blurb v%d, newer than this bv binary (v%d); refusing to modify it.\n",
+					fmt.Fprintf(os.Stderr, "%s contains aglv blurb v%d, newer than this aglv binary (v%d); refusing to modify it.\n",
 						detection.FilePath, detection.BlurbVersion, agents.BlurbVersion)
 					exitCLI(1)
 				}
@@ -2829,11 +2829,11 @@ func main() {
 					exitCLI(1)
 				}
 				if detection.HasMalformedBlurb() {
-					fmt.Fprintf(os.Stderr, "%s has malformed bv blurb markers: %s\n", detection.FilePath, detection.BlurbStructureError)
+					fmt.Fprintf(os.Stderr, "%s has malformed aglv blurb markers: %s\n", detection.FilePath, detection.BlurbStructureError)
 					exitCLI(1)
 				}
 				if detection.HasFutureBlurb() {
-					fmt.Fprintf(os.Stderr, "%s contains bv blurb v%d, newer than this bv binary (v%d); refusing to downgrade it.\n",
+					fmt.Fprintf(os.Stderr, "%s contains aglv blurb v%d, newer than this aglv binary (v%d); refusing to downgrade it.\n",
 						detection.FilePath, detection.BlurbVersion, agents.BlurbVersion)
 					exitCLI(1)
 				}
@@ -2951,11 +2951,11 @@ func main() {
 					exitCLI(0)
 				}
 				if detection.HasMalformedBlurb() {
-					fmt.Fprintf(os.Stderr, "%s has malformed bv blurb markers: %s\n", detection.FilePath, detection.BlurbStructureError)
+					fmt.Fprintf(os.Stderr, "%s has malformed aglv blurb markers: %s\n", detection.FilePath, detection.BlurbStructureError)
 					exitCLI(1)
 				}
 				if detection.HasFutureBlurb() {
-					fmt.Fprintf(os.Stderr, "%s contains bv blurb v%d, newer than this bv binary (v%d); refusing to remove it.\n",
+					fmt.Fprintf(os.Stderr, "%s contains aglv blurb v%d, newer than this aglv binary (v%d); refusing to remove it.\n",
 						detection.FilePath, detection.BlurbVersion, agents.BlurbVersion)
 					exitCLI(1)
 				}
@@ -3341,7 +3341,7 @@ func main() {
 					exitCLI(0)
 				}
 				fmt.Println("No baseline found.")
-				fmt.Println("Create one with: bv --save-baseline \"description\"")
+				fmt.Println("Create one with: aglv --save-baseline \"description\"")
 				exitCLI(0)
 			}
 			bl, err := baseline.Load(baselinePath)
@@ -3525,7 +3525,7 @@ func main() {
 			beadsPath = ""
 
 			// Automatically ensure .bv/ is git-ignored at the workspace root
-			// (prefers .git/info/exclude; opt out with BV_NO_GITIGNORE=1).
+			// (prefers .git/info/exclude; opt out with AGLV_NO_GITIGNORE=1).
 			workspaceRoot := workspace.ResolveWorkspaceBaseDir(*workspaceConfig)
 			projectDir = workspaceRoot
 			baselinePath = baseline.DefaultPath(projectDir)
@@ -3546,7 +3546,7 @@ func main() {
 					writeRobotLoadFailure(robotDispatchContext, err)
 				}
 				fmt.Fprintf(os.Stderr, "Error loading beads: %v\n", err)
-				fmt.Fprintln(os.Stderr, "Make sure you are in a project initialized with 'br init'.")
+				fmt.Fprintln(os.Stderr, "Make sure you are in a project initialized with 'agl init'.")
 				exitCLI(1)
 			}
 			sourceTombstoneIDs = singleSourceLoad.Report.TombstoneIDs
@@ -3569,7 +3569,7 @@ func main() {
 			// Automatically ensure .bv/ is git-ignored to prevent polluting git
 			// with search indexes, baselines, and other bv-specific files.
 			// Prefers .git/info/exclude over the committed .gitignore; skipped
-			// outside git repos and when BV_NO_GITIGNORE=1 is set.
+			// outside git repos and when AGLV_NO_GITIGNORE=1 is set.
 			// This is done silently and only in single-repo mode.
 			_ = loader.EnsureBVIgnored(projectDir)
 		}
@@ -4389,7 +4389,7 @@ func main() {
 				fmt.Println("  → Press Ctrl+C to stop")
 				fmt.Println("")
 				fmt.Println("To preview with auto-refresh, run in another terminal:")
-				fmt.Printf("  bv --preview-pages %s\n", *exportPages)
+				fmt.Printf("  aglv --preview-pages %s\n", *exportPages)
 
 				// Set up signal handling for graceful shutdown
 				sigCh := make(chan os.Signal, 1)
@@ -4528,7 +4528,7 @@ func main() {
 			fmt.Printf("✓ Static site exported to: %s\n", *exportPages)
 			fmt.Println("")
 			fmt.Println("To preview locally:")
-			fmt.Printf("  bv --preview-pages %s\n", *exportPages)
+			fmt.Printf("  aglv --preview-pages %s\n", *exportPages)
 			fmt.Println("")
 			fmt.Println("Or open in browser:")
 			fmt.Printf("  open %s/index.html\n", *exportPages)
@@ -4822,7 +4822,7 @@ func main() {
 			}
 			if !baseline.Exists(baselinePath) {
 				fmt.Fprintln(os.Stderr, "Error: No baseline found.")
-				fmt.Fprintln(os.Stderr, "Create one with: bv --save-baseline \"description\"")
+				fmt.Fprintln(os.Stderr, "Create one with: aglv --save-baseline \"description\"")
 				exitCLI(1)
 			}
 
@@ -4965,7 +4965,7 @@ func main() {
 		dispatchRobotFlagOrExit(&phaseTwoRobotRegistry, "robot-priority", robotDispatchContext)
 
 		// Handle --emit-script flag (bv-89, bv-apal.23): runs before robot-triage
-		// dispatch so both `bv --emit-script` and `bv --robot-triage --emit-script`
+		// dispatch so both `aglv --emit-script` and `aglv --robot-triage --emit-script`
 		// emit the executable shell script instead of exiting early with JSON.
 		if *emitScript {
 			_, scriptFeedbackWeights := loadRobotFeedbackForContext(robotDispatchContext)
@@ -5018,7 +5018,7 @@ func main() {
 				sb.WriteString("set -euo pipefail\n")
 			}
 
-			sb.WriteString(fmt.Sprintf("# Generated by bv --emit-script at %s\n", scriptNow.Format(time.RFC3339)))
+			sb.WriteString(fmt.Sprintf("# Generated by aglv --emit-script at %s\n", scriptNow.Format(time.RFC3339)))
 			sb.WriteString(fmt.Sprintf("# Data hash: %s\n", dataHash))
 			authorityJSON, err := json.Marshal(sourceAuthority)
 			if err != nil {
@@ -5630,7 +5630,7 @@ func main() {
 				exitCLI(0)
 			}
 			if err := runTUIProgram(m, nil); err != nil {
-				fmt.Printf("Error running beads viewer: %v\n", err)
+				fmt.Printf("Error running Agent Ledger viewer: %v\n", err)
 				exitCLI(1)
 			}
 			return nil
@@ -5842,7 +5842,7 @@ func main() {
 		}
 
 		if len(issues) == 0 {
-			fmt.Println("No issues found. Create some with 'br create'!")
+			fmt.Println("No issues found. Create some with 'agl create'!")
 			exitCLI(0)
 		}
 
@@ -5857,23 +5857,23 @@ func main() {
 			exitCLI(2)
 		}
 		if *backgroundMode {
-			_ = os.Setenv("BV_BACKGROUND_MODE", "1")
+			_ = os.Setenv("AGLV_BACKGROUND_MODE", "1")
 		} else if *noBackgroundMode {
-			_ = os.Setenv("BV_BACKGROUND_MODE", "0")
+			_ = os.Setenv("AGLV_BACKGROUND_MODE", "0")
 		} else if v, ok := env.BackgroundMode.Lookup(); ok && strings.TrimSpace(v) != "" {
 			// Respect explicit user env var.
 		} else if enabled, ok := loadBackgroundModeFromUserConfig(); ok {
 			if enabled {
-				_ = os.Setenv("BV_BACKGROUND_MODE", "1")
+				_ = os.Setenv("AGLV_BACKGROUND_MODE", "1")
 			} else {
-				_ = os.Setenv("BV_BACKGROUND_MODE", "0")
+				_ = os.Setenv("AGLV_BACKGROUND_MODE", "0")
 			}
 		}
 
 		// Scoped single-repo sessions (--label / --repo) use sourceReload to
 		// recompute CLI CandidateIDs and full-source Readiness on every file change.
 		if workspaceInfo == nil && (*labelScope != "" || *repoFilter != "") {
-			_ = os.Setenv("BV_BACKGROUND_MODE", "0")
+			_ = os.Setenv("AGLV_BACKGROUND_MODE", "0")
 		}
 
 		boundSourceDegraded := workspaceInfo == nil && *asOf == "" &&
@@ -6023,7 +6023,7 @@ func main() {
 
 		// Run Program
 		if err := runTUIProgram(m, externalReloadCh); err != nil {
-			fmt.Printf("Error running beads viewer: %v\n", err)
+			fmt.Printf("Error running Agent Ledger viewer: %v\n", err)
 			exitCLI(1)
 		}
 
@@ -6093,7 +6093,7 @@ func runTUIProgram(m *ui.Model, externalReloadCh <-chan struct{}) error {
 		p.Kill()
 	}()
 
-	// Optional auto-quit for automated tests: set BV_TUI_AUTOCLOSE_MS.
+	// Optional auto-quit for automated tests: set AGLV_TUI_AUTOCLOSE_MS.
 	if v := env.TUIAutocloseMS.Get(); v != "" {
 		if ms, err := strconv.Atoi(v); err == nil && ms > 0 {
 			go func() {
@@ -6157,7 +6157,7 @@ func canonicalTheme(s string) string {
 }
 
 // effectiveThemePreference resolves the color-theme preference with the
-// precedence: --theme flag > BV_THEME env var > `theme:` key in
+// precedence: --theme flag > AGLV_THEME env var > `theme:` key in
 // ~/.config/bv/config.yaml > "" (auto-detect). An explicitly passed but
 // unrecognized --theme value warns on warnTo and resolves to "auto" — the flag
 // level is honored rather than silently falling through to a lower-precedence
@@ -7641,21 +7641,21 @@ func prepareBundleWasmAssets(bundle *export.Bundle, projectDir string, noHooks b
 	}
 	bundle.MarkHybridWasmEvaluated()
 
-	// 1. Explicit BV_HYBRID_WASM_DIR: fail closed if configured directory is missing or incomplete.
+	// 1. Explicit AGLV_HYBRID_WASM_DIR: fail closed if configured directory is missing or incomplete.
 	if explicitDir := strings.TrimSpace(env.HybridWasmDir.Get()); explicitDir != "" {
 		jsInfo, jsErr := os.Lstat(filepath.Join(explicitDir, "bv_hybrid_scorer.js"))
 		bgInfo, bgErr := os.Lstat(filepath.Join(explicitDir, "bv_hybrid_scorer_bg.wasm"))
 		if jsErr != nil || !jsInfo.Mode().IsRegular() || bgErr != nil || !bgInfo.Mode().IsRegular() {
-			return fmt.Errorf("BV_HYBRID_WASM_DIR %q does not contain regular files bv_hybrid_scorer.js and bv_hybrid_scorer_bg.wasm", explicitDir)
+			return fmt.Errorf("AGLV_HYBRID_WASM_DIR %q does not contain regular files bv_hybrid_scorer.js and bv_hybrid_scorer_bg.wasm", explicitDir)
 		}
 		if err := copyWasmAssets(explicitDir, bundle, "wasm"); err != nil {
-			return fmt.Errorf("copy wasm from BV_HYBRID_WASM_DIR: %w", err)
+			return fmt.Errorf("copy wasm from AGLV_HYBRID_WASM_DIR: %w", err)
 		}
 		bundle.MarkHybridWasmPrepared()
 		return nil
 	}
 
-	// 2. Explicit BV_BUILD_HYBRID_WASM: build fresh from Rust source before consulting cached .bv/wasm/hybrid.
+	// 2. Explicit AGLV_BUILD_HYBRID_WASM: build fresh from Rust source before consulting cached .bv/wasm/hybrid.
 	if env.BuildHybridWasm.Bool() {
 		return maybeBuildHybridWasmAssets(bundle)
 	}
@@ -7709,7 +7709,7 @@ func prepareBundleWasmAssets(bundle *export.Bundle, projectDir string, noHooks b
 }
 
 // maybeBuildHybridWasmAssets builds the optional hybrid search scorer with
-// wasm-pack when BV_BUILD_HYBRID_WASM is set, publishing the artifacts into
+// wasm-pack when AGLV_BUILD_HYBRID_WASM is set, publishing the artifacts into
 // wasm/ through the held bundle directory. The Rust source lives next
 // to the viewer assets in a source checkout (pkg/export/wasm_scorer); the
 // embedded assets of a released binary do not carry it, so the checkout must
@@ -7724,12 +7724,12 @@ func maybeBuildHybridWasmAssets(bundle *export.Bundle) error {
 
 	wasmPackPath, err := exec.LookPath("wasm-pack")
 	if err != nil {
-		return fmt.Errorf("BV_BUILD_HYBRID_WASM is set but wasm-pack was not found in PATH")
+		return fmt.Errorf("AGLV_BUILD_HYBRID_WASM is set but wasm-pack was not found in PATH")
 	}
 
 	assetsDir := findViewerAssetsDir()
 	if assetsDir == "" {
-		return fmt.Errorf("BV_BUILD_HYBRID_WASM is set but the source checkout (pkg/export/wasm_scorer) is not reachable from %s", mustGetwd())
+		return fmt.Errorf("AGLV_BUILD_HYBRID_WASM is set but the source checkout (pkg/export/wasm_scorer) is not reachable from %s", mustGetwd())
 	}
 	wasmSrc := filepath.Join(assetsDir, "..", "wasm_scorer")
 	info, err := os.Stat(wasmSrc)
@@ -8121,7 +8121,7 @@ func generateREADME(bundle *export.Bundle, title, pagesURL string, issues []mode
 
 	// Footer with timestamp and links
 	b.WriteString("---\n\n")
-	b.WriteString(fmt.Sprintf("*Generated %s by [bv](https://github.com/Dicklesworthstone/beads_viewer)*\n\n", robotNow().Format("Jan 2, 2006 at 3:04 PM MST")))
+	b.WriteString(fmt.Sprintf("*Generated %s by [aglv](https://github.com/PermutationResearch/agent-ledger-viewer)*\n\n", robotNow().Format("Jan 2, 2006 at 3:04 PM MST")))
 
 	if pagesURL != "" {
 		b.WriteString(fmt.Sprintf("**[Open Interactive Dashboard](%s)** for full details, dependency graph, search, and time-travel.\n", pagesURL))
@@ -10144,7 +10144,7 @@ func generateHistoryForExportContext(ctx RobotContext) (*TimeTravelHistory, erro
 				item.ProbableConfidence = pb.Confidence
 				canConfirm := ctx.AsOf == "" && ctx.AsOfCommit == "" && (ctx.SourceAuthority == nil || ctx.SourceAuthority.ClaimSafe)
 				if canConfirm && item.SHA != "" && pb.BeadID != "" {
-					item.ConfirmCommand = fmt.Sprintf("bv --robot-confirm-correlation %s", shellQuoteWord(item.SHA+":"+pb.BeadID))
+					item.ConfirmCommand = fmt.Sprintf("aglv --robot-confirm-correlation %s", shellQuoteWord(item.SHA+":"+pb.BeadID))
 				}
 				break
 			}
@@ -10309,7 +10309,7 @@ type RobotEnvelope struct {
 	GeneratedAt     string                `json:"generated_at"`            // RFC3339 timestamp
 	DataHash        string                `json:"data_hash"`               // Fingerprint of source data
 	OutputFormat    string                `json:"output_format,omitempty"` // "json" or "toon"
-	Version         string                `json:"version,omitempty"`       // bv version (e.g., "1.0.0")
+	Version         string                `json:"version,omitempty"`       // aglv version (e.g., "1.0.0")
 	SourcePath      string                `json:"source_path,omitempty"`   // File (or "<file>@<rev>") the issue set was loaded from
 	SourceKind      string                `json:"source_kind,omitempty"`   // jsonl | sqlite | git | workspace | bd
 	AsOf            string                `json:"as_of,omitempty"`         // --as-of ref, when time-travelling
@@ -10649,7 +10649,7 @@ func (e *toonRobotEncoder) Encode(v any) error {
 
 // newJSONRobotEncoder creates a JSON encoder for robot mode output.
 // By default, output is compact (no indentation) for performance.
-// Set BV_PRETTY_JSON=1 to enable pretty-printing for human readability.
+// Set AGLV_PRETTY_JSON=1 to enable pretty-printing for human readability.
 func newJSONRobotEncoder(w io.Writer) *json.Encoder {
 	encoder := json.NewEncoder(w)
 	if env.PrettyJSON.Bool() {
@@ -10660,7 +10660,7 @@ func newJSONRobotEncoder(w io.Writer) *json.Encoder {
 
 // newRobotEncoder creates an encoder for robot mode output.
 //
-// Default output is JSON. Use `--format toon` (or BV_OUTPUT_FORMAT/TOON_DEFAULT_FORMAT)
+// Default output is JSON. Use `--format toon` (or AGLV_OUTPUT_FORMAT/TOON_DEFAULT_FORMAT)
 // to emit TOON. TOON is not uniformly smaller: tests/artifacts/perf/toon_vs_json.md
 // measures it ~7% smaller than JSON for the wide --robot-graph payload and 9-15%
 // larger for nested ones, so callers should check --stats for their own payload.
@@ -11086,14 +11086,14 @@ func generateRobotCapabilities() map[string]interface{} {
 
 	return map[string]interface{}{
 		"generated_at":          robotNow().Format(time.RFC3339),
-		"tool":                  "bv",
+		"tool":                  "aglv",
 		"version":               version.Version,
 		"contract_version":      robotContractVersion,
-		"default_robot_command": "bv --robot-triage",
+		"default_robot_command": "aglv --robot-triage",
 		"output_formats":        []string{"json", "toon"},
 		"commands":              commands,
 		"docs_topics":           robotDocsTopics(),
-		"schema_command":        "bv --robot-schema",
+		"schema_command":        "aglv --robot-schema",
 		"agent_intent_aliases":  agentIntentAliasDocs(),
 		"environment_variables": robotEnvVars(),
 		"exit_codes":            robotExitCodes(),
@@ -11108,7 +11108,7 @@ func preferredRobotInvocation(commandName string, doc robotCommandDoc) string {
 	if invocation := preferredRobotInvocationOverride(commandName); invocation != "" {
 		return invocation
 	}
-	return "bv " + commandName + robotCommandArgumentSuffix(commandName, doc) + " --json"
+	return "aglv " + commandName + robotCommandArgumentSuffix(commandName, doc) + " --json"
 }
 
 func acceptedRobotInvocations(commandName string, doc robotCommandDoc) []string {
@@ -11116,7 +11116,7 @@ func acceptedRobotInvocations(commandName string, doc robotCommandDoc) []string 
 		return invocations
 	}
 	return []string{
-		"bv " + robotFlagExampleFormForCommand(commandName, doc.Flag) + " --format json",
+		"aglv " + robotFlagExampleFormForCommand(commandName, doc.Flag) + " --format json",
 		preferredRobotInvocation(commandName, doc),
 	}
 }
@@ -11124,59 +11124,59 @@ func acceptedRobotInvocations(commandName string, doc robotCommandDoc) []string 
 func preferredRobotInvocationOverride(commandName string) string {
 	switch commandName {
 	case "robot-help":
-		return "bv robot-help --json"
+		return "aglv robot-help --json"
 	case "robot-search":
-		return `bv robot-search "login oauth" --json`
+		return `aglv robot-search "login oauth" --json`
 	case "robot-diff":
-		return "bv robot-diff HEAD~1 --json"
+		return "aglv robot-diff HEAD~1 --json"
 	case "robot-history":
-		return "bv robot-history --history-limit 20 --json"
+		return "aglv robot-history --history-limit 20 --json"
 	case "bead-history":
-		return "bv --bead-history ISSUE_ID --format json"
+		return "aglv --bead-history ISSUE_ID --format json"
 	case "robot-alerts":
-		return "bv robot-alerts --severity critical --json"
+		return "aglv robot-alerts --severity critical --json"
 	case "robot-suggest":
-		return "bv robot-suggest --suggest-type duplicate --json"
+		return "aglv robot-suggest --suggest-type duplicate --json"
 	case "robot-label-attention":
-		return "bv robot-label-attention --attention-limit 5 --json"
+		return "aglv robot-label-attention --attention-limit 5 --json"
 	case "robot-graph":
-		return "bv robot-graph mermaid --json"
+		return "aglv robot-graph mermaid --json"
 	case "robot-orphans":
-		return "bv robot-orphans --orphans-min-score 30 --json"
+		return "aglv robot-orphans --orphans-min-score 30 --json"
 	case "robot-explain-correlation":
-		return "bv robot-explain-correlation deadbeef:ISSUE_ID --json"
+		return "aglv robot-explain-correlation deadbeef:ISSUE_ID --json"
 	case "robot-confirm-correlation":
-		return "bv robot-confirm-correlation deadbeef:ISSUE_ID --correlation-by agent --json"
+		return "aglv robot-confirm-correlation deadbeef:ISSUE_ID --correlation-by agent --json"
 	case "robot-reject-correlation":
-		return "bv robot-reject-correlation deadbeef:ISSUE_ID --correlation-by agent --json"
+		return "aglv robot-reject-correlation deadbeef:ISSUE_ID --correlation-by agent --json"
 	case "robot-ignore-correlation":
-		return "bv robot-ignore-correlation deadbeef:ISSUE_ID --correlation-by agent --json"
+		return "aglv robot-ignore-correlation deadbeef:ISSUE_ID --correlation-by agent --json"
 	case "robot-file-beads":
-		return "bv robot-file-beads README.md --json"
+		return "aglv robot-file-beads README.md --json"
 	case "robot-commit":
-		return "bv robot-commit HEAD --json"
+		return "aglv robot-commit HEAD --json"
 	case "robot-file-relations":
-		return "bv robot-file-relations README.md --json"
+		return "aglv robot-file-relations README.md --json"
 	case "robot-related":
-		return "bv robot-related ISSUE_ID --json"
+		return "aglv robot-related ISSUE_ID --json"
 	case "robot-blocker-chain":
-		return "bv robot-blocker-chain ISSUE_ID --json"
+		return "aglv robot-blocker-chain ISSUE_ID --json"
 	case "robot-whatif":
-		return "bv robot-whatif ISSUE_ID --json"
+		return "aglv robot-whatif ISSUE_ID --json"
 	case "robot-check-dep":
-		return "bv robot-check-dep FROM_ID:TO_ID --json"
+		return "aglv robot-check-dep FROM_ID:TO_ID --json"
 	case "robot-cass":
-		return "bv robot-cass ISSUE_ID --json"
+		return "aglv robot-cass ISSUE_ID --json"
 	case "robot-causality":
-		return "bv robot-causality ISSUE_ID --json"
+		return "aglv robot-causality ISSUE_ID --json"
 	case "robot-forecast":
-		return "bv robot-forecast all --json"
+		return "aglv robot-forecast all --json"
 	case "robot-burndown":
-		return "bv robot-burndown current --json"
+		return "aglv robot-burndown current --json"
 	case "robot-drift":
-		return "bv --check-drift --robot-drift --format json"
+		return "aglv --check-drift --robot-drift --format json"
 	case "robot-impact":
-		return "bv robot-impact README.md --json"
+		return "aglv robot-impact README.md --json"
 	default:
 		return ""
 	}
@@ -11186,29 +11186,29 @@ func acceptedRobotInvocationOverrides(commandName string) []string {
 	switch commandName {
 	case "robot-help":
 		return []string{
-			"bv robot-help --json",
-			"bv robot-docs guide --json",
+			"aglv robot-help --json",
+			"aglv robot-docs guide --json",
 		}
 	case "robot-search":
 		return []string{
-			`bv --search "login oauth" --robot-search --format json`,
-			`bv robot-search "login oauth" --json`,
-			`bv search "login oauth" --json`,
+			`aglv --search "login oauth" --robot-search --format json`,
+			`aglv robot-search "login oauth" --json`,
+			`aglv search "login oauth" --json`,
 		}
 	case "robot-diff":
 		return []string{
-			"bv --robot-diff --diff-since HEAD~1 --format json",
-			"bv robot-diff HEAD~1 --json",
+			"aglv --robot-diff --diff-since HEAD~1 --format json",
+			"aglv robot-diff HEAD~1 --json",
 		}
 	case "robot-drift":
 		return []string{
-			"bv --check-drift --robot-drift --format json",
-			"bv robot-drift --json",
+			"aglv --check-drift --robot-drift --format json",
+			"aglv robot-drift --json",
 		}
 	case "bead-history":
 		return []string{
-			"bv --bead-history ISSUE_ID --format json",
-			"bv bead-history ISSUE_ID --json",
+			"aglv --bead-history ISSUE_ID --format json",
+			"aglv bead-history ISSUE_ID --json",
 		}
 	default:
 		return nil
@@ -11288,26 +11288,26 @@ func robotFlagExampleForm(flag string) string {
 
 func agentIntentAliasDocs() []map[string]string {
 	return []map[string]string{
-		{"agent_instinct": "bv --json", "canonical": "bv --robot-triage --format json"},
-		{"agent_instinct": "bv robot-triage --json", "canonical": "bv --robot-triage --format json"},
-		{"agent_instinct": "bv triage --json", "canonical": "bv --robot-triage --format json"},
-		{"agent_instinct": "bv next --json", "canonical": "bv --robot-next --format json"},
-		{"agent_instinct": "bv plan --json", "canonical": "bv --robot-plan --format json"},
-		{"agent_instinct": "bv insights --json", "canonical": "bv --robot-insights --format json"},
-		{"agent_instinct": "bv robot-capabilities --json", "canonical": "bv --robot-capabilities --format json"},
-		{"agent_instinct": "bv capabilities --json", "canonical": "bv --robot-capabilities --format json"},
-		{"agent_instinct": "bv robot-docs guide --json", "canonical": "bv --robot-docs guide --format json"},
-		{"agent_instinct": "bv docs guide --json", "canonical": "bv --robot-docs guide --format json"},
-		{"agent_instinct": "bv robot-schema triage --json", "canonical": "bv --robot-schema --schema-command robot-triage --format json"},
-		{"agent_instinct": "bv schema triage --json", "canonical": "bv --robot-schema --schema-command robot-triage --format json"},
-		{"agent_instinct": "bv robot-search login oauth --json --limit 5", "canonical": "bv --search 'login oauth' --robot-search --format json --search-limit 5"},
-		{"agent_instinct": "bv search login oauth --json --limit 5", "canonical": "bv --search 'login oauth' --robot-search --format json --search-limit 5"},
-		{"agent_instinct": "bv robot-graph mermaid --json", "canonical": "bv --robot-graph --graph-format mermaid --format json"},
-		{"agent_instinct": "bv graph mermaid --json", "canonical": "bv --robot-graph --graph-format mermaid --format json"},
-		{"agent_instinct": "bv robot-related bv-123 --json", "canonical": "bv --robot-related bv-123 --format json"},
-		{"agent_instinct": "bv commit HEAD --json", "canonical": "bv --robot-commit HEAD --format json"},
-		{"agent_instinct": "bv cass bv-123 --json", "canonical": "bv --robot-cass bv-123 --format json"},
-		{"agent_instinct": "bv --name backend --json", "canonical": "bv --label backend --robot-triage --format json"},
+		{"agent_instinct": "aglv --json", "canonical": "aglv --robot-triage --format json"},
+		{"agent_instinct": "aglv robot-triage --json", "canonical": "aglv --robot-triage --format json"},
+		{"agent_instinct": "aglv triage --json", "canonical": "aglv --robot-triage --format json"},
+		{"agent_instinct": "aglv next --json", "canonical": "aglv --robot-next --format json"},
+		{"agent_instinct": "aglv plan --json", "canonical": "aglv --robot-plan --format json"},
+		{"agent_instinct": "aglv insights --json", "canonical": "aglv --robot-insights --format json"},
+		{"agent_instinct": "aglv robot-capabilities --json", "canonical": "aglv --robot-capabilities --format json"},
+		{"agent_instinct": "aglv capabilities --json", "canonical": "aglv --robot-capabilities --format json"},
+		{"agent_instinct": "aglv robot-docs guide --json", "canonical": "aglv --robot-docs guide --format json"},
+		{"agent_instinct": "aglv docs guide --json", "canonical": "aglv --robot-docs guide --format json"},
+		{"agent_instinct": "aglv robot-schema triage --json", "canonical": "aglv --robot-schema --schema-command robot-triage --format json"},
+		{"agent_instinct": "aglv schema triage --json", "canonical": "aglv --robot-schema --schema-command robot-triage --format json"},
+		{"agent_instinct": "aglv robot-search login oauth --json --limit 5", "canonical": "aglv --search 'login oauth' --robot-search --format json --search-limit 5"},
+		{"agent_instinct": "aglv search login oauth --json --limit 5", "canonical": "aglv --search 'login oauth' --robot-search --format json --search-limit 5"},
+		{"agent_instinct": "aglv robot-graph mermaid --json", "canonical": "aglv --robot-graph --graph-format mermaid --format json"},
+		{"agent_instinct": "aglv graph mermaid --json", "canonical": "aglv --robot-graph --graph-format mermaid --format json"},
+		{"agent_instinct": "aglv robot-related bv-123 --json", "canonical": "aglv --robot-related bv-123 --format json"},
+		{"agent_instinct": "aglv commit HEAD --json", "canonical": "aglv --robot-commit HEAD --format json"},
+		{"agent_instinct": "aglv cass bv-123 --json", "canonical": "aglv --robot-cass bv-123 --format json"},
+		{"agent_instinct": "aglv --name backend --json", "canonical": "aglv --label backend --robot-triage --format json"},
 	}
 }
 
@@ -11323,17 +11323,17 @@ func generateRobotDocs(topic string) map[string]interface{} {
 	}
 
 	guide := map[string]interface{}{
-		"description": "bv (Beads Viewer) provides structural analysis of the beads issue tracker DAG. It is the primary interface for AI agents to understand project state, plan work, and discover high-impact tasks.",
+		"description": "aglv (Agent Ledger Viewer) provides structural analysis of the beads issue tracker DAG. It is the primary interface for AI agents to understand project state, plan work, and discover high-impact tasks.",
 		"quickstart": []string{
-			"bv robot-triage --json           # Full triage with recommendations",
-			"bv robot-next --json             # Single top pick plus claim/show commands",
-			"bv robot-plan --json             # Dependency-respecting execution plan",
-			"bv robot-insights --json         # Deep graph analysis (PageRank, betweenness, etc.)",
-			"bv robot-triage-by-track --json  # Parallel work streams for multi-agent coordination",
-			"bv robot-capabilities --json     # Machine-readable command manifest",
-			"bv robot-schema --json           # JSON Schema definitions for all commands",
-			"bv triage --json                 # Short alias for robot-triage",
-			"bv capabilities --json           # Short alias for robot-capabilities",
+			"aglv robot-triage --json           # Full triage with recommendations",
+			"aglv robot-next --json             # Single top pick plus claim/show commands",
+			"aglv robot-plan --json             # Dependency-respecting execution plan",
+			"aglv robot-insights --json         # Deep graph analysis (PageRank, betweenness, etc.)",
+			"aglv robot-triage-by-track --json  # Parallel work streams for multi-agent coordination",
+			"aglv robot-capabilities --json     # Machine-readable command manifest",
+			"aglv robot-schema --json           # JSON Schema definitions for all commands",
+			"aglv triage --json                 # Short alias for robot-triage",
+			"aglv capabilities --json           # Short alias for robot-capabilities",
 		},
 		"data_source": ".beads/beads.db (WAL SQLite), .beads/issues.jsonl, .beads/beads.jsonl, or BEADS_DB plus git history (correlations)",
 		"output_modes": map[string]string{
@@ -11346,17 +11346,17 @@ func generateRobotDocs(topic string) map[string]interface{} {
 	commands := robotCommandDocsForAgentOutput()
 
 	examples := []map[string]string{
-		{"description": "Get top 3 picks for immediate work", "command": "bv robot-triage --json | jq '.triage.quick_ref.top_picks[:3]'"},
-		{"description": "Inspect the claim command for the top recommendation", "command": "bv robot-next --json | jq -r '.claim_command'"},
-		{"description": "Find high-impact blockers to clear", "command": "bv robot-triage --json | jq '.triage.blockers_to_clear | map(.id)'"},
-		{"description": "Get bug-only recommendations", "command": "bv robot-triage --json | jq '.triage.recommendations[] | select(.type == \"bug\")'"},
-		{"description": "Multi-agent: top pick per parallel track", "command": "bv robot-triage-by-track --json | jq '.triage.recommendations_by_track[].top_pick'"},
-		{"description": "Find beads related to a specific file", "command": "bv robot-file-beads README.md --json"},
-		{"description": "Find beads correlated with a specific commit", "command": "bv robot-commit HEAD --json"},
-		{"description": "Search for issues by keyword", "command": `bv robot-search "authentication" --json`},
-		{"description": "Get TOON output for a wide payload (measured ~7% smaller than JSON)", "command": "bv robot-graph --toon"},
-		{"description": "Use env for default format", "command": "BV_OUTPUT_FORMAT=toon bv robot-triage"},
-		{"description": "Compare JSON and TOON size for this payload (TOON can be larger)", "command": "TOON_STATS=1 bv robot-triage --toon"},
+		{"description": "Get top 3 picks for immediate work", "command": "aglv robot-triage --json | jq '.triage.quick_ref.top_picks[:3]'"},
+		{"description": "Inspect the claim command for the top recommendation", "command": "aglv robot-next --json | jq -r '.claim_command'"},
+		{"description": "Find high-impact blockers to clear", "command": "aglv robot-triage --json | jq '.triage.blockers_to_clear | map(.id)'"},
+		{"description": "Get bug-only recommendations", "command": "aglv robot-triage --json | jq '.triage.recommendations[] | select(.type == \"bug\")'"},
+		{"description": "Multi-agent: top pick per parallel track", "command": "aglv robot-triage-by-track --json | jq '.triage.recommendations_by_track[].top_pick'"},
+		{"description": "Find beads related to a specific file", "command": "aglv robot-file-beads README.md --json"},
+		{"description": "Find beads correlated with a specific commit", "command": "aglv robot-commit HEAD --json"},
+		{"description": "Search for issues by keyword", "command": `aglv robot-search "authentication" --json`},
+		{"description": "Get TOON output for a wide payload (measured ~7% smaller than JSON)", "command": "aglv robot-graph --toon"},
+		{"description": "Use env for default format", "command": "AGLV_OUTPUT_FORMAT=toon aglv robot-triage"},
+		{"description": "Compare JSON and TOON size for this payload (TOON can be larger)", "command": "TOON_STATS=1 aglv robot-triage --toon"},
 	}
 
 	envVars := robotEnvVars()
@@ -11385,9 +11385,9 @@ func generateRobotDocs(topic string) map[string]interface{} {
 		result["available_topics"] = topics
 		if suggestion := suggestClosest(topic, topics); suggestion != "" {
 			result["did_you_mean"] = suggestion
-			result["suggested_action"] = "Run `bv --robot-docs " + suggestion + "`"
+			result["suggested_action"] = "Run `aglv --robot-docs " + suggestion + "`"
 		} else {
-			result["suggested_action"] = "Run `bv --robot-docs guide` or `bv --robot-docs all`"
+			result["suggested_action"] = "Run `aglv --robot-docs guide` or `aglv --robot-docs all`"
 		}
 	}
 
@@ -11426,7 +11426,7 @@ func generateRobotSchemas() RobotSchemas {
 			},
 			"version": map[string]interface{}{
 				"type":        "string",
-				"description": "bv version that generated this output",
+				"description": "aglv version that generated this output",
 			},
 			"source_path": map[string]interface{}{
 				"type":        "string",
@@ -11559,7 +11559,7 @@ func generateRobotSchemas() RobotSchemas {
 							"type": "object",
 							"properties": map[string]interface{}{
 								"open_count":               map[string]interface{}{"type": "integer", "description": "Strict count of issues with status == open (equals project_health.counts.by_status.open)"},
-								"actionable_count":         map[string]interface{}{"type": "integer", "description": "Issues ready to work on: status open or in_progress, no open blocking dependencies, no future defer_until (parked statuses such as blocked/deferred/draft are excluded, matching br ready)"},
+								"actionable_count":         map[string]interface{}{"type": "integer", "description": "Issues ready to work on: status open or in_progress, no open blocking dependencies, no future defer_until (parked statuses such as blocked/deferred/draft are excluded, matching agl ready)"},
 								"blocked_count":            map[string]interface{}{"type": "integer", "description": "Strict count of issues with status == blocked (equals project_health.counts.by_status.blocked)"},
 								"readiness_blocked_count":  map[string]interface{}{"type": "integer", "description": "Open/in_progress issues blocked by open blocking dependencies without future defer_until (equals plan.total_blocked, baseline.stats.blocked_count, and drift.blocked_count)"},
 								"deferred_or_parked_count": map[string]interface{}{"type": "integer", "description": "Non-closed issues parked by status (blocked/deferred/draft/pinned/hooked/review) or scheduler-deferred by a future defer_until (equals plan.total_deferred_or_parked)"},
@@ -12752,7 +12752,7 @@ func robotHelpOutputSchema() map[string]interface{} {
 	return map[string]interface{}{
 		"$schema":     "https://json-schema.org/draft/2020-12/schema",
 		"title":       "Robot Help Output",
-		"description": "Machine-readable guide output emitted by the agent-friendly `bv robot-help --json` invocation",
+		"description": "Machine-readable guide output emitted by the agent-friendly `aglv robot-help --json` invocation",
 		"type":        "object",
 		"properties": map[string]interface{}{
 			"generated_at":  map[string]interface{}{"type": "string", "format": "date-time"},

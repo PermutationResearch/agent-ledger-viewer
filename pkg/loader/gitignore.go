@@ -8,12 +8,12 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/Dicklesworthstone/beads_viewer/internal/env"
+	"github.com/PermutationResearch/agent-ledger-viewer/internal/env"
 )
 
 // NoGitignoreEnvVar disables all automatic ignore-file management when set to
-// any non-empty value (same convention as BV_NO_BROWSER / BV_NO_CACHE).
-const NoGitignoreEnvVar = "BV_NO_GITIGNORE"
+// any non-empty value (same convention as AGLV_NO_BROWSER / AGLV_NO_CACHE).
+const NoGitignoreEnvVar = "AGLV_NO_GITIGNORE"
 
 // EnsureBVIgnored makes sure the .bv/ directory (semantic search index,
 // baselines, drift config, etc.) is ignored by git without littering the
@@ -22,7 +22,7 @@ const NoGitignoreEnvVar = "BV_NO_GITIGNORE"
 // Behavior matrix (issue #179; supersedes the old unconditional .gitignore
 // append):
 //
-//   - BV_NO_GITIGNORE set (non-empty)  → do nothing.
+//   - AGLV_NO_GITIGNORE set (non-empty)  → do nothing.
 //   - No .git in projectDir            → do nothing (nothing to ignore for).
 //   - .bv already covered by the repo .gitignore, by .git/info/exclude, or by
 //     the user's global gitignore (core.excludesFile / XDG default) → do
@@ -325,7 +325,7 @@ func appendToIgnoreFile(path string, pattern string) error {
 	var toWrite string
 	if len(content) == 0 {
 		// New file: just add comment and pattern (no leading blank line)
-		toWrite = "# bv (beads viewer) local config and caches\n" + pattern + "\n"
+		toWrite = "# aglv (Agent Ledger viewer) local config and caches\n" + pattern + "\n"
 	} else {
 		// Existing file: ensure proper separation
 		if content[len(content)-1] != '\n' {
@@ -333,7 +333,7 @@ func appendToIgnoreFile(path string, pattern string) error {
 			toWrite = "\n"
 		}
 		// Add blank line separator, comment, and pattern
-		toWrite += "\n# bv (beads viewer) local config and caches\n" + pattern + "\n"
+		toWrite += "\n# aglv (Agent Ledger viewer) local config and caches\n" + pattern + "\n"
 	}
 
 	_, err = file.WriteString(toWrite)

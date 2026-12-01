@@ -9,9 +9,9 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/Dicklesworthstone/beads_viewer/pkg/analysis"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/debug"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/model"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/analysis"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/debug"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/model"
 	"github.com/charmbracelet/lipgloss"
 	"github.com/charmbracelet/x/ansi"
 )
@@ -146,7 +146,7 @@ func (t *TreeModel) resetNodesToDefaultExpansion() {
 
 // saveState persists the current Hierarchy expand/collapse state to disk (bv-19vz).
 // Only stores explicit user changes; nodes not in the map use default behavior.
-// Strict no-op in TreeModeBlocking, when BV_NO_SAVED_CONFIG is set, when read-only,
+// Strict no-op in TreeModeBlocking, when AGLV_NO_SAVED_CONFIG is set, when read-only,
 // or when beadsDir is unset.
 func (t *TreeModel) saveState() {
 	if t.mode != TreeModeHierarchy {
@@ -1198,7 +1198,7 @@ func (t *TreeModel) renderEmptyState() string {
 			mutedStyle.Render("No issues to display."),
 			"",
 			mutedStyle.Render("To create hierarchy, add parent-child dependencies:"),
-			mutedStyle.Render("  br dep add <child> parent-child:<parent>"),
+			mutedStyle.Render("  agl dep add <child> parent-child:<parent>"),
 			mutedStyle.Render("Press b/m for Blocking Tree mode. Press E to return to list view."),
 		}
 	}

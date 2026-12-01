@@ -6,8 +6,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Dicklesworthstone/beads_viewer/pkg/analysis"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/model"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/analysis"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/model"
 )
 
 func TestContainsBlurb(t *testing.T) {
@@ -121,8 +121,8 @@ func TestAppendBlurb(t *testing.T) {
 	}
 
 	// Should contain key content
-	if !strings.Contains(result, "br ready --json") {
-		t.Error("AppendBlurb() result missing 'br ready --json' command")
+	if !strings.Contains(result, "agl ready --json") {
+		t.Error("AppendBlurb() result missing 'agl ready --json' command")
 	}
 
 	// Should preserve original content
@@ -508,7 +508,7 @@ func TestUpdateBlurb(t *testing.T) {
 	}
 
 	// Should have current blurb content
-	if !strings.Contains(result, "br ready --json") {
+	if !strings.Contains(result, "agl ready --json") {
 		t.Error("UpdateBlurb() result missing current blurb content")
 	}
 	if !strings.Contains(result, "bd update <id> --claim --json") {
@@ -755,14 +755,14 @@ func TestNeedsUpdate(t *testing.T) {
 func TestAgentBlurbContent(t *testing.T) {
 	// Verify blurb contains essential bd, br, and bv commands.
 	essentials := []string{
-		"br ready --json",
-		"br list --status=open --json",
-		"br show <id> --json",
-		"br create",
-		"br update <id> --claim --json",
-		"br close <id> --reason=\"Completed\" --json",
-		"br sync",
-		"br dep add",
+		"agl ready --json",
+		"agl list --status=open --json",
+		"agl show <id> --json",
+		"agl create",
+		"agl update <id> --claim --json",
+		"agl close <id> --reason=\"Completed\" --json",
+		"agl sync",
+		"agl dep add",
 		"bd ready --json",
 		"bd show <id> --json",
 		"bd create",
@@ -770,10 +770,10 @@ func TestAgentBlurbContent(t *testing.T) {
 		"bd close <id> --json",
 		"bd dep add",
 		"bd export -o .beads/issues.jsonl",
-		"bv --robot-triage",
-		"bv --robot-next",
-		"bv --robot-plan",
-		"bv --robot-insights",
+		"aglv --robot-triage",
+		"aglv --robot-next",
+		"aglv --robot-plan",
+		"aglv --robot-insights",
 	}
 
 	for _, cmd := range essentials {
@@ -792,9 +792,9 @@ func TestAgentBlurbContent(t *testing.T) {
 
 	forbidden := []string{
 		"(.beads/beads.jsonl)",
-		"br ready              #",
-		"br list --status=open #",
-		"br show <id>          #",
+		"agl ready              #",
+		"agl list --status=open #",
+		"agl show <id>          #",
 		"git commit -m",
 		"git push",
 	}
@@ -841,11 +841,11 @@ func TestSupportedAgentFiles(t *testing.T) {
 // LegacyBlurbContent is a sample of the old-format blurb (pre-v1, without HTML markers)
 const LegacyBlurbContent = `### Using bv as an AI sidecar
 
-If you're an AI agent (like Claude, GPT, Codex, etc.), bv can serve as your
+If you're an AI agent (like Claude, GPT, Codex, etc.), aglv can serve as your
 external memory and decision-support system for handling complex multi-part
 coding tasks.
 
-**Entry point**: Always start with ` + "`" + `bv --robot-triage` + "`" + `
+**Entry point**: Always start with ` + "`" + `aglv --robot-triage` + "`" + `
 
 **Available robot flags**:
 - ` + "`" + `--robot-triage` + "`" + ` - Get structured task overview and priorities
@@ -1261,7 +1261,7 @@ func TestUpdateBlurbFromLegacy(t *testing.T) {
 	}
 
 	// Should have current blurb content
-	if !strings.Contains(result, "br ready --json") {
+	if !strings.Contains(result, "agl ready --json") {
 		t.Error("UpdateBlurb() from legacy missing current blurb content")
 	}
 
@@ -1341,7 +1341,7 @@ Use these flags:
 		},
 		{
 			name: "documentation about flags (like this project's AGENTS.md)",
-			// Content similar to what appears in bv's own AGENTS.md
+			// Content similar to what appears in aglv's own AGENTS.md
 			// Has 3 patterns but NOT "bv already computes the hard parts"
 			content: `# AGENTS.md
 
@@ -2142,11 +2142,11 @@ func TestAgentBlurb_ClaimsMatchLiveTriageContract(t *testing.T) {
 		t.Fatalf("AgentBlurb still contains obsolete v7 readiness claim contradicting ready-by-default triage")
 	}
 	for _, requiredToken := range []string{
-		"bv --robot-triage",
+		"aglv --robot-triage",
 		"--robot-include-inactive",
 		"triage.recommendations",
 		"triage.quick_ref.top_picks",
-		"br update <id> --claim --json",
+		"agl update <id> --claim --json",
 		"bd update <id> --claim --json",
 	} {
 		if !strings.Contains(AgentBlurb, requiredToken) {

@@ -1,4 +1,4 @@
-# bv benchmark baseline
+# aglv benchmark baseline
 # generated_at: 2026-09-03T02:02:33Z
 # go: go1.25.5
 # cpu: AMD EPYC-Milan Processor
@@ -13,7 +13,7 @@
 # compare: scripts/benchmark.sh compare (best-of-N sec/op per benchmark against an interleaved reference build of this commit, fails above BENCH_PCT=20%)
 goos: linux
 goarch: amd64
-pkg: github.com/Dicklesworthstone/beads_viewer/pkg/analysis
+pkg: github.com/PermutationResearch/agent-ledger-viewer/pkg/analysis
 cpu: AMD EPYC-Milan Processor
 BenchmarkFullAnalysis_ManyCycles20-8   	   18601	     63353 ns/op	   38005 B/op	     386 allocs/op
 BenchmarkFullAnalysis_ManyCycles20-8   	   19279	     60230 ns/op	   38003 B/op	     386 allocs/op
@@ -98,10 +98,10 @@ BenchmarkFullAnalysis_Dense100-8       	    3168	    429318 ns/op	  216972 B/op	
 BenchmarkFullAnalysis_Dense100-8       	    2996	    384120 ns/op	  216968 B/op	    2099 allocs/op
 BenchmarkFullAnalysis_Dense100-8       	    3265	    415198 ns/op	  216970 B/op	    2099 allocs/op
 PASS
-ok  	github.com/Dicklesworthstone/beads_viewer/pkg/analysis	55.375s
+ok  	github.com/PermutationResearch/agent-ledger-viewer/pkg/analysis	55.375s
 goos: linux
 goarch: amd64
-pkg: github.com/Dicklesworthstone/beads_viewer/pkg/ui
+pkg: github.com/PermutationResearch/agent-ledger-viewer/pkg/ui
 cpu: AMD EPYC-Milan Processor
 BenchmarkSnapshotSwap/issues=100-8         	   22314	     52810 ns/op	   51311 B/op	     150 allocs/op
 BenchmarkSnapshotSwap/issues=100-8         	   22633	     54560 ns/op	   51312 B/op	     150 allocs/op
@@ -134,10 +134,10 @@ BenchmarkListItemBuild/one-of-1000-incremental-8         	    7146	    172298 ns
 BenchmarkListItemBuild/one-of-1000-incremental-8         	    6835	    175155 ns/op	  516104 B/op	       2 allocs/op
 BenchmarkListItemBuild/one-of-1000-incremental-8         	    6121	    184718 ns/op	  516104 B/op	       2 allocs/op
 PASS
-ok  	github.com/Dicklesworthstone/beads_viewer/pkg/ui	158.876s
+ok  	github.com/PermutationResearch/agent-ledger-viewer/pkg/ui	158.876s
 goos: linux
 goarch: amd64
-pkg: github.com/Dicklesworthstone/beads_viewer/pkg/loader
+pkg: github.com/PermutationResearch/agent-ledger-viewer/pkg/loader
 cpu: AMD EPYC-Milan Processor
 BenchmarkParseIssuesPoolComparison/unpooled-8         	     109	  11425241 ns/op	15623527 B/op	   29903 allocs/op
 BenchmarkParseIssuesPoolComparison/unpooled-8         	      99	  11611498 ns/op	15623534 B/op	   29903 allocs/op
@@ -150,4 +150,4 @@ BenchmarkParseIssuesPoolComparison/pooled-8           	     111	  10320271 ns/op
 BenchmarkParseIssuesPoolComparison/pooled-8           	     100	  12580307 ns/op	15284564 B/op	   28982 allocs/op
 BenchmarkParseIssuesPoolComparison/pooled-8           	      97	  10671325 ns/op	15284622 B/op	   28982 allocs/op
 PASS
-ok  	github.com/Dicklesworthstone/beads_viewer/pkg/loader	15.457s
+ok  	github.com/PermutationResearch/agent-ledger-viewer/pkg/loader	15.457s

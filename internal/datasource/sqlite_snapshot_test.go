@@ -15,7 +15,7 @@ import (
 
 	"modernc.org/sqlite"
 
-	"github.com/Dicklesworthstone/beads_viewer/pkg/model"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/model"
 )
 
 // Interpose only after SQLite has actually stepped the first issue row. This
@@ -255,7 +255,7 @@ func TestSQLiteIssueSnapshotReleasesFailedRead(t *testing.T) {
 	assertSnapshotReaderReleased(t, reader, writer)
 }
 
-// br has due_at and rich issue metadata without all of the legacy viewer's
+// agl has due_at and rich issue metadata without all of the legacy viewer's
 // columns. Previously one absent column selected a fallback that silently
 // dropped deadlines, estimates, design, acceptance criteria and notes.
 func TestSQLiteIssueSnapshotPreservesNativeBrDetails(t *testing.T) {
@@ -293,7 +293,7 @@ func TestSQLiteIssueSnapshotPreservesNativeBrDetails(t *testing.T) {
 				t.Fatal(err)
 			}
 			if issue.Description != "Detailed task" || issue.Design != "Design evidence" || issue.AcceptanceCriteria != "Acceptance evidence" || issue.Notes != "Operator notes" || issue.Assignee != "worker" || issue.SourceRepo != "local" {
-				t.Fatalf("native br details were dropped: %+v", issue)
+				t.Fatalf("native agl details were dropped: %+v", issue)
 			}
 			if issue.EstimatedMinutes == nil || *issue.EstimatedMinutes != 90 || issue.ExternalRef == nil || *issue.ExternalRef != "external-1" || issue.CompactionLevel != 2 || issue.OriginalSize != 400 || issue.CompactedAtCommit == nil || *issue.CompactedAtCommit != "abc123" {
 				t.Fatalf("optional structured details were dropped: %+v", issue)

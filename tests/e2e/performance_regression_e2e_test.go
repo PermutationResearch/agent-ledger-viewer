@@ -18,7 +18,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Dicklesworthstone/beads_viewer/pkg/testutil"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/testutil"
 )
 
 // Performance Regression Tests for bv-ut9x
@@ -322,7 +322,7 @@ func TestParallelLoaderColdStartPreservesGraph(t *testing.T) {
 							cmd.Env = append(cmd.Env, value)
 						}
 					}
-					cmd.Env = append(cmd.Env, "BV_NO_BROWSER=1", "BV_TEST_MODE=1", "BV_NO_SAVED_CONFIG=1", "BV_CACHE_DIR="+cache)
+					cmd.Env = append(cmd.Env, "AGLV_NO_BROWSER=1", "AGLV_TEST_MODE=1", "AGLV_NO_SAVED_CONFIG=1", "AGLV_CACHE_DIR="+cache)
 					var stderr bytes.Buffer
 					cmd.Stderr = &stderr
 					output, err := cmd.Output()
@@ -414,7 +414,7 @@ func runPerformanceCLI(t testing.TB, binary, dir, cache, sample, epoch string) (
 			cmd.Env = append(cmd.Env, value)
 		}
 	}
-	cmd.Env = append(cmd.Env, "BV_NO_BROWSER=1", "BV_TEST_MODE=1", "BV_NO_SAVED_CONFIG=1", "BEADS_DIR="+filepath.Join(dir, ".beads"), "BV_CACHE_DIR="+cache,
+	cmd.Env = append(cmd.Env, "AGLV_NO_BROWSER=1", "AGLV_TEST_MODE=1", "AGLV_NO_SAVED_CONFIG=1", "BEADS_DIR="+filepath.Join(dir, ".beads"), "AGLV_CACHE_DIR="+cache,
 		"GOMAXPROCS="+strconv.Itoa(runtime.GOMAXPROCS(0)))
 	if epoch != "" {
 		// Only the separate exact-result cohort supplies this. Its durations
@@ -706,13 +706,13 @@ func readPerformanceBinary(t testing.TB, binary string) performanceBinaryIdentit
 // Two repeats per side give 72 paired comparisons across 18 workloads and two
 // cache modes. The 144 invocations and 36 warmups earn no latency/SLO credit.
 func TestPerformanceCLIExactCohorts(t *testing.T) {
-	outDir := os.Getenv("BV_PERF_DIR")
+	outDir := os.Getenv("AGLV_PERF_DIR")
 	if outDir == "" {
 		t.Skip("opt-in exact-result measurement: scripts/benchmark.sh latency")
 	}
-	binaries := [2]string{os.Getenv("BV_PERF_BASELINE_BINARY"), os.Getenv("BV_PERF_CURRENT_BINARY")}
+	binaries := [2]string{os.Getenv("AGLV_PERF_BASELINE_BINARY"), os.Getenv("AGLV_PERF_CURRENT_BINARY")}
 	if binaries[0] == "" || binaries[1] == "" {
-		t.Fatal("both BV_PERF_BASELINE_BINARY and BV_PERF_CURRENT_BINARY are required")
+		t.Fatal("both AGLV_PERF_BASELINE_BINARY and AGLV_PERF_CURRENT_BINARY are required")
 	}
 	identities := [2]performanceBinaryIdentity{readPerformanceBinary(t, binaries[0]), readPerformanceBinary(t, binaries[1])}
 	host, err := os.Hostname()
@@ -808,25 +808,25 @@ func TestPerformanceCLIExactCohorts(t *testing.T) {
 // Both cohorts start a new OS process; only the application's disk-cache state
 // differs. No OS page-cache drop, CPU tuning, or best-of-N selection is involved.
 func TestPerformanceCLICohorts(t *testing.T) {
-	outDir := os.Getenv("BV_PERF_DIR")
+	outDir := os.Getenv("AGLV_PERF_DIR")
 	if outDir == "" {
 		t.Skip("opt-in measurement: scripts/benchmark.sh latency")
 	}
-	baseline := os.Getenv("BV_PERF_BASELINE_BINARY")
-	current := os.Getenv("BV_PERF_CURRENT_BINARY")
+	baseline := os.Getenv("AGLV_PERF_BASELINE_BINARY")
+	current := os.Getenv("AGLV_PERF_CURRENT_BINARY")
 	if baseline == "" || current == "" {
-		t.Fatal("both BV_PERF_BASELINE_BINARY and BV_PERF_CURRENT_BINARY are required")
+		t.Fatal("both AGLV_PERF_BASELINE_BINARY and AGLV_PERF_CURRENT_BINARY are required")
 	}
 	host, err := os.Hostname()
 	if err != nil {
 		t.Fatal(err)
 	}
 	samples := 200
-	if value := os.Getenv("BV_PERF_CLI_SAMPLES"); value != "" {
+	if value := os.Getenv("AGLV_PERF_CLI_SAMPLES"); value != "" {
 		var err error
 		samples, err = strconv.Atoi(value)
 		if err != nil || samples < 200 {
-			t.Fatal("BV_PERF_CLI_SAMPLES must be at least 200; p99 is descriptive")
+			t.Fatal("AGLV_PERF_CLI_SAMPLES must be at least 200; p99 is descriptive")
 		}
 	}
 	for _, kind := range testutil.PerformanceWorkloadNames() {

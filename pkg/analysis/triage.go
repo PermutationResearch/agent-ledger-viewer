@@ -8,9 +8,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Dicklesworthstone/beads_viewer/pkg/correlation"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/metrics"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/model"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/correlation"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/metrics"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/model"
 )
 
 func isClosedLikeStatus(status model.Status) bool {
@@ -20,12 +20,12 @@ func isClosedLikeStatus(status model.Status) bool {
 // isActionableStatus is the single status gate behind every "ready work"
 // surface (GetActionableIssues / actionable_count, quick_wins, top_picks,
 // --robot-next, and the action hints on recommendations). It mirrors the
-// status rule `br ready` applies: only an issue whose status is exactly
+// status rule `agl ready` applies: only an issue whose status is exactly
 // "open" is ready work. Every parked status — blocked, deferred, draft,
 // pinned, hooked, review, and any custom status a project defines — is
 // excluded (issue #199), as are the closed-like statuses.
 //
-// The one deliberate difference from `br ready` is in_progress: `br ready`
+// The one deliberate difference from `agl ready` is in_progress: `agl ready`
 // hides it because it is already claimed, while bv keeps it in the actionable
 // set because it is live work (health counts, blockers_to_clear and the
 // "Continue work" recommendations all rely on that). The claimable surfaces
@@ -101,7 +101,7 @@ type QuickRef struct {
 	// an actionable status (open or in_progress; see isActionableStatus),
 	// no open blocking dependencies, and no future defer_until. Parked
 	// statuses (blocked/deferred/draft/pinned/hooked/review/custom) are not
-	// counted, matching `br ready` (issue #199).
+	// counted, matching `agl ready` (issue #199).
 	ActionableCount int `json:"actionable_count"`
 	// BlockedCount counts issues whose status is exactly "blocked"
 	// (== by_status["blocked"]). For the broader readiness complement, see
@@ -408,7 +408,7 @@ type CommandHelpers struct {
 	ShowTop       string `json:"show_top"`       // Read-only inspection of that same live route
 	ListReady     string `json:"list_ready"`     // Empty when no unique tracker route is established
 	ListBlocked   string `json:"list_blocked"`   // Empty when no unique tracker route is established
-	RefreshTriage string `json:"refresh_triage"` // bv --robot-triage
+	RefreshTriage string `json:"refresh_triage"` // aglv --robot-triage
 }
 
 // ComputeTriage generates a unified triage result from issues
@@ -459,7 +459,7 @@ type TriageOptions struct {
 	//
 	// Beads labels are free-form, so there is no canonical not-ready label to
 	// hardcode; this defaults empty (zero behavior change unless opted in via
-	// --robot-not-ready-labels or BV_ROBOT_NOT_READY_LABELS). It complements the
+	// --robot-not-ready-labels or AGLV_ROBOT_NOT_READY_LABELS). It complements the
 	// existing not-ready *status* path (draft/deferred/review are already
 	// excluded because claimability requires status=="open"); this covers
 	// workflows that keep a bead open to stay visible but signal not-ready with
@@ -694,7 +694,7 @@ func ComputeTriageFromAnalyzer(analyzer *Analyzer, stats *GraphStats, issues []m
 	// Top picks need to search the *full* scored set, not the
 	// length-capped recommendations slice — otherwise, when the top
 	// opts.TopN scored items happen to all be blocked, buildTopPicks
-	// filters them out and returns an empty list. `bv --robot-next`
+	// filters them out and returns an empty list. `aglv --robot-next`
 	// then reports "no actionable work" even though plenty exists
 	// further down the score list (issue #146 / PR #147).
 	//
@@ -1404,7 +1404,7 @@ func buildTopPicks(recommendations []Recommendation, limit int, now time.Time, n
 //
 // A bead is claimable iff it is open, not an epic, unassigned, has no open
 // blockers, is not scheduler-deferred past now (issue #191: a future
-// defer_until withholds it exactly as `br ready` does), (issue #173) carries
+// defer_until withholds it exactly as `agl ready` does), (issue #173) carries
 // none of the opt-in not-ready labels, and (for parity with the Rust viewer's
 // #17 fix) is not a parent that still has open child work. The parent check is
 // type-agnostic, so it also withholds a non-epic parent with open children —
@@ -1501,7 +1501,7 @@ func buildScopedGraphHealth(stats *GraphStats, analyzer *Analyzer) GraphHealth {
 
 // buildCommands constructs helper commands, handling empty topID gracefully
 func buildCommands(actions model.IssueActions) CommandHelpers {
-	commands := CommandHelpers{RefreshTriage: "bv --robot-triage"}
+	commands := CommandHelpers{RefreshTriage: "aglv --robot-triage"}
 	if actions.Show != nil {
 		commands.ShowTop = actions.Show.Shell
 	}

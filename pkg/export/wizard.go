@@ -19,7 +19,7 @@ import (
 	"github.com/charmbracelet/huh"
 	"golang.org/x/term"
 
-	"github.com/Dicklesworthstone/beads_viewer/internal/env"
+	"github.com/PermutationResearch/agent-ledger-viewer/internal/env"
 )
 
 // WizardConfig holds configuration for the deployment wizard.
@@ -274,7 +274,7 @@ func (w *Wizard) Run() (*WizardResult, error) {
 		}
 	}
 
-	// Check for saved configuration first (unless BV_NO_SAVED_CONFIG is set)
+	// Check for saved configuration first (unless AGLV_NO_SAVED_CONFIG is set)
 	skipSaved := strings.TrimSpace(env.NoSavedConfig.Get()) != ""
 	var savedConfig *WizardConfig
 	var err error
@@ -343,7 +343,7 @@ func (w *Wizard) GetConfig() *WizardConfig {
 func (w *Wizard) printBanner() {
 	fmt.Println("")
 	fmt.Println("╔══════════════════════════════════════════════════════════════════╗")
-	fmt.Println("║           bv → Static Site Deployment Wizard                     ║")
+	fmt.Println("║           aglv → Static Site Deployment Wizard                     ║")
 	fmt.Println("╠══════════════════════════════════════════════════════════════════╣")
 	fmt.Println("║  This wizard will:                                               ║")
 	fmt.Println("║    1. Export your issues to a static HTML bundle                 ║")
@@ -598,7 +598,7 @@ func (w *Wizard) collectGitHubConfig() error {
 	// Suggest repo name using bundle path, enclosing project root of beadsPath, or cwd
 	suggestedName := SuggestRepoName(w.suggestedTargetSourcePath())
 	if isEmptyPathBase(suggestedName) {
-		suggestedName = "beads-viewer-pages"
+		suggestedName = "agent-ledger-viewer-pages"
 	} else if !strings.HasSuffix(suggestedName, "-pages") {
 		suggestedName = suggestedName + "-pages"
 	}
@@ -643,7 +643,7 @@ func (w *Wizard) collectCloudflareConfig() error {
 	// Suggest project name based on bundle path, enclosing project root of beadsPath, or cwd
 	suggestedName := SuggestProjectName(w.suggestedTargetSourcePath())
 	if suggestedName == "" {
-		suggestedName = "beads-viewer-pages"
+		suggestedName = "agent-ledger-viewer-pages"
 	}
 
 	projectName := suggestedName
@@ -1115,7 +1115,7 @@ func (w *Wizard) PrintSuccess(result *WizardResult) {
 		lines = append(lines, "Bundle: "+result.BundlePath)
 		lines = append(lines, "")
 		lines = append(lines, "To preview:")
-		lines = append(lines, "  bv --preview-pages "+result.BundlePath)
+		lines = append(lines, "  aglv --preview-pages "+result.BundlePath)
 	}
 
 	// Calculate width: max line length + 4 (for "║  " prefix and " ║" suffix)

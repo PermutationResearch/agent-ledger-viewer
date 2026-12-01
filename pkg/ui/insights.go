@@ -5,8 +5,8 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/Dicklesworthstone/beads_viewer/pkg/analysis"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/model"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/analysis"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/model"
 
 	"github.com/charmbracelet/bubbles/viewport"
 	"github.com/charmbracelet/lipgloss"
@@ -1486,7 +1486,7 @@ func (m *InsightsModel) renderPriorityPanel(width, height int, t Theme) string {
 		emptyStyle := t.Renderer.NewStyle().
 			Foreground(t.Subtext).
 			Italic(true)
-		lines = append(lines, emptyStyle.Render("No priority recommendations available. Run 'bv --robot-triage' to generate."))
+		lines = append(lines, emptyStyle.Render("No priority recommendations available. Run 'aglv --robot-triage' to generate."))
 		return panelStyle.Render(fitPanelBody(lines, width, height))
 	}
 
@@ -1757,7 +1757,7 @@ func (m *InsightsModel) renderHeatmapPanel(width, height int, t Theme) string {
 		emptyStyle := t.Renderer.NewStyle().
 			Foreground(t.Subtext).
 			Italic(true)
-		sb.WriteString(strings.TrimRight(emptyStyle.Render("No data available. Run 'bv --robot-triage' to generate."), "\n\r"))
+		sb.WriteString(strings.TrimRight(emptyStyle.Render("No data available. Run 'aglv --robot-triage' to generate."), "\n\r"))
 		return panelStyle.Render(fitPanelBody([]string{sb.String()}, width, height))
 	}
 
@@ -2133,7 +2133,7 @@ func (m *InsightsModel) buildDetailMarkdown(selectedID string) string {
 		meta("Deferred Until", issue.DeferUntil.Format("2006-01-02"))
 	}
 	// External reference (e.g. a linked spec/report path or JIRA ticket).
-	// `br show` surfaces this as a "Ref:" line; mirror it here so the link is
+	// `agl show` surfaces this as a "Ref:" line; mirror it here so the link is
 	// visible in the TUI instead of forcing it into the description (#172).
 	if issue.ExternalRef != nil && *issue.ExternalRef != "" {
 		meta("External Ref", fmt.Sprintf("`%s`", *issue.ExternalRef))

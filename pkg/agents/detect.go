@@ -179,9 +179,9 @@ func checkAgentFile(filePath, fileType string) AgentFileDetection {
 				completeVersion = analysisVersion
 			}
 			if completeVersion <= BlurbVersion && ambiguousFencePreserved && (len(scanBlurbMarkers(markerContent)) > 0 || len(scanBlurbMarkers(analysisView)) > 0) {
-				ambiguityErr = fmt.Errorf("malformed bv agent blurb: ambiguous marker material hidden by preserved legacy fence")
+				ambiguityErr = fmt.Errorf("malformed aglv agent blurb: ambiguous marker material hidden by preserved legacy fence")
 			} else if completeVersion <= BlurbVersion && ambiguousFencePreserved && realLegacyRemovals != analysisLegacyRemovals {
-				ambiguityErr = fmt.Errorf("malformed legacy bv agent blurb: ambiguous fence changes removal count from %d to %d", realLegacyRemovals, analysisLegacyRemovals)
+				ambiguityErr = fmt.Errorf("malformed legacy aglv agent blurb: ambiguous fence changes removal count from %d to %d", realLegacyRemovals, analysisLegacyRemovals)
 			} else if completeVersion <= BlurbVersion && analysisStructureErr != nil && originalStructureErr == nil && structureErr == nil {
 				structureErr = analysisStructureErr
 			}

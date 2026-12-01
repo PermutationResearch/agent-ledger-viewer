@@ -15,7 +15,7 @@ import (
 
 func TestRobotForecast_ScopeIntersections(t *testing.T) {
 	bv := buildBvBinary(t)
-	if control := os.Getenv("BV_FORECAST_TEST_BINARY"); control != "" {
+	if control := os.Getenv("AGLV_FORECAST_TEST_BINARY"); control != "" {
 		bv = control
 	}
 	t.Setenv("SOURCE_DATE_EPOCH", "1788912000")

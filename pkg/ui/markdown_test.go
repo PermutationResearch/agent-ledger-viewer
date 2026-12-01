@@ -25,7 +25,7 @@ import (
 	"github.com/yuin/goldmark/ast"
 	"github.com/yuin/goldmark/text"
 
-	"github.com/Dicklesworthstone/beads_viewer/pkg/testutil"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/testutil"
 )
 
 func TestMarkdownPaddingSingleRuneWidths(t *testing.T) {

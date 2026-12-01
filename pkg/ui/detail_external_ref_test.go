@@ -4,12 +4,12 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Dicklesworthstone/beads_viewer/pkg/analysis"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/model"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/analysis"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/model"
 )
 
 // TestBuildDetailMarkdownShowsExternalRef verifies the detail panel surfaces a
-// populated external_ref (issue #172), mirroring `br show`'s "Ref:" line.
+// populated external_ref (issue #172), mirroring `agl show`'s "Ref:" line.
 func TestBuildDetailMarkdownShowsExternalRef(t *testing.T) {
 	ref := "docs/specs/foo.md"
 	issues := []model.Issue{

@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Dicklesworthstone/beads_viewer/pkg/model"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/model"
 	"gonum.org/v1/gonum/graph/simple"
 )
 
@@ -125,7 +125,7 @@ func TestAnalyzerAnalyzeAsync_ReusesStatsWhenGraphUnchanged(t *testing.T) {
 }
 
 func TestAnalyzerIncrementalCacheRejectsCanceledPhase2AndRetriesLive(t *testing.T) {
-	t.Setenv("BV_ROBOT", "0")
+	t.Setenv("AGLV_ROBOT", "0")
 
 	issues := []model.Issue{
 		{
@@ -177,7 +177,7 @@ func TestAnalyzerIncrementalCacheRejectsCanceledPhase2AndRetriesLive(t *testing.
 }
 
 func TestAnalyzerAnalyzeAsyncAcceptsNilContext(t *testing.T) {
-	t.Setenv("BV_ROBOT", "0")
+	t.Setenv("AGLV_ROBOT", "0")
 
 	issues := []model.Issue{
 		{
@@ -238,7 +238,7 @@ func TestAnalyzerAnalyzeAsync_DoesNotReuseStatsWhenGraphChanges(t *testing.T) {
 }
 
 func TestAnalyzerAnalyzeAsyncWithConfig_DisableCacheForcesFreshAnalysis(t *testing.T) {
-	t.Setenv("BV_ROBOT", "0")
+	t.Setenv("AGLV_ROBOT", "0")
 
 	const dependentID = "disable-cache-dependent"
 	issues := []model.Issue{
@@ -288,7 +288,7 @@ func TestAnalyzerAnalyzeAsyncWithConfig_DisableCacheForcesFreshAnalysis(t *testi
 }
 
 func TestAnalyzerRunToCompletionIgnoresMetricTimeoutRaces(t *testing.T) {
-	t.Setenv("BV_ROBOT", "1")
+	t.Setenv("AGLV_ROBOT", "1")
 	t.Setenv(EnvSourceDateEpoch, "1234567890")
 	t.Setenv(EnvSkipPhase2, "")
 	t.Setenv(EnvPhase2TimeoutSeconds, "")
@@ -374,7 +374,7 @@ func TestAnalyzerRunToCompletionIgnoresMetricTimeoutRaces(t *testing.T) {
 }
 
 func TestAnalyzerRunToCompletionIsIndependentOfIssueAndDependencyOrder(t *testing.T) {
-	t.Setenv("BV_ROBOT", "1")
+	t.Setenv("AGLV_ROBOT", "1")
 	t.Setenv(EnvSourceDateEpoch, "1234567890")
 	t.Setenv(EnvSkipPhase2, "")
 	t.Setenv(EnvPhase2TimeoutSeconds, "")

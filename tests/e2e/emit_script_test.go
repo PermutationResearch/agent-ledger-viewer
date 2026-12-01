@@ -144,9 +144,9 @@ func TestEmitScript_FiveSurfaceReadinessEquivalenceAndReadmeExamples(t *testing.
 		cmd := exec.Command(bv, args...)
 		cmd.Dir = env
 		cmd.Env = append(os.Environ(),
-			"BV_NO_BROWSER=1",
-			"BV_TEST_MODE=1",
-			"BV_NO_SAVED_CONFIG=1",
+			"AGLV_NO_BROWSER=1",
+			"AGLV_TEST_MODE=1",
+			"AGLV_NO_SAVED_CONFIG=1",
 			"SOURCE_DATE_EPOCH=1788264000",
 		)
 		out, err := cmd.CombinedOutput()
@@ -303,7 +303,7 @@ func TestEmitScript_FiveSurfaceReadinessEquivalenceAndReadmeExamples(t *testing.
 	var readmeBashExamples []string
 	for _, line := range strings.Split(readme, "\n") {
 		trimmed := strings.TrimSpace(line)
-		if strings.HasPrefix(trimmed, "bv ") && strings.Contains(trimmed, "--emit-script") && !strings.Contains(trimmed, "--script-format=") {
+		if strings.HasPrefix(trimmed, "aglv ") && strings.Contains(trimmed, "--emit-script") && !strings.Contains(trimmed, "--script-format=") {
 			readmeBashExamples = append(readmeBashExamples, trimmed)
 		}
 	}
@@ -312,7 +312,7 @@ func TestEmitScript_FiveSurfaceReadinessEquivalenceAndReadmeExamples(t *testing.
 	}
 	for _, example := range readmeBashExamples {
 		argPart := strings.TrimSpace(strings.Split(example, ">")[0])
-		fields := strings.Fields(strings.TrimPrefix(argPart, "bv "))
+		fields := strings.Fields(strings.TrimPrefix(argPart, "aglv "))
 		emitted := runBV(fields...)
 		if !bytes.HasPrefix(emitted, []byte("#!/usr/bin/env bash\n")) {
 			t.Fatalf("README example %q did not emit bash shebang:\n%s", example, emitted)

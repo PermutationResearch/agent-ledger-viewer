@@ -14,8 +14,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Dicklesworthstone/beads_viewer/pkg/analysis"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/model"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/analysis"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/model"
 )
 
 // The envelope hashes the visible dataset after --repo, but before --label
@@ -425,7 +425,7 @@ func TestRobotSourceAuthorityJSONLAccountingAndWarningBound(t *testing.T) {
 	if err := os.WriteFile(path, []byte(corrupt), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	partial := runAuthorityFixture(t, bv, root, []string{"BV_MAX_LINE_SIZE_MB=1"}, "--robot-next")
+	partial := runAuthorityFixture(t, bv, root, []string{"AGLV_MAX_LINE_SIZE_MB=1"}, "--robot-next")
 	authority, ok := partial["source_authority"].(map[string]any)
 	if !ok {
 		t.Fatalf("missing authority: %+v", partial)

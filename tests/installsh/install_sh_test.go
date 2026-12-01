@@ -16,11 +16,11 @@ import (
 const releaseJSON = `{
   "tag_name": "v9.9.9",
   "assets": [
-    {"name": "bv_9.9.9_linux_amd64.tar.gz", "browser_download_url": ""},
-    {"name": "bv_9.9.9_linux_amd64.tar.gz.sbom.json", "browser_download_url": "https://example.test/sbom"},
-    {"name": "bv_9.9.9_linux_amd64.tar.gz", "browser_download_url": "https://example.test/linux_amd64.tar.gz"},
-    {"name": "bv_9.9.9_windows_amd64.zip", "browser_download_url": "https://example.test/windows_amd64.zip"},
-    {"name": "bv_9.9.9_darwinarm64.tar.gz", "browser_download_url": "https://example.test/darwinarm64.tar.gz"},
+    {"name": "aglv_9.9.9_linux_amd64.tar.gz", "browser_download_url": ""},
+    {"name": "aglv_9.9.9_linux_amd64.tar.gz.sbom.json", "browser_download_url": "https://example.test/sbom"},
+    {"name": "aglv_9.9.9_linux_amd64.tar.gz", "browser_download_url": "https://example.test/linux_amd64.tar.gz"},
+    {"name": "aglv_9.9.9_windows_amd64.zip", "browser_download_url": "https://example.test/windows_amd64.zip"},
+    {"name": "aglv_9.9.9_darwinarm64.tar.gz", "browser_download_url": "https://example.test/darwinarm64.tar.gz"},
     {"name": "checksums.txt", "browser_download_url": "https://example.test/checksums.txt"}
   ]
 }`
@@ -111,10 +111,10 @@ func TestSelectReleaseAssetBackendsAgree(t *testing.T) {
 		code     int
 	}{
 		// Skips the same-named asset with an empty URL and the .sbom.json.
-		{"linux_amd64", "v9.9.9\nhttps://example.test/linux_amd64.tar.gz\nbv_9.9.9_linux_amd64.tar.gz\n", 0},
-		{"windows_amd64", "v9.9.9\nhttps://example.test/windows_amd64.zip\nbv_9.9.9_windows_amd64.zip\n", 0},
+		{"linux_amd64", "v9.9.9\nhttps://example.test/linux_amd64.tar.gz\naglv_9.9.9_linux_amd64.tar.gz\n", 0},
+		{"windows_amd64", "v9.9.9\nhttps://example.test/windows_amd64.zip\naglv_9.9.9_windows_amd64.zip\n", 0},
 		// Underscore-insensitive fallback.
-		{"darwin_arm64", "v9.9.9\nhttps://example.test/darwinarm64.tar.gz\nbv_9.9.9_darwinarm64.tar.gz\n", 0},
+		{"darwin_arm64", "v9.9.9\nhttps://example.test/darwinarm64.tar.gz\naglv_9.9.9_darwinarm64.tar.gz\n", 0},
 		{"freebsd_amd64", "v9.9.9\n\n\n", 1},
 	}
 	for name, setup := range backends(t) {
@@ -374,7 +374,7 @@ func TestSourceInstallTarballFallbackStampsSourceVersion(t *testing.T) {
 			}
 		}
 		hostGoVer := strings.TrimPrefix(runtime.Version(), "go")
-		goMod := "module github.com/Dicklesworthstone/beads_viewer\n\ngo " + hostGoVer + "\n"
+		goMod := "module github.com/PermutationResearch/agent-ledger-viewer\n\ngo " + hostGoVer + "\n"
 		if err := os.WriteFile(filepath.Join(fixturePkg, "go.mod"), []byte(goMod), 0o600); err != nil {
 			t.Fatal(err)
 		}
@@ -385,7 +385,7 @@ func TestSourceInstallTarballFallbackStampsSourceVersion(t *testing.T) {
 
 import (
 	"fmt"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/version"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/version"
 )
 
 func main() {
@@ -424,7 +424,7 @@ download_file() {
 		dir := t.TempDir()
 		buildDir := filepath.Join(dir, "build")
 		installDir := filepath.Join(dir, "install")
-		fixturePkg := filepath.Join(buildDir, "srcpkg", "beads_viewer-0.25.0")
+		fixturePkg := filepath.Join(buildDir, "srcpkg", "agent-ledger-viewer-0.25.0")
 		for _, p := range []string{
 			filepath.Join(fixturePkg, "pkg", "version"),
 			filepath.Join(fixturePkg, "cmd", "bv"),
@@ -435,7 +435,7 @@ download_file() {
 			}
 		}
 		hostGoVer := strings.TrimPrefix(runtime.Version(), "go")
-		goMod := "module github.com/Dicklesworthstone/beads_viewer\n\ngo " + hostGoVer + "\n"
+		goMod := "module github.com/PermutationResearch/agent-ledger-viewer\n\ngo " + hostGoVer + "\n"
 		if err := os.WriteFile(filepath.Join(fixturePkg, "go.mod"), []byte(goMod), 0o600); err != nil {
 			t.Fatal(err)
 		}
@@ -446,7 +446,7 @@ download_file() {
 
 import (
 	"fmt"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/version"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/version"
 )
 
 func main() {
@@ -461,7 +461,7 @@ ensure_go() { printf '1.26.11'; }
 make_tmp_dir() { printf '%s\n' "$BUILD_FIXTURE"; }
 git() { return 1; }
 download_file() {
-    tar -czf "$2" -C "$BUILD_FIXTURE/srcpkg" beads_viewer-0.25.0
+    tar -czf "$2" -C "$BUILD_FIXTURE/srcpkg" agent-ledger-viewer-0.25.0
 }`
 		out, stderr, code := runInstallFunc(t, []string{
 			"BUILD_FIXTURE=" + buildDir,
@@ -694,7 +694,7 @@ wget() {
 	// Planted negative: calling the real resolve_go_bin when ONLY stale go1.21.0 is reachable fails closed.
 	out, stderr, negCode := runInstallFunc(t, []string{
 		"PATH=" + staleBin + ":" + toolBin,
-		"BV_GO_FALLBACK_BINS=",
+		"AGLV_GO_FALLBACK_BINS=",
 	}, "", `resolve_go_bin`, "")
 	if negCode == 0 {
 		t.Fatalf("expected real resolve_go_bin to reject stale go1.21.0, got out=%q stderr=%s", out, stderr)
@@ -702,40 +702,40 @@ wget() {
 	// Positive: when staleBin precedes freshBin in PATH, real resolve_go_bin skips staleGo and returns freshGo.
 	out, stderr, code = runInstallFunc(t, []string{
 		"PATH=" + staleBin + ":" + freshBin + ":" + toolBin,
-		"BV_GO_FALLBACK_BINS=",
+		"AGLV_GO_FALLBACK_BINS=",
 	}, "", `resolve_go_bin`, "")
 	if code != 0 || strings.TrimSpace(out) != freshGo {
 		t.Fatalf("expected real resolve_go_bin=%q with staleBin first in PATH, got exit=%d out=%q stderr=%s", freshGo, code, out, stderr)
 	}
 
-	// 3. Real ensure_go -> real resolve_go_bin selects freshGo (when staleGo is first in PATH or in BV_GO_FALLBACK_BINS) without calling brew/pkg.
+	// 3. Real ensure_go -> real resolve_go_bin selects freshGo (when staleGo is first in PATH or in AGLV_GO_FALLBACK_BINS) without calling brew/pkg.
 	ensureSetup := `
 brew() { echo "UNEXPECTED_BREW" >&2; return 99; }
 install_go_from_pkg() { echo "UNEXPECTED_PKG" >&2; return 99; }`
 	out, stderr, code = runInstallFunc(t, []string{
 		"PATH=" + staleBin + ":" + freshBin + ":" + toolBin,
-		"BV_GO_FALLBACK_BINS=",
+		"AGLV_GO_FALLBACK_BINS=",
 	}, ensureSetup, `ensure_go`, "")
 	if code != 0 || strings.TrimSpace(out) != "1.26.11" || strings.Contains(stderr, "UNEXPECTED_") {
 		t.Fatalf("expected real ensure_go=1.26.11 via real resolve_go_bin without brew/pkg, got exit=%d out=%q stderr=%s", code, out, stderr)
 	}
 	out, stderr, code = runInstallFunc(t, []string{
 		"PATH=" + staleBin + ":" + toolBin,
-		"BV_GO_FALLBACK_BINS=" + freshGo,
+		"AGLV_GO_FALLBACK_BINS=" + freshGo,
 	}, ensureSetup, `ensure_go`, "")
 	if code != 0 || strings.TrimSpace(out) != "1.26.11" || strings.Contains(stderr, "UNEXPECTED_") {
-		t.Fatalf("expected real ensure_go=1.26.11 via BV_GO_FALLBACK_BINS without brew/pkg, got exit=%d out=%q stderr=%s", code, out, stderr)
+		t.Fatalf("expected real ensure_go=1.26.11 via AGLV_GO_FALLBACK_BINS without brew/pkg, got exit=%d out=%q stderr=%s", code, out, stderr)
 	}
 
-	// 4. try_binary_install scrubs BV_ROBOT, BV_OUTPUT_FORMAT, and TOON_DEFAULT_FORMAT before running --version.
+	// 4. try_binary_install scrubs AGLV_ROBOT, AGLV_OUTPUT_FORMAT, and TOON_DEFAULT_FORMAT before running --version.
 	stageDir := t.TempDir()
 	installDir := t.TempDir()
-	binScript := "#!/bin/sh\nif [ -n \"${BV_ROBOT:-}\" ] || [ -n \"${BV_OUTPUT_FORMAT:-}\" ] || [ -n \"${TOON_DEFAULT_FORMAT:-}\" ]; then\n  printf '{\"tool\":\"bv\",\"version\":\"v0.26.1\"}\\n'\n  exit 0\nfi\nprintf 'bv v0.26.1\\n'\n"
+	binScript := "#!/bin/sh\nif [ -n \"${AGLV_ROBOT:-}\" ] || [ -n \"${AGLV_OUTPUT_FORMAT:-}\" ] || [ -n \"${TOON_DEFAULT_FORMAT:-}\" ]; then\n  printf '{\"tool\":\"bv\",\"version\":\"v0.26.1\"}\\n'\n  exit 0\nfi\nprintf 'bv v0.26.1\\n'\n"
 	binFile := filepath.Join(stageDir, "bv")
 	if err := os.WriteFile(binFile, []byte(binScript), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	archiveFile := filepath.Join(stageDir, "bv_0.26.1_linux_amd64.tar.gz")
+	archiveFile := filepath.Join(stageDir, "aglv_0.26.1_linux_amd64.tar.gz")
 	tarCmd := exec.Command("tar", "-czf", archiveFile, "-C", stageDir, "bv")
 	if tarOut, err := tarCmd.CombinedOutput(); err != nil {
 		t.Fatalf("tar archive: %v\n%s", err, tarOut)
@@ -746,12 +746,12 @@ install_go_from_pkg() { echo "UNEXPECTED_PKG" >&2; return 99; }`
 	}
 	archiveSHA := strings.Fields(string(sumOut))[0]
 	checksumsFile := filepath.Join(stageDir, "checksums.txt")
-	if err := os.WriteFile(checksumsFile, []byte(archiveSHA+"  bv_0.26.1_linux_amd64.tar.gz\n"), 0o644); err != nil {
+	if err := os.WriteFile(checksumsFile, []byte(archiveSHA+"  aglv_0.26.1_linux_amd64.tar.gz\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	binInstallSetup := `
 get_latest_release() {
-    printf '{"tag_name":"v0.26.1","assets":[{"name":"bv_0.26.1_linux_amd64.tar.gz","browser_download_url":"https://example.test/dl/bv_0.26.1_linux_amd64.tar.gz"},{"name":"checksums.txt","browser_download_url":"https://example.test/dl/checksums.txt"}]}\n'
+    printf '{"tag_name":"v0.26.1","assets":[{"name":"aglv_0.26.1_linux_amd64.tar.gz","browser_download_url":"https://example.test/dl/aglv_0.26.1_linux_amd64.tar.gz"},{"name":"checksums.txt","browser_download_url":"https://example.test/dl/checksums.txt"}]}\n'
 }
 download_file() {
     case "$1" in
@@ -763,12 +763,12 @@ download_file() {
 		"INSTALL_DIR=" + installDir,
 		"STAGE_ARCHIVE=" + archiveFile,
 		"STAGE_SUMS=" + checksumsFile,
-		"BV_ROBOT=1",
-		"BV_OUTPUT_FORMAT=json",
+		"AGLV_ROBOT=1",
+		"AGLV_OUTPUT_FORMAT=json",
 		"TOON_DEFAULT_FORMAT=toon",
 	}, binInstallSetup, `try_binary_install linux_amd64`, "")
 	if code != 0 {
-		t.Fatalf("try_binary_install failed under BV_ROBOT=1/BV_OUTPUT_FORMAT=json: exit=%d out=%q stderr=%s", code, out, stderr)
+		t.Fatalf("try_binary_install failed under AGLV_ROBOT=1/AGLV_OUTPUT_FORMAT=json: exit=%d out=%q stderr=%s", code, out, stderr)
 	}
 	if _, err := os.Stat(filepath.Join(installDir, "bv")); err != nil {
 		t.Fatalf("expected installed binary at %s/bv: %v", installDir, err)

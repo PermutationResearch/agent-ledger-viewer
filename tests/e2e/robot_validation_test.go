@@ -17,7 +17,7 @@ func runRobotValidationCommand(t *testing.T, bv, workDir string, args ...string)
 
 	cmd := exec.CommandContext(ctx, bv, args...)
 	cmd.Dir = workDir
-	cmd.Env = append(os.Environ(), "BV_TEST_MODE=1", "BV_NO_BROWSER=1")
+	cmd.Env = append(os.Environ(), "AGLV_TEST_MODE=1", "AGLV_NO_BROWSER=1")
 
 	var stdout, stderr bytes.Buffer
 	cmd.Stdout = &stdout

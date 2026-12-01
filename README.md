@@ -1,7 +1,7 @@
-# Beads Viewer (bv)
+# Agent Ledger Viewer (aglv)
 
-![Release](https://img.shields.io/github/v/release/Dicklesworthstone/beads_viewer?style=for-the-badge&color=bd93f9)
-![Go Version](https://img.shields.io/github/go-mod/go-version/Dicklesworthstone/beads_viewer?style=for-the-badge&color=6272a4)
+![Release](https://img.shields.io/github/v/release/PermutationResearch/agent-ledger-viewer?style=for-the-badge&color=bd93f9)
+![Go Version](https://img.shields.io/github/go-mod/go-version/PermutationResearch/agent-ledger-viewer?style=for-the-badge&color=6272a4)
 ![License](https://img.shields.io/badge/License-MIT%2BOpenAI%2FAnthropic%20Rider-blue-the-badge)
 
 > **The elegant, keyboard-driven terminal interface for the [Beads](https://github.com/steveyegge/beads) issue tracker.**
@@ -56,13 +56,13 @@ a specific release such as `v0.28.0`, use a verified release archive below. See 
 
 ### Alternative: Direct Download
 
-Pick the archive for your platform from the [latest release page](https://github.com/Dicklesworthstone/beads_viewer/releases/latest). Archives are named `bv_<version>_<os>_<arch>.tar.gz` (`.zip` on Windows), for example `bv_0.28.0_linux_amd64.tar.gz`, `bv_0.28.0_darwin_arm64.tar.gz`, `bv_0.28.0_windows_amd64.zip`, so a downloaded file always says which release it came from. Every release also ships `checksums.txt`; verify before extracting:
+Pick the archive for your platform from the [latest release page](https://github.com/PermutationResearch/agent-ledger-viewer/releases/latest). Archives are named `bv_<version>_<os>_<arch>.tar.gz` (`.zip` on Windows), for example `aglv_0.28.0_linux_amd64.tar.gz`, `aglv_0.28.0_darwin_arm64.tar.gz`, `aglv_0.28.0_windows_amd64.zip`, so a downloaded file always says which release it came from. Every release also ships `checksums.txt`; verify before extracting:
 
 ```bash
 sha256sum -c --ignore-missing checksums.txt
 ```
 
-Releases up to v0.22.0 used unversioned names (`bv_linux_amd64.tar.gz`); `bv --update` and `install.sh` accept both forms.
+Releases up to v0.22.0 used unversioned names (`aglv_linux_amd64.tar.gz`); `aglv --update` and `install.sh` accept both forms.
 
 ### Alternative: Install Script
 
@@ -70,18 +70,18 @@ Releases up to v0.22.0 used unversioned names (`bv_linux_amd64.tar.gz`); `bv --u
 Prefer Homebrew, Scoop, or a checksum-verified release archive above. If you do pipe the script, pin it to a commit you have read instead of the moving `main` branch:
 
 ```bash
-# Pinned to a reviewed commit; read it first: https://github.com/Dicklesworthstone/beads_viewer/blob/9f7d0b703d845f2c050e6fdcd68887414e2b1a3f/install.sh
-curl -fsSL "https://raw.githubusercontent.com/Dicklesworthstone/beads_viewer/9f7d0b703d845f2c050e6fdcd68887414e2b1a3f/install.sh" | bash
+# Pinned to a reviewed commit; read it first: https://github.com/PermutationResearch/agent-ledger-viewer/blob/9f7d0b703d845f2c050e6fdcd68887414e2b1a3f/install.sh
+curl -fsSL "https://raw.githubusercontent.com/PermutationResearch/agent-ledger-viewer/9f7d0b703d845f2c050e6fdcd68887414e2b1a3f/install.sh" | bash
 ```
 
 > **Warning:** `curl ... | bash` runs whatever the URL serves at that moment. The pinned form above cannot change under you; the `main` form can. `install.sh` downloads the release archive for your platform, verifies it against the release `checksums.txt`, and refuses to install on a mismatch.
 
 **Windows (PowerShell):**
 ```powershell
-# Pinned to a reviewed commit; read it first: https://github.com/Dicklesworthstone/beads_viewer/blob/9f7d0b703d845f2c050e6fdcd68887414e2b1a3f/install.ps1
-irm "https://raw.githubusercontent.com/Dicklesworthstone/beads_viewer/9f7d0b703d845f2c050e6fdcd68887414e2b1a3f/install.ps1" | iex
+# Pinned to a reviewed commit; read it first: https://github.com/PermutationResearch/agent-ledger-viewer/blob/9f7d0b703d845f2c050e6fdcd68887414e2b1a3f/install.ps1
+irm "https://raw.githubusercontent.com/PermutationResearch/agent-ledger-viewer/9f7d0b703d845f2c050e6fdcd68887414e2b1a3f/install.ps1" | iex
 ```
-> **Note:** The pinned installer above downloads the Windows release zip, verifies it against the release `checksums.txt` with `Get-FileHash`, and refuses anything that does not verify; no Go toolchain is needed. Pass `-Version v0.28.0` to pin a release or `-InstallDir` to choose the folder (default `%LOCALAPPDATA%\Programs\bv`). Scoop installs the archive selected by its manifest. For best display, use Windows Terminal with a [Nerd Font](https://www.nerdfonts.com/).
+> **Note:** The pinned installer above downloads the Windows release zip, verifies it against the release `checksums.txt` with `Get-FileHash`, and refuses anything that does not verify; no Go toolchain is needed. Pass `-Version v0.28.0` to pin a release or `-InstallDir` to choose the folder (default `%LOCALAPPDATA%\Programs\aglv`). Scoop installs the archive selected by its manifest. For best display, use Windows Terminal with a [Nerd Font](https://www.nerdfonts.com/).
 
 For a source build, use `install.ps1` from this checkout (requires Git and Go 1.26.11+):
 
@@ -97,9 +97,9 @@ Vendoring covers the Go module dependencies, not the compiler. The source instal
 
 ## Beads Data Sources (`.beads/beads.db` and JSONL)
 
-`bv` reads Beads state directly from `.beads/`, auto-discovering WAL-aware `.beads/beads.db` SQLite databases alongside `.beads/issues.jsonl` (and legacy `.beads/beads.jsonl`).
+`aglv` reads Beads state directly from `.beads/`, auto-discovering WAL-aware `.beads/beads.db` SQLite databases alongside `.beads/issues.jsonl` (and legacy `.beads/beads.jsonl`).
 
-**Rust (`br`) users** — `bv` reads `.beads/beads.db` (including uncommitted WAL frames) directly; run `br sync --flush-only` before committing so `.beads/issues.jsonl` stays synchronized in Git.
+**Rust (`agl`) users** — `aglv` reads `.beads/beads.db` (including uncommitted WAL frames) directly; run `agl sync --flush-only` before committing so `.beads/issues.jsonl` stays synchronized in Git.
 
 **Go (`bd`) users** — run:
 
@@ -107,13 +107,13 @@ Vendoring covers the Go module dependencies, not the compiler. The source instal
 bd export -o .beads/issues.jsonl
 ```
 
-When loading a detected `bd`/Dolt workspace, `bv` refreshes the compatibility
+When loading a detected `bd`/Dolt workspace, `aglv` refreshes the compatibility
 export automatically. The exporter has a bounded runtime and diagnostic capture.
 Its output is staged separately and published only after successful execution
 and JSONL validation, so a failed or incomplete refresh preserves the previous
 snapshot. Empty exports and mixed issue/non-issue `bd` records remain supported.
 
-If a refresh fails, `bv` can still display the previous export, but reports its
+If a refresh fails, `aglv` can still display the previous export, but reports its
 source as stale and withholds actionable claims. Without a previous export,
 loading fails with guidance to run `bd export` explicitly. Running that command
 after mutations also refreshes an already open viewer's watched JSONL file.
@@ -122,23 +122,23 @@ after mutations also refreshes an already open viewer's watched JSONL file.
 
 ## 🤖 Agent Quickstart (Robot Mode)
 
-⚠️ **Never run bare `bv` in an agent context** — it launches the interactive TUI. Always use `--robot-*`.
+⚠️ **Never run bare `aglv` in an agent context** — it launches the interactive TUI. Always use `--robot-*`.
 
 ```bash
 # 1) Start with triage (single-call mega-command)
-bv --robot-triage
+aglv --robot-triage
 
 # 2) Minimal mode: just the top pick + claim command
-bv --robot-next
+aglv --robot-next
 
 # 3) TOON output: smaller only for wide tabular payloads (--robot-graph); larger
 #    for nested ones such as --robot-triage. Check with --stats before adopting.
-bv --robot-graph --format toon
-bv --robot-triage --format toon --stats
-export BV_OUTPUT_FORMAT=toon
+aglv --robot-graph --format toon
+aglv --robot-triage --format toon --stats
+export AGLV_OUTPUT_FORMAT=toon
 
 # 4) Full robot help
-bv --robot-help
+aglv --robot-help
 ```
 
 **Output conventions**
@@ -146,11 +146,11 @@ bv --robot-help
 - stderr = diagnostics
 - exit 0 = success
 
-TOON uses an external `toon_rust` encoder. Discovery honors `TOON_TRU_BIN` or `TOON_BIN`, then looks for `tru` or `toon` on PATH and the library's known fallback paths; candidates are validated as `toon_rust`. If none is available, `bv` warns on stderr and emits JSON. A successful fallback is not evidence that TOON encoding ran. Keep the format set to JSON when copying the jq examples below.
+TOON uses an external `toon_rust` encoder. Discovery honors `TOON_TRU_BIN` or `TOON_BIN`, then looks for `tru` or `toon` on PATH and the library's known fallback paths; candidates are validated as `toon_rust`. If none is available, `aglv` warns on stderr and emits JSON. A successful fallback is not evidence that TOON encoding ran. Keep the format set to JSON when copying the jq examples below.
 
 ## 💡 TL;DR
 
-`bv` is a high-performance **Terminal User Interface (TUI)** for browsing and managing tasks in projects that use the **Beads** issue tracking system. 
+`aglv` is a high-performance **Terminal User Interface (TUI)** for browsing and managing tasks in projects that use the **Beads** issue tracking system. 
 
 **Why you'd care:**
 *   **Local browsing:** Browse thousands of issues without a network round trip. Response time depends on the graph, selected view, and host.
@@ -162,7 +162,7 @@ TOON uses an external `toon_rust` encoder. Discovery honors `TOON_TRU_BIN` or `T
 
 ## 📖 The Core Experience
 
-At its heart, `bv` is about **viewing your work nicely**.
+At its heart, `aglv` is about **viewing your work nicely**.
 
 ### ⚡ Fast, Fluid Browsing
 Browse your issue backlog in the terminal using standard Vim keys (`j`/`k`). Startup and navigation time depend on the workload; measured limits are described under Performance.
@@ -172,7 +172,7 @@ Browse your issue backlog in the terminal using standard Vim keys (`j`/`k`). Sta
 *   **Live Reload:** Watches the active Beads JSONL or SQLite source and refreshes lists, details, and insights automatically. SQLite updates are detected even while committed changes remain in its write-ahead log (WAL).
 
 ### 🔎 Rich Context
-Don't just read the title. `bv` gives you the full picture:
+Don't just read the title. `aglv` gives you the full picture:
 *   **Comments & History:** Scroll through the full conversation history of any task.
 *   **Metadata:** Instantly see Assignees, Labels, Priority badges, and creation dates.
 *   **Search:** Fuzzy list filtering (`/`) matches the title, ID, status, issue type, assignee, labels and repo prefix, whether or not the current terminal width displays them. CLI keyword search (`--search`) also indexes descriptions and can combine text scores with graph metrics.
@@ -187,20 +187,20 @@ Don't just read the title. `bv` gives you the full picture:
 
 ### 🛠️ Quick Actions
 *   **Export:** Press `x` to export all issues to a timestamped Markdown file with Mermaid diagrams (`E` opens the tree view).
-*   **Graph Export (CLI):** `bv --robot-graph` outputs the dependency graph as JSON, DOT (Graphviz), or Mermaid format. Use `--graph-format=dot` for rendering with Graphviz, or `--graph-root=ID --graph-depth=3` to extract focused subgraphs.
+*   **Graph Export (CLI):** `aglv --robot-graph` outputs the dependency graph as JSON, DOT (Graphviz), or Mermaid format. Use `--graph-format=dot` for rendering with Graphviz, or `--graph-root=ID --graph-depth=3` to extract focused subgraphs.
 *   **Copy:** Press `C` to copy the selected issue as formatted Markdown to your clipboard.
 *   **Edit:** Press `O` to open the loaded source in a GUI editor, or edit the focused issue's frontmatter in a terminal editor while the TUI is suspended.
 *   **Time-Travel:** Press `t` to compare against any git revision, or `T` for quick HEAD~5 comparison. Combined with History view (`h`), you can navigate to any commit and see exactly what changed.
 
-Terminal editor saves require a verified writable `br` or `bd` source. They
+Terminal editor saves require a verified writable `agl` or `bd` source. They
 use the issue's original tracker ID and database, including in workspaces,
 and recheck the source and live issue before writing. Historical, imported,
 and incomplete sources remain read-only. If the source or issue changed while
 you edited, the save is refused and the draft is retained with its path shown.
 This conflict check does not reserve the issue against another concurrent writer.
 
-After a save, `bv` reloads the view. For JSONL-backed views it explicitly
-refreshes the tracker export, even when `br` automatic export is disabled.
+After a save, `aglv` reloads the view. For JSONL-backed views it explicitly
+refreshes the tracker export, even when `agl` automatic export is disabled.
 If export refresh fails after the database write, the status explains that the
 save succeeded but the view is stale, and `Ctrl+R` retries the export. GUI editing
 requires an explicitly loaded live JSONL file; use a terminal `$EDITOR` for
@@ -228,11 +228,11 @@ The project script can read export context directly from its environment. For th
 ```python
 import os
 
-print(f"{os.environ['BV_EXPORT_FORMAT']} export: {os.environ['BV_EXPORT_PATH']}")
-print(f"Issues: {os.environ['BV_ISSUE_COUNT']}; created: {os.environ['BV_TIMESTAMP']}")
+print(f"{os.environ['AGLV_EXPORT_FORMAT']} export: {os.environ['AGLV_EXPORT_PATH']}")
+print(f"Issues: {os.environ['AGLV_ISSUE_COUNT']}; created: {os.environ['AGLV_TIMESTAMP']}")
 ```
 
-Choose the interpreter executable installed on your machine. bv performs **no expansion or shell parsing of `argv`**: `$VAR`, `${VAR}`, `%VAR%`, wildcards, pipes, redirection, and command substitution remain literal argument text. It does not split an argument on spaces. To use shell syntax, keep the existing `command` form; no implicit shell fallback occurs if a direct invocation fails. On Windows, `.bat` and `.cmd` files require `command` mode or an explicitly selected interpreter.
+Choose the interpreter executable installed on your machine. aglv performs **no expansion or shell parsing of `argv`**: `$VAR`, `${VAR}`, `%VAR%`, wildcards, pipes, redirection, and command substitution remain literal argument text. It does not split an argument on spaces. To use shell syntax, keep the existing `command` form; no implicit shell fallback occurs if a direct invocation fails. On Windows, `.bat` and `.cmd` files require `command` mode or an explicitly selected interpreter.
 
 Bare executable names such as `git` are resolved using the invoking user's `PATH`, with Go's `ErrDot` protection against implicit current-directory lookup. A hook's `env: {PATH: ...}` affects the launched program's environment but does not change this initial executable lookup. Explicit relative executable paths such as `./tools/publish` (or `.\tools\publish.exe` on Windows) resolve from the project directory. Windows drive-relative paths such as `C:tool.exe` and root-relative paths such as `\tools\tool.exe` are rejected. The program also runs with the project directory as its working directory.
 
@@ -240,18 +240,18 @@ Review the hooks from the project directory before approving them:
 
 ```bash
 # Inspect only: prints JSON; does not run hooks or export anything.
-bv --hooks-info
+aglv --hooks-info
 
 # After review, replace this placeholder with the complete digest from that output.
-bv --export-md report.md --trust-hooks 'sha256:REVIEWED_64_HEX_DIGEST'
+aglv --export-md report.md --trust-hooks 'sha256:REVIEWED_64_HEX_DIGEST'
 
 # The same approval mechanism works for direct Pages exports and CI.
-bv --export-pages ./bv-pages --trust-hooks 'sha256:REVIEWED_64_HEX_DIGEST'
+aglv --export-pages ./bv-pages --trust-hooks 'sha256:REVIEWED_64_HEX_DIGEST'
 ```
 
 `--hooks-info` shows the canonical project directory, configuration file path, execution platform, exact `command` or `argv` declarations, declared environment values, normalized timeouts and error policies, warnings, the default inherited environment variable names (`inherited_env`), and a `digest`. Environment declarations are shown without expanding values from your process. Review both hook phases and the scripts or programs they invoke. The digest covers the YAML bytes, effective hook configuration, default inherited environment names, execution platform, and trust-policy version. Changes to commands, executables, arguments, execution form, environment declarations, ordering, timeouts, error policies, or even YAML comments invalidate the previous digest.
 
-The current trust policy is **v4**. Digests approved under v1, v2, or v3 are rejected even when the YAML is unchanged. Review the execution forms and the process-lifetime and environment rules below, run `bv --hooks-info` again, and explicitly supply the new digest. Automation that previously relied on custom inherited variables must grant each required source explicitly with `--hook-env`.
+The current trust policy is **v4**. Digests approved under v1, v2, or v3 are rejected even when the YAML is unchanged. Review the execution forms and the process-lifetime and environment rules below, run `aglv --hooks-info` again, and explicitly supply the new digest. Automation that previously relied on custom inherited variables must grant each required source explicitly with `--hook-env`.
 
 `--trust-hooks` authorizes only the current invocation. It creates no persistent approval file and has no project-YAML or environment-variable equivalent. `--yes` does not approve hooks, and noninteractive exports never prompt for approval. For automation, keep the reviewed, fixed digest in configuration controlled by the invoking user, and supply it explicitly on each run. Do not automatically compute the current digest and immediately pass it back as approval: that would approve any newly introduced commands without review. The digest does not include the checkout's absolute path, so a reviewed digest can be reused explicitly in ephemeral CI checkouts on the same platform. With `--watch-export`, each export checks the newly loaded hooks against the same fixed digest; changed hooks require a fresh invocation with renewed approval.
 
@@ -259,12 +259,12 @@ The current trust policy is **v4**. Digests approved under v1, v2, or v3 are rej
 
 ```bash
 # Grant only the named variable already present in the invoking process environment.
-bv --export-pages ./bv-pages \
+aglv --export-pages ./bv-pages \
   --trust-hooks 'sha256:REVIEWED_64_HEX_DIGEST' \
   --hook-env GITHUB_TOKEN
 ```
 
-Repeat `--hook-env NAME` to grant additional variables; supply names, never `NAME=value` assignments or wildcards. Grants apply to all approved hooks in this invocation and do not themselves authorize hooks. YAML `env` entries remain useful for literal values and `$VAR`/`${VAR}` expansion, but expansion sees only the filtered environment, user-granted variables, export context, and earlier entries in sorted key order. Environment name matching follows the platform: case-sensitive on Unix and case-insensitive on Windows. Hook context still provides `BV_EXPORT_PATH`, `BV_EXPORT_FORMAT`, `BV_ISSUE_COUNT`, and `BV_TIMESTAMP`.
+Repeat `--hook-env NAME` to grant additional variables; supply names, never `NAME=value` assignments or wildcards. Grants apply to all approved hooks in this invocation and do not themselves authorize hooks. YAML `env` entries remain useful for literal values and `$VAR`/`${VAR}` expansion, but expansion sees only the filtered environment, user-granted variables, export context, and earlier entries in sorted key order. Environment name matching follows the platform: case-sensitive on Unix and case-insensitive on Windows. Hook context still provides `AGLV_EXPORT_PATH`, `AGLV_EXPORT_FORMAT`, `AGLV_ISSUE_COUNT`, and `AGLV_TIMESTAMP`.
 
 The default inherited names are `PATH`, `HOME`, `TMPDIR`, `TMP`, `TEMP`, `LANG`, `LANGUAGE`, `TZ`, `TERM`, `LC_ALL`, and the exact locale categories `LC_ADDRESS`, `LC_COLLATE`, `LC_CTYPE`, `LC_IDENTIFICATION`, `LC_MEASUREMENT`, `LC_MESSAGES`, `LC_MONETARY`, `LC_NAME`, `LC_NUMERIC`, `LC_PAPER`, `LC_TELEPHONE`, and `LC_TIME`. `XDG_CONFIG_HOME`, `XDG_CACHE_HOME`, `XDG_DATA_HOME`, and `XDG_STATE_HOME` preserve user-selected configuration and data locations. Windows also inherits `SYSTEMROOT`, `WINDIR`, `SYSTEMDRIVE`, `COMSPEC`, `PATHEXT`, `USERPROFILE`, `HOMEDRIVE`, `HOMEPATH`, `APPDATA`, `LOCALAPPDATA`, and valid per-drive working-directory entries such as `=C:`. These names are exact; arbitrary `LC_*` or `XDG_*` variables are not admitted. No other ambient tool settings, proxy URLs, runtime startup options, or session capabilities are inherited without a grant.
 
@@ -282,7 +282,7 @@ Each hook retains at most **1 MiB (1,048,576 bytes) of stdout and 1 MiB of stder
 
 ## 🤖 Ready-made Blurb to Drop Into Your AGENTS.md or CLAUDE.md Files
 
-The text below is exactly what `bv --agents-add` (and the TUI's AGENTS.md prompt) installs (`pkg/agents/blurb.go`, `AgentBlurb`); a docs parity test keeps this copy identical to it.
+The text below is exactly what `aglv --agents-add` (and the TUI's AGENTS.md prompt) installs (`pkg/agents/blurb.go`, `AgentBlurb`); a docs parity test keeps this copy identical to it.
 
 ````markdown
 <!-- bv-agent-instructions-v8 -->
@@ -291,21 +291,21 @@ The text below is exactly what `bv --agents-add` (and the TUI's AGENTS.md prompt
 
 ## Beads Workflow Integration
 
-This project uses a Beads tracker—either the Go `bd` CLI or the Rust `br` CLI—for issue tracking, plus [beads_viewer](https://github.com/Dicklesworthstone/beads_viewer) (`bv`) for graph-aware triage. Issues are stored in `.beads/`. `bv` auto-discovers supported JSONL exports, including `.beads/issues.jsonl` and legacy `.beads/beads.jsonl`.
+This project uses a Beads tracker—either the Go `bd` CLI or the Rust `agl` CLI—for issue tracking, plus [agent-ledger-viewer](https://github.com/PermutationResearch/agent-ledger-viewer) (`aglv`) for graph-aware triage. Issues are stored in `.beads/`. `aglv` auto-discovers supported JSONL exports, including `.beads/issues.jsonl` and legacy `.beads/beads.jsonl`.
 
-**Choose the tracker CLI from this repository's instructions and configuration.** Use `bd` commands in a Go Beads workspace and `br` commands in a beads_rust workspace. Do not run both trackers against the same workspace or infer the tracker solely from the JSONL filename.
+**Choose the tracker CLI from this repository's instructions and configuration.** Use `bd` commands in a Go Beads workspace and `agl` commands in a agent_ledger workspace. Do not run both trackers against the same workspace or infer the tracker solely from the JSONL filename.
 
 ### Using bv as an AI sidecar
 
-bv is a graph-aware triage engine for Beads projects. Instead of parsing .beads/issues.jsonl / .beads/beads.jsonl directly or hallucinating graph traversal, use robot flags for deterministic, dependency-aware outputs with precomputed metrics (PageRank, betweenness, critical path, cycles, HITS, eigenvector, k-core).
+aglv is a graph-aware triage engine for Beads projects. Instead of parsing .beads/issues.jsonl / .beads/beads.jsonl directly or hallucinating graph traversal, use robot flags for deterministic, dependency-aware outputs with precomputed metrics (PageRank, betweenness, critical path, cycles, HITS, eigenvector, k-core).
 
-**Scope boundary:** bv handles *what to work on* (triage, priority, planning). The selected tracker CLI (`bd` or `br`) handles creating, claiming, modifying, and closing beads.
+**Scope boundary:** aglv handles *what to work on* (triage, priority, planning). The selected tracker CLI (`bd` or `agl`) handles creating, claiming, modifying, and closing beads.
 
-**CRITICAL: Use ONLY --robot-* flags. Bare bv launches an interactive TUI that blocks your session.**
+**CRITICAL: Use ONLY --robot-* flags. Bare aglv launches an interactive TUI that blocks your session.**
 
 #### The Workflow: Start With Triage
 
-**`bv --robot-triage` is your single entry point.** Its `triage` object contains:
+**`aglv --robot-triage` is your single entry point.** Its `triage` object contains:
 - `quick_ref`: at-a-glance counts + top 3 picks
 - `recommendations`: ranked actionable items with scores, reasons, unblock info
 - `quick_wins`: low-effort high-impact items
@@ -314,8 +314,8 @@ bv is a graph-aware triage engine for Beads projects. Instead of parsing .beads/
 - `commands`: copy-paste shell commands for next steps
 
 ```bash
-bv --robot-triage        # THE MEGA-COMMAND: start here
-bv --robot-next          # Minimal: just the single top pick + claim command
+aglv --robot-triage        # THE MEGA-COMMAND: start here
+aglv --robot-next          # Minimal: just the single top pick + claim command
 
 # TOON output (--format toon): a compact tabular encoding. Measured on this
 # repository it is 7% smaller than JSON for --robot-graph but 9-15% LARGER for
@@ -324,13 +324,13 @@ bv --robot-next          # Minimal: just the single top pick + claim command
 # TOON encoding shells out to the tru binary. With no encoder installed,
 # --format toon prints a fallback warning, emits JSON with output_format "json",
 # and --stats prints no sizes at all.
-bv --robot-graph --format toon
-bv --robot-triage --format toon --stats
+aglv --robot-graph --format toon
+aglv --robot-triage --format toon --stats
 ```
 
 By default, `triage.recommendations` and `triage.quick_ref.top_picks` surface ready, actionable leaf work (pass `--robot-include-inactive` to inspect blocked, deferred, parked, or umbrella epic items; assigned `in_progress` items remain marked `claimable=false`). A suggested action records its original local ID, working directory, and tracker route. Use that route rather than a namespaced display ID or an unrelated current directory. Inspect current tracker state before execution: analysis does not reserve work or guarantee that a later claim succeeds.
 
-#### Other bv Commands
+#### Other aglv Commands
 
 | Command | Returns |
 |---------|---------|
@@ -344,37 +344,37 @@ By default, `triage.recommendations` and `triage.quick_ref.top_picks` surface re
 | `--bead-history <id>` | Single-bead lifecycle events and correlated git commits |
 | `--robot-graph [--graph-format=json\|dot\|mermaid]` | Dependency graph export |
 
-Robot analysis commands default to JSON; `--format toon` selects TOON, and `--robot-help` defaults to text. In JSON mode, `--graph-format=dot` or `mermaid` puts diagram text in the `graph` field (`bv --robot-graph --graph-format=dot | jq -r .graph`).
+Robot analysis commands default to JSON; `--format toon` selects TOON, and `--robot-help` defaults to text. In JSON mode, `--graph-format=dot` or `mermaid` puts diagram text in the `graph` field (`aglv --robot-graph --graph-format=dot | jq -r .graph`).
 
 #### Scoping & Filtering
 
 ```bash
-bv --robot-plan --label backend              # Scope to label's subgraph
-bv --robot-insights --as-of HEAD~30          # Historical point-in-time
-bv --recipe actionable --robot-plan          # Pre-filter: ready to work (no blockers)
-bv --recipe high-impact --robot-triage       # Pre-filter: top PageRank scores
+aglv --robot-plan --label backend              # Scope to label's subgraph
+aglv --robot-insights --as-of HEAD~30          # Historical point-in-time
+aglv --recipe actionable --robot-plan          # Pre-filter: ready to work (no blockers)
+aglv --recipe high-impact --robot-triage       # Pre-filter: top PageRank scores
 ```
 
 ### Tracker Commands for Issue Management
 
 Use exactly one command family, matching the tracker configured for the repository.
 
-#### Rust beads_rust (`br`)
+#### Rust agent_ledger (`agl`)
 
-Use `br` 0.6.0 or newer when executing saved claim commands. It rechecks
+Use `agl` 0.6.0 or newer when executing saved claim commands. It rechecks
 deferred status and future `defer_until` values when the claim runs, so a
 recommendation captured before a deferral cannot bypass it. This requirement
 applies to executing tracker claims.
 
 ```bash
-br ready --json                       # Show issues ready to work (no blockers)
-br list --status=open --json          # All open issues
-br show <id> --json                   # Full issue details with dependencies
-br create --title="..." --type=task --priority=2 --json
-br update <id> --claim --json         # Claim for the current actor and start work
-br close <id> --reason="Completed" --json
-br close <id1> <id2> --reason="Completed" --json
-br sync --flush-only                  # Export DB to JSONL after Beads mutations
+agl ready --json                       # Show issues ready to work (no blockers)
+agl list --status=open --json          # All open issues
+agl show <id> --json                   # Full issue details with dependencies
+agl create --title="..." --type=task --priority=2 --json
+agl update <id> --claim --json         # Claim for the current actor and start work
+agl close <id> --reason="Completed" --json
+agl close <id1> <id2> --reason="Completed" --json
+agl sync --flush-only                  # Export DB to JSONL after Beads mutations
 ```
 
 #### Go Beads (`bd`)
@@ -386,24 +386,24 @@ bd create "..." -t task -p 2 --json
 bd update <id> --claim --json         # Atomically claim work
 bd close <id> --json
 bd dep add <issue> <depends-on>
-bd export -o .beads/issues.jsonl        # Refresh the compatibility export read by bv
+bd export -o .beads/issues.jsonl        # Refresh the compatibility export read by aglv
 ```
 
 ### Workflow Pattern
 
-1. **Triage**: Run `bv --robot-triage` to find the highest-impact actionable work
+1. **Triage**: Run `aglv --robot-triage` to find the highest-impact actionable work
 2. **Verify**: Check the selected tracker's `show`/`ready` output before claiming
-3. **Claim**: Use `br update <id> --claim --json` or `bd update <id> --claim --json`
+3. **Claim**: Use `agl update <id> --claim --json` or `bd update <id> --claim --json`
 4. **Work**: Implement the task
 5. **Complete**: Use the selected tracker's `close` command
-6. **Refresh for bv**: Run `br sync --flush-only` or the `bd export` command above so the JSONL export is current
+6. **Refresh for aglv**: Run `agl sync --flush-only` or the `bd export` command above so the JSONL export is current
 
 ### Key Concepts
 
-- **Dependencies**: Issues can block other issues. `br ready --json` and `bd ready --json` show unblocked work.
+- **Dependencies**: Issues can block other issues. `agl ready --json` and `bd ready --json` show unblocked work.
 - **Priority**: P0=critical, P1=high, P2=medium, P3=low, P4=backlog (use numbers 0-4, not words)
 - **Types**: task, bug, feature, epic, chore, docs, question
-- **Blocking**: Use `br dep add <issue> <depends-on>` or `bd dep add <issue> <depends-on>` to add dependencies
+- **Blocking**: Use `agl dep add <issue> <depends-on>` or `bd dep add <issue> <depends-on>` to add dependencies
 
 ### Git Policy
 
@@ -421,13 +421,13 @@ The blurb uses HTML comment markers for version tracking:
 <!-- end-bv-agent-instructions -->
 ```
 
-When a new version of the blurb is released, `bv` can detect the outdated version and offer to update it.
+When a new version of the blurb is released, `aglv` can detect the outdated version and offer to update it.
 
 ---
 
 ## 📐 Architecture & Design
 
-`bv` treats your project as a **directed dependency graph**, including cycles when present. Its graph metrics help identify blockers and structural importance.
+`aglv` treats your project as a **directed dependency graph**, including cycles when present. Its graph metrics help identify blockers and structural importance.
 
 ```mermaid
 graph TD
@@ -477,7 +477,7 @@ graph TD
 ```
 
 ### Key Metrics & Algorithms
-`bv` computes **9 graph-theoretic metrics** to surface hidden project dynamics:
+`aglv` computes **9 graph-theoretic metrics** to surface hidden project dynamics:
 
 | # | Metric | What It Measures | Key Insight |
 |---|--------|------------------|-------------|
@@ -521,7 +521,7 @@ $$C_B(v) = \sum_{s \neq v \neq t} \frac{\sigma_{st}(v)}{\sigma_{st}}$$
 *   **High Authority Score:** These are your **Utilities**. They provide value to many consumers.
 
 ### 4. Critical Path (Longest Path in DAG)
-**The Math:** In a DAG, `bv` measures unweighted chain depth in tasks. Edges point from a dependent to its prerequisite, so the score is:
+**The Math:** In a DAG, `aglv` measures unweighted chain depth in tasks. Edges point from a dependent to its prerequisite, so the score is:
 $$Impact(u) = 1 + \max(\{Impact(v) \mid v \to u\} \cup \{0\})$$
 The implementation evaluates this in topological order. This node-count metric does not use task durations or establish a minimum project completion time.
 
@@ -567,7 +567,7 @@ Where $|E|$ is the edge count and $|V|$ is the node count. For a directed graph,
 *   **High Density (> 0.15):** Warning. Overly coupled project. Consider breaking into smaller modules.
 
 ### 8. Cycle Detection (Circular Dependencies)
-**The Math:** A cycle in a directed graph is a path v₁ → v₂ → ⋯ → vₖ → v₁ where the start and end nodes are identical. `bv` uses Tarjan's strongly connected components algorithm and extracts one representative cycle from each cyclic component. It analyzes blocking edges among non-closed, non-tombstoned issues, applies a storage cap, and reports truncation in `.status.Cycles.reason`. It does not enumerate every elementary cycle; breaking one reported cycle can leave others in the same component.
+**The Math:** A cycle in a directed graph is a path v₁ → v₂ → ⋯ → vₖ → v₁ where the start and end nodes are identical. `aglv` uses Tarjan's strongly connected components algorithm and extracts one representative cycle from each cyclic component. It analyzes blocking edges among non-closed, non-tombstoned issues, applies a storage cap, and reports truncation in `.status.Cycles.reason`. It does not enumerate every elementary cycle; breaking one reported cycle can leave others in the same component.
 
 **The Intuition:** If A depends on B, and B depends on A, neither can ever be completed. This is a logical impossibility that must be resolved.
 
@@ -579,7 +579,7 @@ Where $|E|$ is the edge count and $|V|$ is the node count. For a directed graph,
 ### 9. Topological Sort (Execution Order)
 **The Math:** A topological ordering of a DAG is a linear sequence of all vertices such that for every edge u → v, vertex u appears before v in the sequence. Only acyclic graphs have valid topological orderings.
 
-**The Intuition:** Edge direction matters. In bv's stored graph, A → B means A depends on B. A raw topological ordering of those edges puts A before B; bv reverses that ordering so its published order puts prerequisites first. The cross-label Flow Matrix presents the opposite edge direction, from blocker to dependent.
+**The Intuition:** Edge direction matters. In aglv's stored graph, A → B means A depends on B. A raw topological ordering of those edges puts A before B; aglv reverses that ordering so its published order puts prerequisites first. The cross-label Flow Matrix presents the opposite edge direction, from blocker to dependent.
 
 **Pragmatic Meaning:** **Work Queue.** `--robot-plan` checks dependency eligibility and groups actionable work into tracks. Raw topological order alone does not establish readiness: lifecycle status, unresolved blockers and deferral also matter.
 
@@ -587,7 +587,7 @@ Where $|E|$ is the edge count and $|V|$ is the node count. For a directed graph,
 
 ## 🤖 The Robot Protocol (AI Interface)
 
-`bv` bridges the gap between raw data and AI agents. Agents struggle with graph algorithms; `bv` solves this by acting as a deterministic "sidecar" that offloads the cognitive burden of graph traversal.
+`aglv` bridges the gap between raw data and AI agents. Agents struggle with graph algorithms; `aglv` solves this by acting as a deterministic "sidecar" that offloads the cognitive burden of graph traversal.
 
 ```mermaid
 sequenceDiagram
@@ -595,14 +595,14 @@ sequenceDiagram
 
     participant User
     participant Agent as 🤖 AI Agent
-    participant BV as ⚡ bv
+    participant BV as ⚡ aglv
     participant File as 📄 Beads JSONL
 
     User->>Agent: "Fix the next blocked task"
 
     rect rgba(232, 245, 233, 0.4)
         Note over Agent, BV: Cognitive Offloading
-        Agent->>BV: bv --robot-plan
+        Agent->>BV: aglv --robot-plan
         BV->>File: Read & Parse
         BV->>BV: PageRank + Topo Sort
         BV-->>Agent: { next: "TASK-123", unblocks: 5 }
@@ -611,7 +611,7 @@ sequenceDiagram
     rect rgba(255, 243, 224, 0.3)
         Note over Agent: Implementation Phase
         Agent->>Agent: Fix TASK-123
-        Agent->>BV: bv --robot-insights
+        Agent->>BV: aglv --robot-insights
         BV-->>Agent: Updated graph metrics
     end
 ```
@@ -625,12 +625,12 @@ If you feed an Agent raw Beads JSONL data, you are forcing the Agent to:
 2.  Reconstruct the dependency graph in its context window.
 3.  "Hallucinate" a path traversal or cycle check.
 
-`bv` solves this by providing a deterministic graph engine sidecar.
+`aglv` solves this by providing a deterministic graph engine sidecar.
 
-### Why `bv` vs. Raw Beads?
-Using `beads` directly gives an agent *data*. Using `bv --robot-insights` gives an agent *intelligence*.
+### Why `aglv` vs. Raw Beads?
+Using `beads` directly gives an agent *data*. Using `aglv --robot-insights` gives an agent *intelligence*.
 
-| Capability | Raw Beads (JSONL) | `bv` Robot Mode |
+| Capability | Raw Beads (JSONL) | `aglv` Robot Mode |
 | :--- | :--- | :--- |
 | **Query** | "List all issues." | "List the top 5 bottlenecks blocking the release." |
 | **Context Cost** | Full issue records grow with issue count. | Compact summaries and capped metric maps; source diagnostics and graph output can still grow with the project. |
@@ -638,10 +638,10 @@ Using `beads` directly gives an agent *data*. Using `bv --robot-insights` gives 
 | **Safety** | Agent might miss a cycle. | Cycles explicitly flagged. |
 
 ### Agent Usage Patterns
-Agents typically use `bv` in three phases:
+Agents typically use `aglv` in three phases:
 
 1.  **Triage & Orientation:**
-    Before starting a session, the agent runs `bv --robot-insights`. It receives a lightweight JSON summary of the project's structural health. It immediately knows:
+    Before starting a session, the agent runs `aglv --robot-insights`. It receives a lightweight JSON summary of the project's structural health. It immediately knows:
     *   "I should not work on Task C yet because it depends on Task B, which is a Bottleneck."
     *   "The graph has a cycle (A->B->A); I must fix this structural error before adding new features."
 
@@ -652,7 +652,7 @@ Agents typically use `bv` in three phases:
     The agent uses `--robot-plan` to select currently actionable work and group it into dependency-connected tracks. Items are ordered by priority, then ID within each track; the plan does not assign agents or establish freedom from file conflicts.
 
 **JSON Output Excerpt (`--robot-insights`):**
-Field names are case-sensitive. This excerpt uses illustrative values and omits the source envelope and other metrics; `bv --robot-schema` describes the complete contract.
+Field names are case-sensitive. This excerpt uses illustrative values and omits the source envelope and other metrics; `aglv --robot-schema` describes the complete contract.
 ```json
 {
   "Bottlenecks": [
@@ -696,13 +696,13 @@ Field names are case-sensitive. This excerpt uses illustrative values and omits 
 | `Authorities` | HITS Authority | Top prerequisite providers (Utilities) |
 | `Cycles` | Cycle Detection | Stored representative cycles; inspect `status.Cycles` for skips, timeouts and truncation |
 | `ClusterDensity` | Density | Overall graph interconnectedness |
-| `full_stats` | Metric maps | Per-issue values, capped by `BV_INSIGHTS_MAP_LIMIT` (default 200) |
+| `full_stats` | Metric maps | Per-issue values, capped by `AGLV_INSIGHTS_MAP_LIMIT` (default 200) |
 
 ---
 
 ## 🎨 TUI Engineering & Craftsmanship
 
-`bv` is built with the **Bubble Tea** framework. Its adaptive layout responds to terminal resize events, and its custom graph renderer supports ASCII and Unicode. A 60fps frame budget is a design target; actual interaction latency depends on the graph, view, terminal, and host.
+`aglv` is built with the **Bubble Tea** framework. Its adaptive layout responds to terminal resize events, and its custom graph renderer supports ASCII and Unicode. A 60fps frame budget is a design target; actual interaction latency depends on the graph, view, terminal, and host.
 
 ```mermaid
 flowchart LR
@@ -731,14 +731,14 @@ flowchart LR
 ```
 
 ### 1. Adaptive Layout Engine
-`bv` doesn't just dump text; it calculates geometry on every render cycle.
+`aglv` doesn't just dump text; it calculates geometry on every render cycle.
 *   **Dynamic Resizing:** `Update()` handles terminal-size messages and resizes the views.
 *   **Terminal Breakpoint:** At 100 columns or fewer, the list uses a single pane. Above 100 columns, the default split allocates 40% of the available content width to the list and 60% to details, after panel overhead. The pane ratio is adjustable.
 *   **Optional Row Columns:** The default list delegate uses the actual list-row width, not terminal width: above 100 cells it can show an assignee, above 120 a graph-score sparkline, and above 140 label tags. A 140-column terminal with the default split does not have room for these columns.
 *   **Padding Awareness:** The layout engine explicitly accounts for borders (2 chars) and padding (2 chars) to prevent "off-by-one" wrapping errors that plague many TUIs.
 
 ### 2. Viewport Virtualization
-`bv` limits list rendering to visible rows, including when browsing 10,000 issues:
+`aglv` limits list rendering to visible rows, including when browsing 10,000 issues:
 *   **Windowing:** We only render the slice of rows currently visible in the terminal window.
 *   **Pre-Computation:** Expensive graph metrics are computed asynchronously at startup and when source snapshots change. Navigation reuses the completed results.
 *   **Detail Caching:** The Markdown renderer is reused. It can retain the last exact render within a 512 KiB input/output budget; selecting a different issue renders its actual details. Virtualizing the list does not eliminate the cost of rendering long details or analyzing a large graph.
@@ -751,17 +751,17 @@ We built a custom 2D ASCII/Unicode rendering engine from scratch to visualize th
 
 ### 4. Thematic Consistency
 We use **[Lipgloss](https://github.com/charmbracelet/lipgloss)** to enforce a strict design system.
-*   **Semantic Colors:** Colors are defined semantically (`Theme.Blocked`, `Theme.Open`) rather than hardcoded hex values. This allows `bv` to switch between "Dracula" (Dark) and "Light" modes seamlessly.
+*   **Semantic Colors:** Colors are defined semantically (`Theme.Blocked`, `Theme.Open`) rather than hardcoded hex values. This allows `aglv` to switch between "Dracula" (Dark) and "Light" modes seamlessly.
 *   **Status Indicators:** We use Nerd Font glyphs (`🐛`, `✨`, `🔥`) paired with color coding to convey status instantly without reading text.
 
 ---
 
 ## 📈 Visual Data Encoding: Sparklines & Heatmaps
 
-In dense information environments like the terminal, text is expensive. `bv` employs high-density data visualization techniques (`pkg/ui/visuals.go`) inspired by Edward Tufte to convey complex metrics in minimal space.
+In dense information environments like the terminal, text is expensive. `aglv` employs high-density data visualization techniques (`pkg/ui/visuals.go`) inspired by Edward Tufte to convey complex metrics in minimal space.
 
 ### 1. Unicode Sparklines
-When viewing the list in Ultra-Wide mode, `bv` renders a "Graph Score" column using Unicode block characters (` `, `▂`, `▃`, `▄`, `▅`, `▆`, `▇`, `█`).
+When viewing the list in Ultra-Wide mode, `aglv` renders a "Graph Score" column using Unicode block characters (` `, `▂`, `▃`, `▄`, `▅`, `▆`, `▇`, `█`).
 *   **The Math:** `RenderSparkline(val, width)` normalizes a float value (0.0 - 1.0) against the available character width. It calculates the precise block height for each character cell to create a continuous bar chart effect.
 *   **The Utility:** This allows you to scan a list of 50 issues and instantly spot the "spikes" in complexity or centrality without reading a single number.
 
@@ -799,7 +799,7 @@ When you press `/`, the search engine performs a **fuzzy subsequence match** aga
 
 A common question is: *"How do you render complex diagrams in a text-only terminal?"*
 
-`bv` approaches this problem in two ways:
+`aglv` approaches this problem in two ways:
 
 ### 1. The Native Graph Visualizer (`g`)
 For the interactive TUI, we built a specialized **ASCII/Unicode Graph Engine** (`pkg/ui/graph.go`) that replicates the core value of a Mermaid flowchart without requiring graphical protocol support (like Sixel).
@@ -808,7 +808,7 @@ For the interactive TUI, we built a specialized **ASCII/Unicode Graph Engine** (
 *   **Scrollable canvas:** `H`/`L` pan horizontally and `J`/`K` scroll vertically through graph content and metrics. The viewport clips terminal cells without splitting Unicode graphemes or ANSI styles. Lowercase `h`/`j`/`k`/`l` select nodes; `Enter` opens details. The footer shows the current scroll position.
 
 ### 2. The Export Engine (`--export-md`)
-For external reporting, `bv` includes a robust **Mermaid Generator** (`pkg/export/markdown.go`).
+For external reporting, `aglv` includes a robust **Mermaid Generator** (`pkg/export/markdown.go`).
 *   **Sanitization:** It automatically escapes unsafe characters in issue titles to prevent syntax errors in the Mermaid parser.
 *   **Collision-Proof IDs:** When sanitization would collide (e.g., symbol-only IDs), nodes get a stable hash suffix so edges never merge or disappear.
 *   **Class-Based Styling:** Nodes are assigned CSS classes (`classDef open`, `classDef blocked`) based on their status, so the resulting diagram visually matches the TUI's color scheme when rendered on GitHub or GitLab.
@@ -816,7 +816,7 @@ For external reporting, `bv` includes a robust **Mermaid Generator** (`pkg/expor
 
 ```mermaid
 graph TD
-    %% Generated by bv — Soft Pastel Theme
+    %% Generated by aglv — Soft Pastel Theme
     classDef open fill:#c8e6c9,stroke:#81c784,stroke-width:2px,color:#2e7d32
     classDef blocked fill:#ffcdd2,stroke:#e57373,stroke-width:2px,color:#c62828
     classDef inProgress fill:#fff3e0,stroke:#ffb74d,stroke-width:2px,color:#ef6c00
@@ -841,18 +841,18 @@ graph TD
 Export the dependency graph in multiple formats for visualization, documentation, or integration with other tools:
 
 ```bash
-bv --robot-graph                              # JSON (default)
-bv --robot-graph --graph-format=dot           # JSON envelope; DOT text in .graph
-bv --robot-graph --graph-format=mermaid       # JSON envelope; Mermaid text in .graph
+aglv --robot-graph                              # JSON (default)
+aglv --robot-graph --graph-format=dot           # JSON envelope; DOT text in .graph
+aglv --robot-graph --graph-format=mermaid       # JSON envelope; Mermaid text in .graph
 
 # In default JSON mode, robot-graph wraps DOT or Mermaid text in an envelope.
 # Extract its graph field:
-bv --robot-graph --graph-format=dot | jq -r .graph > graph.dot
-bv --robot-graph --graph-format=mermaid | jq -r .graph > graph.mmd
+aglv --robot-graph --graph-format=dot | jq -r .graph > graph.dot
+aglv --robot-graph --graph-format=mermaid | jq -r .graph > graph.mmd
 
 # Focused subgraph extraction
-bv --robot-graph --graph-root=bv-123          # Subgraph from specific root
-bv --robot-graph --graph-root=bv-123 --graph-depth=3  # Limited depth
+aglv --robot-graph --graph-root=bv-123          # Subgraph from specific root
+aglv --robot-graph --graph-root=bv-123 --graph-depth=3  # Limited depth
 ```
 
 ### Output Formats
@@ -860,7 +860,7 @@ bv --robot-graph --graph-root=bv-123 --graph-depth=3  # Limited depth
 | Format | Use Case | Rendering |
 |--------|----------|-----------|
 | `json` | Programmatic processing, custom visualization | Parse with jq or code |
-| `dot` | High-quality static images | `bv --robot-graph --graph-format=dot \| jq -r .graph \| dot -Tpng -o graph.png` |
+| `dot` | High-quality static images | `aglv --robot-graph --graph-format=dot \| jq -r .graph \| dot -Tpng -o graph.png` |
 | `mermaid` | Embed in Markdown, GitHub rendering | `jq -r .graph` the envelope, then paste into docs |
 
 ### Subgraph Extraction
@@ -893,23 +893,23 @@ Top-level `nodes` and `edges` are counts. Node and edge records live under `adja
 ```
 
 ```bash
-bv --robot-graph | jq '{nodes, edges, ids: [.adjacency.nodes[]?.id]}'
-bv --robot-graph | jq '.adjacency.edges[]? | {from, to, type}'
+aglv --robot-graph | jq '{nodes, edges, ids: [.adjacency.nodes[]?.id]}'
+aglv --robot-graph | jq '.adjacency.edges[]? | {from, to, type}'
 ```
 
 ---
 
 ## 🌌 Interactive Graph Visualization (`--export-graph`)
 
-For deep exploration of complex dependency structures, `bv` generates **single-file HTML visualizations** powered by a force-directed graph engine. Pan, zoom, filter, and drill into individual beads without a server. Scripts and styles are embedded, fonts use the system stack, and the standalone graph makes no external requests.
+For deep exploration of complex dependency structures, `aglv` generates **single-file HTML visualizations** powered by a force-directed graph engine. Pan, zoom, filter, and drill into individual beads without a server. Scripts and styles are embedded, fonts use the system stack, and the standalone graph makes no external requests.
 
 ```bash
 # Generate interactive HTML graph
-bv --export-graph graph.html                    # Export to specific file
-bv --export-graph                               # Auto-generate timestamped filename
-bv --export-graph --graph-title "Q4 Sprint"     # Custom title
-bv --export-graph graph.svg --graph-preset roomy  # Static SVG/PNG snapshot; presets: compact (default), roomy
-bv --recipe actionable --export-graph ready.html # Export only work ready to start
+aglv --export-graph graph.html                    # Export to specific file
+aglv --export-graph                               # Auto-generate timestamped filename
+aglv --export-graph --graph-title "Q4 Sprint"     # Custom title
+aglv --export-graph graph.svg --graph-preset roomy  # Static SVG/PNG snapshot; presets: compact (default), roomy
+aglv --recipe actionable --export-graph ready.html # Export only work ready to start
 ```
 
 HTML, SVG and PNG exports apply `--recipe`, including custom recipe files and
@@ -1031,7 +1031,7 @@ The visualization is fully keyboard-driven:
 
 ```bash
 # 1. Generate the visualization
-bv --export-graph sprint_review.html --graph-title "Sprint 42 Review"
+aglv --export-graph sprint_review.html --graph-title "Sprint 42 Review"
 
 # 2. Open in browser
 open sprint_review.html    # macOS
@@ -1054,7 +1054,7 @@ start sprint_review.html   # Windows
 
 ## 📄 The Status Report Engine
 
-`bv` isn't just for personal browsing; it's a communication tool. The `--export-md` flag generates a **Management-Ready Status Report** that converts your repo state into a polished document suitable for stakeholders.
+`aglv` isn't just for personal browsing; it's a communication tool. The `--export-md` flag generates a **Management-Ready Status Report** that converts your repo state into a polished document suitable for stakeholders.
 
 ### 1. The "Hybrid Document" Architecture
 The exporter (`pkg/export/markdown.go`) constructs a document that bridges human readability and visual data:
@@ -1072,10 +1072,10 @@ We don't just dump JSON values. The exporter applies specific formatting rules t
 
 ## ⏳ Time-Travel: Snapshot Diffing & Git History
 
-One of `bv`'s most powerful capabilities is **Time-Travel**—the ability to compare your project's state across any two points in git history. This transforms `bv` from a "viewer" into a **progress tracking and regression detection system**.
+One of `aglv`'s most powerful capabilities is **Time-Travel**—the ability to compare your project's state across any two points in git history. This transforms `aglv` from a "viewer" into a **progress tracking and regression detection system**.
 
 ### The Snapshot Model
-`bv` captures the complete state of your project at any moment:
+`aglv` captures the complete state of your project at any moment:
 
 ```mermaid
 graph LR
@@ -1142,7 +1142,7 @@ byDate, _ := loader.LoadAt("main@{2024-01-15}")
 
 ## 🍳 Recipe System: Declarative View Configuration
 
-Instead of memorizing CLI flags or repeatedly setting filters, `bv` supports **Recipes**—YAML-based view configurations that can be saved, shared, and version-controlled.
+Instead of memorizing CLI flags or repeatedly setting filters, `aglv` supports **Recipes**—YAML-based view configurations that can be saved, shared, and version-controlled.
 
 ### Recipe Structure
 
@@ -1198,10 +1198,10 @@ widths fail recipe validation.
 Export settings take effect only with an explicit output request:
 
 ```bash
-bv --recipe sprint-review --export review.md
-bv --recipe sprint-review --export review.json --export-format json
-bv --recipe sprint-review --export review.csv --export-format csv --export-include-graph=false
-bv --recipe sprint-review --export review.mmd --export-format mermaid
+aglv --recipe sprint-review --export review.md
+aglv --recipe sprint-review --export review.json --export-format json
+aglv --recipe sprint-review --export review.csv --export-format csv --export-include-graph=false
+aglv --recipe sprint-review --export review.mmd --export-format mermaid
 ```
 
 Explicit export flags override recipe defaults. Without either, the format is
@@ -1231,8 +1231,8 @@ on each export, including noninteractive exports. Review the template and pass
 its path yourself, or select the built-in report:
 
 ```bash
-bv --recipe sprint-review --export review.md --export-template ./templates/review.tmpl
-bv --recipe sprint-review --export review.md --export-template=
+aglv --recipe sprint-review --export review.md --export-template ./templates/review.tmpl
+aglv --recipe sprint-review --export review.md --export-template=
 ```
 
 `--export-template PATH` resolves relative paths from the working directory.
@@ -1267,7 +1267,7 @@ output to 16 MiB.
 | `title_contains` | String | Substring search |
 
 ### Built-in Recipes
-`bv` ships with 11 pre-configured recipes:
+`aglv` ships with 11 pre-configured recipes:
 
 <!-- bv:generated:recipes -->
 | Recipe | Purpose |
@@ -1287,22 +1287,22 @@ output to 16 MiB.
 
 ### Using Recipes
 ```bash
-# Open bv, then press the apostrophe key (') for the recipe picker
-bv
+# Open aglv, then press the apostrophe key (') for the recipe picker
+aglv
 
 # Direct recipe invocation
-bv --recipe actionable
-bv --recipe high-impact
+aglv --recipe actionable
+aglv --recipe high-impact
 
 # Project or user recipe, by name
-bv --recipe sprint-review
+aglv --recipe sprint-review
 ```
 
 ---
 
 ## 🎯 Composite Impact Scoring
 
-Traditional issue trackers sort by a single dimension—usually priority. `bv` computes a **multi-factor Impact Score** that blends graph-theoretic metrics with temporal and priority signals.
+Traditional issue trackers sort by a single dimension—usually priority. `aglv` computes a **multi-factor Impact Score** that blends graph-theoretic metrics with temporal and priority signals.
 
 ### The Scoring Formula
 $$
@@ -1353,7 +1353,7 @@ Each factor is normalized to 0-1 before weighting (the `*_norm` fields in the br
 ```
 
 ### Priority Recommendations
-`bv` generates **actionable recommendations** when the computed impact score diverges significantly from the human-assigned priority:
+`aglv` generates **actionable recommendations** when the computed impact score diverges significantly from the human-assigned priority:
 
 > ⚠️ **CORE-123** has Impact Score 0.85 but Priority P3.
 > *Reason: High PageRank (foundational dependency) + High Betweenness (bottleneck)*
@@ -1379,7 +1379,7 @@ This provides at-a-glance feedback on whether your priority assignments match th
 
 ## 🛤️ Parallel Execution Planning
 
-When you ask "What should I work on next?", `bv` generates a plan for **currently actionable work**, respecting dependency gates and identifying opportunities for parallel work. Blocked issues provide context and counts but do not appear as actionable track items.
+When you ask "What should I work on next?", `aglv` generates a plan for **currently actionable work**, respecting dependency gates and identifying opportunities for parallel work. Blocked issues provide context and counts but do not appear as actionable track items.
 
 ### Track-Based Planning
 The planner uses **Union-Find** to identify connected components in the dependency graph, grouping related issues into independent "tracks" that can be worked on concurrently.
@@ -1954,7 +1954,7 @@ Endpoint inspection preserves the active recipe and work-selection scope. Open r
 ### Robot Command
 
 ```bash
-bv --robot-label-flow | jq '.flow.bottleneck_labels'
+aglv --robot-label-flow | jq '.flow.bottleneck_labels'
 ```
 
 ---
@@ -2016,7 +2016,7 @@ High attention scores indicate labels that are both important and neglected—th
 ### Robot Command
 
 ```bash
-bv --robot-label-attention --attention-limit=10
+aglv --robot-label-attention --attention-limit=10
 ```
 
 ---
@@ -2081,7 +2081,7 @@ The sidebar occupies a fixed 34-character width on the right edge of the termina
 
 ## 🎓 Interactive Tutorial System
 
-Press `` ` `` (backtick) to open the **Interactive Tutorial**—a comprehensive multi-page walkthrough that teaches all bv features through rich, styled content.
+Press `` ` `` (backtick) to open the **Interactive Tutorial**—a comprehensive multi-page walkthrough that teaches all aglv features through rich, styled content.
 
 ### Tutorial Architecture
 
@@ -2094,7 +2094,7 @@ The tutorial uses a **component-based rendering system** that produces beautiful
 | **KeyTable** | Aligned key-description pairs | `j/k` → Move up/down |
 | **Tip** | Highlighted advice boxes | 💡 TIP: Press g to jump... |
 | **Warning** | Alert boxes for important notes | ⚠️ WARN: This action... |
-| **Code** | Syntax-highlighted code blocks | `bv --robot-triage` |
+| **Code** | Syntax-highlighted code blocks | `aglv --robot-triage` |
 | **Bullet** | Styled bullet lists | • First item |
 | **Tree** | Hierarchical structure display | Directory trees |
 | **StatusFlow** | Visual workflow diagrams | Open → In Progress → Closed |
@@ -2138,7 +2138,7 @@ The tutorial shows a page counter and progress bar as you read:
 └─────────────────────────────────────────────────────────────────────────────┘
 ```
 
-Progress persists across sessions: pages you have seen are recorded in the user config directory (`pkg/ui/tutorial_progress.go`) when the tutorial closes, and reopening it resumes on the page you left. Set `BV_NO_SAVED_CONFIG=1` to keep it session-only.
+Progress persists across sessions: pages you have seen are recorded in the user config directory (`pkg/ui/tutorial_progress.go`) when the tutorial closes, and reopening it resumes on the page you left. Set `AGLV_NO_SAVED_CONFIG=1` to keep it session-only.
 
 ### Tutorial Navigation
 
@@ -2158,7 +2158,7 @@ When you open context help from a specific view with `~` (e.g., press `~` while 
 
 ### Quick Reference vs. Tutorials & Sidebar
 
-bv provides four complementary help surfaces:
+aglv provides four complementary help surfaces:
 
 | Feature | Key | Purpose |
 |---------|-----|---------|
@@ -2327,12 +2327,12 @@ Navigate to a file and press `Enter` to see all beads and commits that touched i
 ### Robot Command: `--robot-history`
 
 ```bash
-bv --robot-history                          # Full history report
-bv --robot-history --bead-history BV-123    # Single bead focus
-bv --robot-commit HEAD                      # Reverse commit-to-bead lookup (or orphan rescue)
-bv --robot-history --history-since '30 days ago'
-bv --robot-history --min-confidence 0.7     # High-confidence only
-bv --robot-history | jq '{avg_cycle_time_days: .stats.avg_cycle_time_days, beads: [.histories | to_entries[] | {id: .key, claim_to_close_ns: .value.cycle_time.claim_to_close}]}'
+aglv --robot-history                          # Full history report
+aglv --robot-history --bead-history BV-123    # Single bead focus
+aglv --robot-commit HEAD                      # Reverse commit-to-bead lookup (or orphan rescue)
+aglv --robot-history --history-since '30 days ago'
+aglv --robot-history --min-confidence 0.7     # High-confidence only
+aglv --robot-history | jq '{avg_cycle_time_days: .stats.avg_cycle_time_days, beads: [.histories | to_entries[] | {id: .key, claim_to_close_ns: .value.cycle_time.claim_to_close}]}'
 ```
 
 **Abbreviated output example:** lifecycle events, commits and additional metadata are omitted here. `milestones` is an object keyed by lifecycle event; `cycle_time` durations are nanoseconds, while the aggregate average uses days.
@@ -2365,7 +2365,7 @@ bv --robot-history | jq '{avg_cycle_time_days: .stats.avg_cycle_time_days, beads
 
 ## 🔗 Correlation Analysis: Impact Network & Related Work
 
-Beyond simple bead-to-commit correlation, `bv` provides **deep analysis** of how beads relate to each other through shared code changes. This helps identify hidden dependencies, find related work, and understand the true impact of changes.
+Beyond simple bead-to-commit correlation, `aglv` provides **deep analysis** of how beads relate to each other through shared code changes. This helps identify hidden dependencies, find related work, and understand the true impact of changes.
 
 ### Impact Network Graph
 
@@ -2393,7 +2393,7 @@ graph LR
 
 ### Network Clusters
 
-`bv` automatically detects **clusters** of tightly-connected beads as the connected components of the network after dropping edges with weight below 2 (`detectClusters` in `pkg/correlation/network.go`):
+`aglv` automatically detects **clusters** of tightly-connected beads as the connected components of the network after dropping edges with weight below 2 (`detectClusters` in `pkg/correlation/network.go`):
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────┐
@@ -2417,7 +2417,7 @@ graph LR
 Find all beads that have touched a specific file using `--robot-file-beads`:
 
 ```bash
-bv --robot-file-beads pkg/ui/board.go
+aglv --robot-file-beads pkg/ui/board.go
 ```
 
 Returns beads sorted by recency with commit details:
@@ -2450,7 +2450,7 @@ Returns beads sorted by recency with commit details:
 Find commits that should be linked to beads but aren't using `--robot-orphans`:
 
 ```bash
-bv --robot-orphans
+aglv --robot-orphans
 ```
 
 Returns candidate commits with probable bead matches:
@@ -2487,7 +2487,7 @@ Returns candidate commits with probable bead matches:
 
 ### Related Work Discovery
 
-For any bead, `bv` can find **related work** across four dimensions:
+For any bead, `aglv` can find **related work** across four dimensions:
 
 | Relation Type | How Detected | Example |
 |---------------|--------------|---------|
@@ -2502,33 +2502,33 @@ Each relation includes a **relevance score** (0-100) indicating strength.
 
 ```bash
 # Get the full impact network (use "all" for complete graph)
-bv --robot-impact-network all
+aglv --robot-impact-network all
 
 # Get subnetwork focused on specific bead (default depth=2, max=3)
-bv --robot-impact-network bv-123 --network-depth 2
+aglv --robot-impact-network bv-123 --network-depth 2
 
 # Find related work for a bead
-bv --robot-related bv-123
+aglv --robot-related bv-123
 
 # Include closed beads in related work results
-bv --robot-related bv-123 --related-include-closed
+aglv --robot-related bv-123 --related-include-closed
 
 # Tune related work thresholds
-bv --robot-related bv-123 --related-min-relevance 30 --related-max-results 20
+aglv --robot-related bv-123 --related-min-relevance 30 --related-max-results 20
 
 # Analyze causal chain for a bead (timeline, blockers, insights)
-bv --robot-causality bv-123
+aglv --robot-causality bv-123
 
 # Find beads that touched a file
-bv --robot-file-beads pkg/auth/session.go
+aglv --robot-file-beads pkg/auth/session.go
 
 # Find orphan commits (unlinked to beads)
-bv --robot-orphans
+aglv --robot-orphans
 ```
 
 ### Causal Chain Analysis
 
-`bv --robot-causality <id>` reconstructs committed status and dependency changes, including changes to blockers outside the displayed issue scope. It measures observed waiting intervals and links changes that affect readiness. Events retain Git first-parent order, author timestamps and committer timestamps; chronological proximity alone does not establish a cause.
+`aglv --robot-causality <id>` reconstructs committed status and dependency changes, including changes to blockers outside the displayed issue scope. It measures observed waiting intervals and links changes that affect readiness. Events retain Git first-parent order, author timestamps and committer timestamps; chronological proximity alone does not establish a cause.
 
 Add `--as-of <ref>` to use the source file and history available at that Git revision, with ongoing waits measured through its timestamp. Later descendants stay excluded even if their dates were backdated. `--history-limit` and `--history-since` restrict the retained window; a window that omits creation cannot establish the full lifecycle duration.
 
@@ -2551,7 +2551,7 @@ Correlated code commits appear separately in `chain.related_commits`. The `chain
 - `critical_path` follows evidence-supported links and weights observed waiting. It is not a project schedule. Gap statistics describe retained transitions when their clocks are consistent.
 - `coverage`, `limitations` and the duration-known fields expose missing records, truncated history and contradictory clocks. Unknown measurements serialize as `null`, distinct from a measured zero. An open wait extends through the reference instant, bounded by any requested history cutoff.
 
-**Example excerpt:** a ten-hour lifecycle with a dependency wait from 02:00 to 08:00. Duration fields use integer **nanoseconds**, not duration strings. Use `bv --robot-schema --schema-command robot-causality` for the complete schema.
+**Example excerpt:** a ten-hour lifecycle with a dependency wait from 02:00 to 08:00. Duration fields use integer **nanoseconds**, not duration strings. Use `aglv --robot-schema --schema-command robot-causality` for the complete schema.
 
 ```json
 {
@@ -2581,19 +2581,19 @@ Record decisions about specific commit/issue pairs:
 
 ```bash
 # Explain why a correlation exists
-bv --robot-explain-correlation abc1234:bv-xyz
+aglv --robot-explain-correlation abc1234:bv-xyz
 
 # Confirm a correct correlation (boosts confidence)
-bv --robot-confirm-correlation abc1234:bv-xyz
+aglv --robot-confirm-correlation abc1234:bv-xyz
 
 # Reject an incorrect correlation (removes it)
-bv --robot-reject-correlation abc1234:bv-xyz
+aglv --robot-reject-correlation abc1234:bv-xyz
 
 # Mark a correlation as ignored (retains raw link without accuracy penalty)
-bv --robot-ignore-correlation abc1234:bv-xyz
+aglv --robot-ignore-correlation abc1234:bv-xyz
 
 # View feedback statistics
-bv --robot-correlation-stats
+aglv --robot-correlation-stats
 ```
 
 **Feedback Stats Output:** selected fields; the response also carries `ignored`, `generated_at`, `output_format` and `version`.
@@ -2646,7 +2646,7 @@ Selected fields from `--robot-impact-network all`; clusters and edges belong to 
 
 ## 🤖 Cass Integration: AI Session Correlation (Optional)
 
-`bv` optionally integrates with [**cass**](https://github.com/Dicklesworthstone/coding_agent_session_search) (Coding Agent Session Search), which indexes coding sessions from AI assistants. The TUI can look up and preview sessions for a selected bead. Availability and session matches do not establish live agent activity or add a fourth Git-history correlation strategy.
+`aglv` optionally integrates with [**cass**](https://github.com/Dicklesworthstone/coding_agent_session_search) (Coding Agent Session Search), which indexes coding sessions from AI assistants. The TUI can look up and preview sessions for a selected bead. Availability and session matches do not establish live agent activity or add a fourth Git-history correlation strategy.
 
 ### How It Works
 
@@ -2655,7 +2655,7 @@ graph LR
     %%{init: {'theme': 'base', 'themeVariables': { 'primaryColor': '#e8f5e9', 'lineColor': '#90a4ae'}}}%%
 
     CASS["🤖 cass<br/><small>Session Store</small>"]
-    BV["⚡ bv<br/><small>Issue Viewer</small>"]
+    BV["⚡ aglv<br/><small>Issue Viewer</small>"]
     CORR["🔗 Enhanced<br/>Correlation"]
 
     CASS --> BV
@@ -2665,11 +2665,11 @@ graph LR
     class CASS,BV,CORR tool
 ```
 
-**Graceful Degradation:** If cass is not installed, `bv` works normally. Pressing `V` reports that session correlation is unavailable after the background availability check.
+**Graceful Degradation:** If cass is not installed, `aglv` works normally. Pressing `V` reports that session correlation is unavailable after the background availability check.
 
 ### Detection & Status
 
-`bv` automatically detects cass on startup:
+`aglv` automatically detects cass on startup:
 
 | Status | Indicator | Meaning |
 |--------|-----------|---------|
@@ -2692,8 +2692,8 @@ subsequent session search is started for that cancelled request.
 
 All of a lookup's searches share one time budget, 3 seconds by default. On a
 large archive or a loaded host a cass search can take longer; set
-`BV_CASS_SEARCH_TIMEOUT_MS` (milliseconds) to raise it, for example
-`BV_CASS_SEARCH_TIMEOUT_MS=30000 bv`. A lookup that runs out of time says
+`AGLV_CASS_SEARCH_TIMEOUT_MS` (milliseconds) to raise it, for example
+`AGLV_CASS_SEARCH_TIMEOUT_MS=30000 aglv`. A lookup that runs out of time says
 "Session lookup timed out after 3s" rather than reporting that no sessions
 were found.
 
@@ -2731,7 +2731,7 @@ The search adapter reads cass's `.hits`, requests preview and timestamp fields, 
 
 ### Status Bar Indicator
 
-The footer carries two cass indicators: the health badge from the startup check (`🤖 cass` or `⚠ cass index`) and, once a session lookup succeeds, a `📎N` count of search hits for the selected bead before correlation filtering. The preview contains at most three qualifying sessions, so its count can differ. bv does not show per-model "active" agent activity; that information is not part of the cass integration.
+The footer carries two cass indicators: the health badge from the startup check (`🤖 cass` or `⚠ cass index`) and, once a session lookup succeeds, a `📎N` count of search hits for the selected bead before correlation filtering. The preview contains at most three qualifying sessions, so its count can differ. aglv does not show per-model "active" agent activity; that information is not part of the cass integration.
 
 | State | Display | Meaning |
 |-------|---------|---------|
@@ -2751,7 +2751,7 @@ cargo install coding-agent-search          # From source (binary is `cass`)
 cass index
 
 # Verify integration
-bv  # Look for 🤖 in status bar
+aglv  # Look for 🤖 in status bar
 ```
 
 ### Cass-Enhanced History View
@@ -2794,13 +2794,13 @@ At-risk detection (`analysis.DetectAtRisk`, shared by the dashboard and `--robot
 ### Robot Commands
 
 ```bash
-bv --robot-sprint-list                # List all sprints
-bv --robot-sprint-show sprint-1       # Details for specific sprint
-bv --robot-burndown current           # Burndown for active sprint
-bv --robot-burndown sprint-1          # Burndown for specific sprint
+aglv --robot-sprint-list                # List all sprints
+aglv --robot-sprint-show sprint-1       # Details for specific sprint
+aglv --robot-burndown current           # Burndown for active sprint
+aglv --robot-burndown sprint-1          # Burndown for specific sprint
 ```
 
-**Burndown Output** (illustrative excerpt from `BurndownOutput` in `cmd/bv/main.go`; metadata and additional daily points omitted):
+**Burndown Output** (illustrative excerpt from `BurndownOutput` in `cmd/aglv/main.go`; metadata and additional daily points omitted):
 ```json
 {
   "sprint_id": "sprint-1",
@@ -2871,19 +2871,19 @@ The weights and the 14-day stale threshold are the defaults in `DefaultLabelHeal
 
 **`--robot-label-health`**: Per-label health metrics
 ```bash
-bv --robot-label-health
-bv --robot-label-health | jq '.results.labels[] | select(.health_level == "critical")'
+aglv --robot-label-health
+aglv --robot-label-health | jq '.results.labels[] | select(.health_level == "critical")'
 ```
 
 **`--robot-label-flow`**: Cross-label dependency flow matrix
 ```bash
-bv --robot-label-flow
-bv --robot-label-flow | jq '.flow.bottleneck_labels'
+aglv --robot-label-flow
+aglv --robot-label-flow | jq '.flow.bottleneck_labels'
 ```
 
 **`--robot-label-attention`**: Attention-ranked labels for prioritization
 ```bash
-bv --robot-label-attention --attention-limit=5
+aglv --robot-label-attention --attention-limit=5
 ```
 
 ### Label-Scoped Analysis
@@ -2891,9 +2891,9 @@ bv --robot-label-attention --attention-limit=5
 Use `--label` to select a label's issues for analysis and planning:
 
 ```bash
-bv --robot-insights --label api    # Graph metrics with neighboring dependency context
-bv --robot-plan --label backend    # Execution plan for backend domain
-bv --robot-priority --label auth   # Priority recommendations for auth work
+aglv --robot-insights --label api    # Graph metrics with neighboring dependency context
+aglv --robot-plan --label backend    # Execution plan for backend domain
+aglv --robot-priority --label auth   # Priority recommendations for auth work
 ```
 
 Graph metrics and structural paths retain neighboring dependency context.
@@ -2920,12 +2920,12 @@ Read as: "api issues block auth issues through 3 dependency relationships." Rows
 
 ## 🌐 Static Site Export: Shareable Dashboards
 
-`bv` can generate **self-contained static websites** for sharing project status with stakeholders who don't have terminal access.
+`aglv` can generate **self-contained static websites** for sharing project status with stakeholders who don't have terminal access.
 
 ### Interactive Wizard
 
 ```bash
-bv --pages
+aglv --pages
 ```
 
 Launches an interactive wizard that guides you through:
@@ -2936,16 +2936,16 @@ Launches an interactive wizard that guides you through:
 ### Direct Export
 
 ```bash
-bv --export-pages ./bv-pages                    # Export to directory
-bv --export-pages ./bv-pages --pages-title "Sprint 42 Status"
-bv --export-pages ./bv-pages --pages-include-closed=false   # Omit closed issues (default: true)
-bv --export-pages ./bv-pages --pages-include-history=false  # Omit git history (default: true)
-bv --export-pages ./bv-pages --watch-export                 # Re-export whenever the beads file changes
-bv --recipe actionable --label backend --export-pages ./bv-pages --watch-export
-bv --export-pages ./bv-pages --no-hooks                     # Skip .bv/hooks.yaml hooks for this export
+aglv --export-pages ./bv-pages                    # Export to directory
+aglv --export-pages ./bv-pages --pages-title "Sprint 42 Status"
+aglv --export-pages ./bv-pages --pages-include-closed=false   # Omit closed issues (default: true)
+aglv --export-pages ./bv-pages --pages-include-history=false  # Omit git history (default: true)
+aglv --export-pages ./bv-pages --watch-export                 # Re-export whenever the beads file changes
+aglv --recipe actionable --label backend --export-pages ./bv-pages --watch-export
+aglv --export-pages ./bv-pages --no-hooks                     # Skip .bv/hooks.yaml hooks for this export
 
 # Preview an existing bundle without regenerating
-bv --preview-pages ./bv-pages                   # Serve at localhost:9000 (or next available port)
+aglv --preview-pages ./bv-pages                   # Serve at localhost:9000 (or next available port)
 ```
 
 Preview listens on loopback. Use the printed `http://127.0.0.1:PORT` URL or
@@ -2956,7 +2956,7 @@ reload; if you replace the entire directory, restart preview to select the new
 directory.
 
 If `.bv/hooks.yaml` defines hooks, direct exports require `--trust-hooks` with
-the digest reviewed through `bv --hooks-info`, or `--no-hooks` to skip them.
+the digest reviewed through `aglv --hooks-info`, or `--no-hooks` to skip them.
 This also applies to noninteractive and watch exports. A changed hook
 configuration is rejected on the next export until explicitly approved again;
 see [Automation Hooks](#-automation-hooks) for credential grants and CI usage.
@@ -3007,15 +3007,15 @@ resolved when their rows are omitted. Re-export to refresh this snapshot.
 
 ### Optional: Hybrid Search WASM Scorer
 
-For very large datasets, you can build an optional WASM scorer used by the static viewer. Setting `BV_BUILD_HYBRID_WASM=1` makes `--export-pages` run `wasm-pack` from a source checkout (`pkg/export/wasm_scorer`) and write the result into the bundle's `wasm/` directory, in the released binary as well as in development builds; it fails with a clear error when `wasm-pack` or the source tree is missing. The viewer only loads it once the export holds 5,000 or more issues (`threshold` in `wasm_loader.js`); smaller exports always use the JS scorer.
+For very large datasets, you can build an optional WASM scorer used by the static viewer. Setting `AGLV_BUILD_HYBRID_WASM=1` makes `--export-pages` run `wasm-pack` from a source checkout (`pkg/export/wasm_scorer`) and write the result into the bundle's `wasm/` directory, in the released binary as well as in development builds; it fails with a clear error when `wasm-pack` or the source tree is missing. The viewer only loads it once the export holds 5,000 or more issues (`threshold` in `wasm_loader.js`); smaller exports always use the JS scorer.
 
 ```bash
-# Build once into .bv/wasm/hybrid (or $BV_HYBRID_WASM_DIR; requires wasm-pack), then export
+# Build once into .bv/wasm/hybrid (or $AGLV_HYBRID_WASM_DIR; requires wasm-pack), then export
 ./scripts/build_hybrid_wasm.sh
-bv --export-pages ./bv-pages
+aglv --export-pages ./bv-pages
 
 # Or build directly into the bundle during export
-BV_BUILD_HYBRID_WASM=1 bv --export-pages ./bv-pages
+AGLV_BUILD_HYBRID_WASM=1 aglv --export-pages ./bv-pages
 ```
 
 If the `wasm/` assets are missing, the viewer automatically falls back to the JS scorer.
@@ -3070,7 +3070,7 @@ The export includes both graph-layout data and a SQLite database:
 | `graph_layout.json` | 182 KB for 773 issues / 954 edges | Pre-computed node positions + graph metrics |
 | `beads.sqlite3` | 6.9 MB for 773 issues | Full issue data for detail pane, search, tables |
 
-Sizes are measured, not estimated: `tests/e2e/export_pages_test.go` re-exports this repository on every e2e run and checks the bundle against `tests/artifacts/perf/pages_load.json` (whole bundle 20.6 MB, of which 5.6 MB is the vendored viewer libraries; crossing the 5 MiB SQLite chunking threshold adds 1 MiB chunk files alongside `beads.sqlite3`); the record is rewritten only when the test runs with `BV_RECORD_PERF=1`, and a bundle that grows by more than a quarter fails the run.
+Sizes are measured, not estimated: `tests/e2e/export_pages_test.go` re-exports this repository on every e2e run and checks the bundle against `tests/artifacts/perf/pages_load.json` (whole bundle 20.6 MB, of which 5.6 MB is the vendored viewer libraries; crossing the 5 MiB SQLite chunking threshold adds 1 MiB chunk files alongside `beads.sqlite3`); the record is rewritten only when the test runs with `AGLV_RECORD_PERF=1`, and a bundle that grows by more than a quarter fails the run.
 
 **Current viewer behavior:** `viewer.js` waits for SQLite to load, then uses exported coordinates to seed live force simulation if every node and directed blocking edge matches the database. Missing, malformed, or mismatched layouts fall back to ordinary force initialization. Nodes remain movable, and the browser computes its own metrics, including critical path and cycles. The layout does not make the graph render before the database or bypass simulation.
 
@@ -3139,9 +3139,9 @@ The static export uses a **hybrid architecture** combining:
 
 | Platform | Command | Notes |
 |----------|---------|-------|
-| **GitHub Pages** | `bv --pages` (wizard) | Pushes the bundle to `main` with a `.github/workflows/static.yml` Pages workflow; falls back to a `gh-pages` branch only if Actions looks rate-limited |
-| **Cloudflare Pages** | `bv --export-pages ./dist` + CF dashboard | Connect to git repo |
-| **Any Static Host** | `bv --export-pages ./dist` | Netlify, Vercel, S3, etc. |
+| **GitHub Pages** | `aglv --pages` (wizard) | Pushes the bundle to `main` with a `.github/workflows/static.yml` Pages workflow; falls back to a `gh-pages` branch only if Actions looks rate-limited |
+| **Cloudflare Pages** | `aglv --export-pages ./dist` + CF dashboard | Connect to git repo |
+| **Any Static Host** | `aglv --export-pages ./dist` | Netlify, Vercel, S3, etc. |
 
 ---
 
@@ -3151,7 +3151,7 @@ The Alerts System surfaces potential problems before they become blockers. It co
 
 ### Alert Types
 
-Alert types are the `AlertType` constants in `pkg/drift/drift.go` (`AllAlertTypes()` lists every one, and a test proves each has an emitter); thresholds are `DefaultConfig()` in `pkg/drift/config.go`, overridable per project in `.bv/drift.yaml` (bootstrap a commented starter file with `bv --init-drift`, or `bv --init-drift --yes` to overwrite). Every alert carries a `suggested_action`, and issue-level alerts carry the issue's `labels` so `--alert-label` can filter on them.
+Alert types are the `AlertType` constants in `pkg/drift/drift.go` (`AllAlertTypes()` lists every one, and a test proves each has an emitter); thresholds are `DefaultConfig()` in `pkg/drift/config.go`, overridable per project in `.bv/drift.yaml` (bootstrap a commented starter file with `aglv --init-drift`, or `aglv --init-drift --yes` to overwrite). Every alert carries a `suggested_action`, and issue-level alerts carry the issue's `labels` so `--alert-label` can filter on them.
 
 <!-- bv:generated:alerts -->
 **Proactive checks** (run on the current graph, no baseline needed):
@@ -3167,7 +3167,7 @@ Alert types are the `AlertType` constants in `pkg/drift/drift.go` (`AllAlertType
 | `velocity_drop` | Closes in the last window fell by the percentage or more versus the previous window, which must contain at least the baseline count of closes | Warning | `velocity_drop_pct` (50), `velocity_window_days` (7), `velocity_min_baseline` (5) |
 | `source_inconsistency` | Live SQLite (`beads.db`) and local JSONL (`issues.jsonl`) tracker sources disagree on issue presence, status, priority, title, dependencies, assignee, labels, or defer_until | Warning | `source_drift_alert` (true), `source_drift_max_alerts` (10) |
 
-**Drift checks** (compare the current graph with the baseline saved by `bv --save-baseline`):
+**Drift checks** (compare the current graph with the baseline saved by `aglv --save-baseline`):
 
 | Type | Trigger | Severity | `.bv/drift.yaml` keys (default) |
 |------|---------|----------|----------------------------------|
@@ -3204,16 +3204,16 @@ Press `!` to open the **Alerts Panel**:
 
 ```bash
 # Get all alerts as JSON
-bv --robot-alerts
+aglv --robot-alerts
 
 # Filter by severity (info, warning, critical)
-bv --robot-alerts --severity=critical
+aglv --robot-alerts --severity=critical
 
 # Filter by type
-bv --robot-alerts --alert-type=blocking_cascade
+aglv --robot-alerts --alert-type=blocking_cascade
 
 # Filter by affected label
-bv --robot-alerts --alert-label=backend
+aglv --robot-alerts --alert-label=backend
 ```
 
 ### Output Excerpt
@@ -3246,14 +3246,14 @@ Selected fields from `--robot-alerts`; downstream issue IDs are in `details`.
 
 ## 🤖 Complete CLI Reference
 
-Beyond the interactive TUI, `bv` provides a comprehensive **command-line interface** for scripting, automation, and AI agent integration.
+Beyond the interactive TUI, `aglv` provides a comprehensive **command-line interface** for scripting, automation, and AI agent integration.
 
 ### Core Commands
 
 ```bash
-bv                      # Launch interactive TUI
-bv --help               # Show all options
-bv --version            # Show version
+aglv                      # Launch interactive TUI
+aglv --help               # Show all options
+aglv --version            # Show version
 ```
 
 ### Robot Protocol Commands
@@ -3297,7 +3297,7 @@ These commands output **structured JSON** designed for programmatic consumption:
 | `--robot-file-beads <path\|glob>` | Beads that touched a file path, directory prefix, or glob pattern | File ownership & history |
 | `--robot-file-hotspots` | Files touched by the most beads | Finding churn hotspots |
 | `--robot-file-relations <path>` | Files that frequently co-change with the given file | Related-code discovery |
-| `--robot-metrics` | In-process counters from the real caches and timers: `graph_cache` (analysis in-memory + disk cache), `correlation_cache` (history report/artifact caches), `search_cache` (on-disk vector index), `triage_cache`; timings `loader.parse`, `graph_load`, `analysis.phase1`, `topological_sort`, `analysis.phase2`, `pagerank_compute`, `betweenness_compute`, `hits_compute`, `cycle_detection`, `triage_analysis`; plus memory stats. Counts cover the current process only, so a bare `--robot-metrics` shows the load it just did; `BV_METRICS=0` disables collection | Diagnosing slow runs |
+| `--robot-metrics` | In-process counters from the real caches and timers: `graph_cache` (analysis in-memory + disk cache), `correlation_cache` (history report/artifact caches), `search_cache` (on-disk vector index), `triage_cache`; timings `loader.parse`, `graph_load`, `analysis.phase1`, `topological_sort`, `analysis.phase2`, `pagerank_compute`, `betweenness_compute`, `hits_compute`, `cycle_detection`, `triage_analysis`; plus memory stats. Counts cover the current process only, so a bare `--robot-metrics` shows the load it just did; `AGLV_METRICS=0` disables collection | Diagnosing slow runs |
 | `--robot-capabilities` | Machine-readable command capabilities | Agent self-configuration |
 | `--robot-schema` | JSON Schema definitions for all robot commands | Output validation |
 | `--robot-docs <topic>` | Machine-readable JSON docs: `guide`, `commands`, `examples`, `env`, `exit-codes`, `all` | Agent onboarding |
@@ -3313,15 +3313,15 @@ counts continue to cover the full selected issue inventory.
 Output tuning flags that apply across robot commands:
 
 ```bash
-bv --robot-triage --robot-max-results 10          # Limit robot output count (0 = use defaults)
-bv --robot-priority --robot-min-confidence 0.6    # Filter robot outputs by minimum confidence (0.0-1.0)
-bv --robot-next --robot-not-ready-labels needs-design,blocked-upstream
+aglv --robot-triage --robot-max-results 10          # Limit robot output count (0 = use defaults)
+aglv --robot-priority --robot-min-confidence 0.6    # Filter robot outputs by minimum confidence (0.0-1.0)
+aglv --robot-next --robot-not-ready-labels needs-design,blocked-upstream
                                                   # Labels marking a bead not-ready: excluded from claimable
-                                                  # --robot-next/--robot-triage top picks (env: BV_ROBOT_NOT_READY_LABELS)
-bv --robot-insights --force-full-analysis         # Compute all metrics regardless of graph size (may be slow)
-bv --robot-triage --no-cache                      # Bypass the disk cache for this run (also: BV_NO_CACHE=1)
-bv --robot-triage --db /path/to/.beads            # Beads database file or .beads directory (overrides BEADS_DB and BEADS_DIR)
-bv --robot-triage --format toon --stats           # Show JSON vs TOON token estimates on stderr (env: TOON_STATS=1)
+                                                  # --robot-next/--robot-triage top picks (env: AGLV_ROBOT_NOT_READY_LABELS)
+aglv --robot-insights --force-full-analysis         # Compute all metrics regardless of graph size (may be slow)
+aglv --robot-triage --no-cache                      # Bypass the disk cache for this run (also: AGLV_NO_CACHE=1)
+aglv --robot-triage --db /path/to/.beads            # Beads database file or .beads directory (overrides BEADS_DB and BEADS_DIR)
+aglv --robot-triage --format toon --stats           # Show JSON vs TOON token estimates on stderr (env: TOON_STATS=1)
 ```
 
 ### Command-Line Flags
@@ -3368,14 +3368,14 @@ bv --robot-triage --format toon --stats           # Show JSON vs TOON token esti
 | `--check-update` | bool | `false` | Check if a new version is available | General Flags |
 | `--db` | string | (empty) | Path to beads database file or .beads directory (overrides BEADS_DB and BEADS_DIR env vars) | General Flags |
 | `--force-full-analysis` | bool | `false` | Compute all metrics regardless of graph size (may be slow for large graphs) | General Flags |
-| `--format` | string | (empty) | Structured output format for --robot-* commands: json or toon (env: BV_OUTPUT_FORMAT, TOON_DEFAULT_FORMAT) | General Flags |
+| `--format` | string | (empty) | Structured output format for --robot-* commands: json or toon (env: AGLV_OUTPUT_FORMAT, TOON_DEFAULT_FORMAT) | General Flags |
 | `--no-background-mode` | bool | `false` | Disable experimental background snapshot loading (TUI only) | General Flags |
-| `--no-cache` | bool | `false` | Bypass disk cache for robot triage (also: BV_NO_CACHE=1) | General Flags |
+| `--no-cache` | bool | `false` | Bypass disk cache for robot triage (also: AGLV_NO_CACHE=1) | General Flags |
 | `--rollback` | bool | `false` | Rollback to the previous version (from backup) | General Flags |
 | `--stats` | bool | `false` | Show JSON vs TOON token estimates on stderr (env: TOON_STATS=1) | General Flags |
 | `--theme` | string | (empty) | Color theme: light, dark, or auto (default: detect terminal background) | General Flags |
-| `--update` | bool | `false` | Update bv to the latest version | General Flags |
-| `--update-dry-run` | bool | `false` | Show what an update would do without installing (use via 'bv upgrade --dry-run') | General Flags |
+| `--update` | bool | `false` | Update aglv to the latest version | General Flags |
+| `--update-dry-run` | bool | `false` | Show what an update would do without installing (use via 'aglv upgrade --dry-run') | General Flags |
 | `--version` | bool | `false` | Show version | General Flags |
 | `--yes` | bool | `false` | Skip confirmation prompts (use with --update) | General Flags |
 | `--as-of` | string | (empty) | View state at point in time (commit SHA, branch, tag, or date) | History & Drift |
@@ -3436,7 +3436,7 @@ bv --robot-triage --format toon --stats           # Show JSON vs TOON token esti
 | `--robot-graph` | bool | `false` | Output dependency graph as JSON/DOT/Mermaid for AI agents | Robot & Planning Flags |
 | `--robot-help` | bool | `false` | Show AI agent help | Robot & Planning Flags |
 | `--robot-history` | bool | `false` | Output bead-to-commit correlations as JSON | Robot & Planning Flags |
-| `--robot-history-timeout-ms` | int | `-1` | Budget in ms for the git-history prologue of robot triage (0 = unbounded; default 10000, env BV_ROBOT_HISTORY_TIMEOUT_MS) | Robot & Planning Flags |
+| `--robot-history-timeout-ms` | int | `-1` | Budget in ms for the git-history prologue of robot triage (0 = unbounded; default 10000, env AGLV_ROBOT_HISTORY_TIMEOUT_MS) | Robot & Planning Flags |
 | `--robot-ignore-correlation` | string | (empty) | Mark a correlation as ignored without accuracy penalty (format: SHA:beadID) | Robot & Planning Flags |
 | `--robot-impact` | string | (empty) | Analyze impact of modifying files (comma-separated paths) | Robot & Planning Flags |
 | `--robot-impact-network` | string | (empty) | Output bead impact network as JSON (empty for full, or bead ID for subnetwork) | Robot & Planning Flags |
@@ -3447,7 +3447,7 @@ bv --robot-triage --format toon --stats           # Show JSON vs TOON token esti
 | `--robot-label-health` | bool | `false` | Output label health metrics as JSON for AI agents | Robot & Planning Flags |
 | `--robot-metrics` | bool | `false` | Output performance metrics (timing, cache, memory) as JSON | Robot & Planning Flags |
 | `--robot-next` | bool | `false` | Output only the top pick recommendation as JSON (minimal triage) | Robot & Planning Flags |
-| `--robot-not-ready-labels` | string | (empty) | Comma-separated labels marking a bead not-ready: excluded from claimable --robot-next/--robot-triage top picks (env: BV_ROBOT_NOT_READY_LABELS; #173) | Robot & Planning Flags |
+| `--robot-not-ready-labels` | string | (empty) | Comma-separated labels marking a bead not-ready: excluded from claimable --robot-next/--robot-triage top picks (env: AGLV_ROBOT_NOT_READY_LABELS; #173) | Robot & Planning Flags |
 | `--robot-orphans` | bool | `false` | Output orphan commit candidates (commits that should be linked but aren't) as JSON | Robot & Planning Flags |
 | `--robot-plan` | bool | `false` | Output dependency-respecting execution plan as JSON for AI agents | Robot & Planning Flags |
 | `--robot-priority` | bool | `false` | Output priority recommendations as JSON for AI agents | Robot & Planning Flags |
@@ -3479,8 +3479,8 @@ bv --robot-triage --format toon --stats           # Show JSON vs TOON token esti
 | `--search` | string | (empty) | Hashed keyword search query (builds/updates index on first run) | Search & Filters |
 | `--search-limit` | int | `10` | Max results for --search/--robot-search | Search & Filters |
 | `--search-min-score` | string | (empty) | Minimum text similarity before hybrid ranking (-1..1); exact IDs also obey this threshold | Search & Filters |
-| `--search-mode` | string | (empty) | Search ranking mode: text or hybrid (default: BV_SEARCH_MODE or text) | Search & Filters |
-| `--search-preset` | string | (empty) | Hybrid preset name (default: BV_SEARCH_PRESET or default) | Search & Filters |
+| `--search-mode` | string | (empty) | Search ranking mode: text or hybrid (default: AGLV_SEARCH_MODE or text) | Search & Filters |
+| `--search-preset` | string | (empty) | Hybrid preset name (default: AGLV_SEARCH_PRESET or default) | Search & Filters |
 | `--search-weights` | string | (empty) | Hybrid weights JSON (overrides preset; keys: text,pagerank,status,impact,priority,recency) | Search & Filters |
 | `--severity` | string | (empty) | Filter robot alerts by severity (info|warning|critical) | Search & Filters |
 | `--workspace` | string | (empty) | Load issues from workspace config file (.bv/workspace.yaml) | Search & Filters |
@@ -3499,25 +3499,25 @@ The `--as-of` flag loads issue state from a Git revision without modifying your 
 
 ```bash
 # View historical state (TUI)
-bv --as-of HEAD~10              # 10 commits ago
-bv --as-of v1.0.0               # At release tag
-bv --as-of 2024-01-15           # At specific date
-bv --as-of main@{2024-01-15}    # Branch at date
+aglv --as-of HEAD~10              # 10 commits ago
+aglv --as-of v1.0.0               # At release tag
+aglv --as-of 2024-01-15           # At specific date
+aglv --as-of main@{2024-01-15}    # Branch at date
 
 # Historical analysis with robot commands
-bv --robot-insights --as-of HEAD~30    # Graph metrics from 30 commits ago
-bv --robot-plan --as-of v1.0.0         # Execution plan at release
-bv --robot-triage --as-of 2024-06-01   # Full triage from specific date
-bv --robot-priority --as-of HEAD~5     # Priority recs from 5 commits ago
+aglv --robot-insights --as-of HEAD~30    # Graph metrics from 30 commits ago
+aglv --robot-plan --as-of v1.0.0         # Execution plan at release
+aglv --robot-triage --as-of 2024-06-01   # Full triage from specific date
+aglv --robot-priority --as-of HEAD~5     # Priority recs from 5 commits ago
 
 # Compare changes
-bv --diff-since HEAD~5          # Changes in last 5 commits
-bv --diff-since v1.0.0          # Changes since release
-bv --diff-since 2024-01-01      # Changes since date
+aglv --diff-since HEAD~5          # Changes in last 5 commits
+aglv --diff-since v1.0.0          # Changes since release
+aglv --diff-since 2024-01-01      # Changes since date
 
 # JSON diff output (combines --as-of for "to" snapshot)
-bv --diff-since HEAD~10 --robot-diff                # From HEAD~10 to current
-bv --diff-since HEAD~10 --as-of HEAD~5 --robot-diff # From HEAD~10 to HEAD~5
+aglv --diff-since HEAD~10 --robot-diff                # From HEAD~10 to current
+aglv --diff-since HEAD~10 --as-of HEAD~5 --robot-diff # From HEAD~10 to HEAD~5
 ```
 
 When using `--as-of` with robot commands, the JSON output includes additional metadata:
@@ -3528,34 +3528,34 @@ When using `--as-of` with robot commands, the JSON output includes additional me
 
 ```bash
 # List available recipes
-bv --robot-recipes
+aglv --robot-recipes
 
 # Apply built-in recipes
-bv --recipe actionable          # Ready to work
-bv --recipe high-impact         # Top PageRank scores
-bv --recipe stale               # Untouched 30+ days
-bv --recipe blocked             # Waiting on dependencies
-bv -r recent                    # Short flag, updated in 7 days
+aglv --recipe actionable          # Ready to work
+aglv --recipe high-impact         # Top PageRank scores
+aglv --recipe stale               # Untouched 30+ days
+aglv --recipe blocked             # Waiting on dependencies
+aglv -r recent                    # Short flag, updated in 7 days
 
 # Apply a project or user recipe by name (defined under `recipes:` in
 # .bv/recipes.yaml or ~/.config/bv/recipes.yaml, or as .beads/recipes/<name>.yaml)
-bv --recipe sprint-review
+aglv --recipe sprint-review
 
 # Or load one recipe file directly by path (.yaml / .yml)
-bv --recipe .beads/recipes/sprint.yaml --robot-triage
+aglv --recipe .beads/recipes/sprint.yaml --robot-triage
 ```
 
 ### Export Commands
 
 ```bash
 # Generate Markdown report with Mermaid diagrams
-bv --export-md report.md
+aglv --export-md report.md
 
 # Export priority brief (focused summary)
-bv --priority-brief brief.md
+aglv --priority-brief brief.md
 
 # Export complete agent brief bundle
-bv --agent-brief ./agent-bundle/
+aglv --agent-brief ./agent-bundle/
 # Creates: triage.json, insights.json, brief.md, helpers.md, meta.json
 ```
 
@@ -3596,45 +3596,45 @@ With two agents, applying all multipliers gives:
 
 ```bash
 # Forecast completion ETA for a specific issue
-bv --robot-forecast bv-123
+aglv --robot-forecast bv-123
 
 # Forecast all open issues with filtering
-bv --robot-forecast all --forecast-label=backend
-bv --robot-forecast all --forecast-sprint=sprint-1
-bv --robot-forecast all --forecast-agents=2     # Multi-agent parallelism
+aglv --robot-forecast all --forecast-label=backend
+aglv --robot-forecast all --forecast-sprint=sprint-1
+aglv --robot-forecast all --forecast-agents=2     # Multi-agent parallelism
 
 # Capacity simulation: when will everything be done?
-bv --robot-capacity                              # Default: 1 agent
-bv --robot-capacity --agents=3                   # 3 parallel agents
-bv --robot-capacity --capacity-label=frontend    # Scoped to label
+aglv --robot-capacity                              # Default: 1 agent
+aglv --robot-capacity --agents=3                   # 3 parallel agents
+aglv --robot-capacity --capacity-label=frontend    # Scoped to label
 ```
 
 ### Alerts & Health Monitoring
 
 ```bash
 # Get all alerts (drift warnings + proactive health checks)
-bv --robot-alerts
+aglv --robot-alerts
 
 # Filter by severity
-bv --robot-alerts --severity=critical
-bv --robot-alerts --severity=warning
+aglv --robot-alerts --severity=critical
+aglv --robot-alerts --severity=warning
 
 # Filter by alert type
-bv --robot-alerts --alert-type=stale_issue
-bv --robot-alerts --alert-type=blocking_cascade
+aglv --robot-alerts --alert-type=stale_issue
+aglv --robot-alerts --alert-type=blocking_cascade
 
 # Filter by label scope
-bv --robot-alerts --alert-label=backend
+aglv --robot-alerts --alert-label=backend
 ```
 
 ### Triage Grouping (Multi-Agent Coordination)
 
 ```bash
 # Group recommendations by execution track (parallel work streams)
-bv --robot-triage --robot-triage-by-track
+aglv --robot-triage --robot-triage-by-track
 
 # Group recommendations by label (domain-focused agents)
-bv --robot-triage --robot-triage-by-label
+aglv --robot-triage --robot-triage-by-label
 ```
 
 ### Shell Script Emission
@@ -3643,12 +3643,12 @@ Generate executable shell scripts from ready recommendations for automated workf
 
 ```bash
 # Emit bash script for top 5 actionable recommendations
-bv --emit-script --script-limit=5 > work.sh
-bv --robot-triage --emit-script --script-limit=5
+aglv --emit-script --script-limit=5 > work.sh
+aglv --robot-triage --emit-script --script-limit=5
 
 # Different shell formats
-bv --emit-script --script-format=fish
-bv --emit-script --script-format=zsh
+aglv --emit-script --script-format=fish
+aglv --emit-script --script-format=zsh
 ```
 
 ### Feedback System (Adaptive Recommendations)
@@ -3657,55 +3657,55 @@ The feedback system learns from your accept/ignore decisions to tune recommendat
 
 ```bash
 # Record positive feedback (you worked on this recommendation)
-bv --feedback-accept bv-123
+aglv --feedback-accept bv-123
 
 # Record negative feedback (you skipped this recommendation)
-bv --feedback-ignore bv-456
+aglv --feedback-ignore bv-456
 
 # View current feedback state and weight adjustments
-bv --feedback-show
+aglv --feedback-show
 
 # Reset feedback to defaults
-bv --feedback-reset
+aglv --feedback-reset
 ```
 
 ### Baseline & Drift Detection
 
 ```bash
 # Save current state as baseline
-bv --save-baseline "Pre-release v2.0"
+aglv --save-baseline "Pre-release v2.0"
 
 # Show baseline information
-bv --baseline-info
+aglv --baseline-info
 
 # Check for drift from baseline
-bv --check-drift                    # Exit codes: 0=OK, 1=critical, 2=warning
-bv --check-drift --robot-drift      # JSON output
+aglv --check-drift                    # Exit codes: 0=OK, 1=critical, 2=warning
+aglv --check-drift --robot-drift      # JSON output
 ```
 
 ### Keyword and Hybrid Search
 
 ```bash
 # Hashed keyword search over weighted issue text
-bv --search "login oauth"
+aglv --search "login oauth"
 
 # JSON output for automation
-bv --search "login oauth" --robot-search
+aglv --search "login oauth" --robot-search
 
 # Hybrid search (text + graph metrics); a preset implies --search-mode hybrid
-bv --search "login oauth" --search-preset impact-first
-bv --search "login oauth" --search-limit 25          # Max results for --search/--robot-search (default 10)
+aglv --search "login oauth" --search-preset impact-first
+aglv --search "login oauth" --search-limit 25          # Max results for --search/--robot-search (default 10)
 
 # Hybrid with custom weights
-bv --search "login oauth" --search-mode hybrid \
+aglv --search "login oauth" --search-mode hybrid \
   --search-weights '{"text":0.4,"pagerank":0.2,"status":0.15,"impact":0.1,"priority":0.1,"recency":0.05}'
 ```
 
-"Semantic" search builds a lightweight vector index from a weighted issue document (ID and title repeated, labels and description included). The vectors are **hashed keyword features** (FNV-1a feature hashing, `pkg/search/hash_embedder.go`), not a learned language model: two issues score as similar when they share words, not when they share meaning. That keeps the index dependency-free and instant to build, and it is the only embedder that ships; `BV_SEMANTIC_EMBEDDER` accepts `hash` only, and the `python-sentence-transformers` / `openai` provider names are reserved placeholders that fail with "not implemented".
+"Semantic" search builds a lightweight vector index from a weighted issue document (ID and title repeated, labels and description included). The vectors are **hashed keyword features** (FNV-1a feature hashing, `pkg/search/hash_embedder.go`), not a learned language model: two issues score as similar when they share words, not when they share meaning. That keeps the index dependency-free and instant to build, and it is the only embedder that ships; `AGLV_SEMANTIC_EMBEDDER` accepts `hash` only, and the `python-sentence-transformers` / `openai` provider names are reserved placeholders that fail with "not implemented".
 
 Hybrid mode first retrieves candidates by hashed keyword similarity and literal prefix evidence, then re-ranks them using graph signals (PageRank, status, impact, priority, recency). It combines textual matches with project importance; learned embeddings and synonym understanding are not implemented.
 
-Short, intent-heavy queries (e.g., “benchmarks”, “oauth”) are treated differently on purpose. In hybrid mode bv widens the candidate pool and raises the text weight so quick lookups behave like a precise search, and longer descriptive queries lean more on graph signals for smart tie‑breaking and prioritization. In the default text mode only the literal-match boost applies: the candidate pool stays at `--search-limit` and the weights are never consulted.
+Short, intent-heavy queries (e.g., “benchmarks”, “oauth”) are treated differently on purpose. In hybrid mode aglv widens the candidate pool and raises the text weight so quick lookups behave like a precise search, and longer descriptive queries lean more on graph signals for smart tie‑breaking and prioritization. In the default text mode only the literal-match boost applies: the candidate pool stays at `--search-limit` and the weights are never consulted.
 
 The CLI applies literal prefix evidence before selecting candidates, so a prefix
 match can enter the result set even when its raw hash similarity is zero.
@@ -3736,7 +3736,7 @@ Human usefulness and synonym understanding remain unproven. To retain all
 per-query results, corpus/configuration hashes, and broken-ranking controls:
 
 ```bash
-BV_SEARCH_RELEVANCE_REPORT=/tmp/bv-relevance-new.json \
+AGLV_SEARCH_RELEVANCE_REPORT=/tmp/bv-relevance-new.json \
   go test ./tests/e2e -run '^(TestSearchRelevance.*|TestRobotSearchJudgedRelevance)$' -count=1 -v
 ```
 
@@ -3744,9 +3744,9 @@ The report path must be new; existing evidence is never overwritten. This is a
 retrieval-quality evaluation, separate from the performance benchmarks.
 
 Hybrid defaults can be set via:
-- `BV_SEARCH_MODE` (text|hybrid)
-- `BV_SEARCH_PRESET` (default|bug-hunting|sprint-planning|impact-first|text-only)
-- `BV_SEARCH_WEIGHTS` (JSON string, overrides preset)
+- `AGLV_SEARCH_MODE` (text|hybrid)
+- `AGLV_SEARCH_PRESET` (default|bug-hunting|sprint-planning|impact-first|text-only)
+- `AGLV_SEARCH_WEIGHTS` (JSON string, overrides preset)
 
 In `--robot-search` JSON, hybrid results include `mode`, `preset`, `weights`, plus per-result `text_score` and `component_scores`.
 
@@ -3769,22 +3769,22 @@ In `--robot-search` JSON, hybrid results include `mode`, `preset`, `weights`, pl
 # agent-workflow.sh - Read-only task and action inspection
 
 # 1. Get the execution plan
-PLAN=$(bv --robot-plan)
+PLAN=$(aglv --robot-plan)
 
 # 2. Inspect the plan's highest-impact item (it may already be assigned/in progress)
 TASK=$(echo "$PLAN" | jq -r '.plan.summary.highest_impact')
 
 # 3. Get full insights for context
-INSIGHTS=$(bv --robot-insights)
+INSIGHTS=$(aglv --robot-insights)
 
 # 4. Inspect recorded changes since the prior commit (not a prediction)
-BASELINE=$(bv --diff-since HEAD~1 --robot-diff)
+BASELINE=$(aglv --diff-since HEAD~1 --robot-diff)
 
 echo "Working on: $TASK"
 echo "Unblocks: $(echo "$PLAN" | jq '.plan.summary.unblocks_count') tasks"
 
 # 5. Inspect a new-claim candidate and its actual origin-bound route
-NEXT=$(bv --robot-next)
+NEXT=$(aglv --robot-next)
 printf '%s\n' "$NEXT" | jq '{actionable, id, diagnostic_top_pick, actions}'
 # No-action responses intentionally fail this check; do not invent a tracker command
 printf '%s\n' "$NEXT" | jq -e '.actionable == true and .source_authority.claim_safe == true and (.actions.claim.argv | type == "array")'
@@ -3831,11 +3831,11 @@ Each typed action contains `argv` and `working_directory`. Inspect `.actions.sho
 
 ## 🏢 Multi-Repository Workspace Support
 
-For monorepo and multi-package architectures, `bv` provides **workspace configuration** that unifies issues across multiple repositories into a single coherent view.
+For monorepo and multi-package architectures, `aglv` provides **workspace configuration** that unifies issues across multiple repositories into a single coherent view.
 
 ### Workspace Configuration (`.bv/workspace.yaml`)
 
-Workspaces are auto-discovered: when the working directory has no `.beads` directory reachable (directly, via a git worktree's main checkout, or via `BEADS_DIR` / `BEADS_DB`), bv looks for `.bv/workspace.yaml` in that directory and each parent and loads the workspace for the TUI and every robot command. Pass `--workspace <path/to/.bv/workspace.yaml>` to force a specific workspace (for example from inside one of its repos, where the repo's own `.beads` would otherwise win). Robot payloads report `source_kind: "workspace"` with the config path as `source_path`.
+Workspaces are auto-discovered: when the working directory has no `.beads` directory reachable (directly, via a git worktree's main checkout, or via `BEADS_DIR` / `BEADS_DB`), aglv looks for `.bv/workspace.yaml` in that directory and each parent and loads the workspace for the TUI and every robot command. Pass `--workspace <path/to/.bv/workspace.yaml>` to force a specific workspace (for example from inside one of its repos, where the repo's own `.beads` would otherwise win). Robot payloads report `source_kind: "workspace"` with the config path as `source_path`.
 
 ```yaml
 # .bv/workspace.yaml - Multi-repo workspace definition
@@ -3937,7 +3937,7 @@ resolver.DisplayID("web-UI-456")   // → "web-UI-456" (cross-repo, keep prefix)
 
 ## ⏰ Interactive Time-Travel Mode
 
-Beyond CLI diff commands, `bv` supports **interactive time-travel** within the TUI itself. This mode overlays diff badges on your issue list, letting you visually explore what changed.
+Beyond CLI diff commands, `aglv` supports **interactive time-travel** within the TUI itself. This mode overlays diff badges on your issue list, letting you visually explore what changed.
 
 ### Activating Time-Travel Mode
 
@@ -4010,14 +4010,14 @@ Health: ↑ improving (density: -0.02, cycles: -1)
 
 ## 🧪 Quality Assurance & Robustness
 
-Trust is earned. `bv` employs a rigorous testing strategy to ensure it can handle the messy reality of real-world repositories.
+Trust is earned. `aglv` employs a rigorous testing strategy to ensure it can handle the messy reality of real-world repositories.
 
 ### 1. Synthetic Data Fuzzing
 We don't just test on "happy path" data. The test suite (`pkg/loader/synthetic_test.go`) generates **Synthetic Complex Graphs**—large JSONL files with thousands of nodes, intricate dependency cycles, and edge-case UTF-8 characters—to verify that the graph engine and rendering logic never panic under load.
 
 ### 2. Robustness Against Corruption
 In a git-based workflow, merge conflicts and partial writes happen. The `TestLoadIssuesRobustness` suite explicitly injects garbage lines and corrupted JSON into the data stream.
-*   **Result:** `bv` detects corruption, logs a warning to `stderr`, and continues loading the valid data. It never crashes the user session due to a single bad line.
+*   **Result:** `aglv` detects corruption, logs a warning to `stderr`, and continues loading the valid data. It never crashes the user session due to a single bad line.
 
 ### Contributing Tests
 For contributors writing tests, see the comprehensive **[Testing Guide](docs/testing.md)** which covers:
@@ -4030,45 +4030,45 @@ For contributors writing tests, see the comprehensive **[Testing Guide](docs/tes
 
 ## 🔄 The Zero-Friction Update Engine
 
-`bv` includes a proactive, non-intrusive update check to ensure you never miss a feature. We believe tools should maintain themselves without interrupting your flow.
+`aglv` includes a proactive, non-intrusive update check to ensure you never miss a feature. We believe tools should maintain themselves without interrupting your flow.
 
 ### Design & Implementation
 The updater (`pkg/updater/updater.go`) is architected for silence and safety:
 1.  **Non-Blocking Concurrency:** The TUI runs the check as a background command with a strict **10-second timeout**. It never delays startup or UI input handling.
 2.  **Semantic Versioning:** It doesn't just match strings. A validated SemVer comparator only accepts strictly *newer* stable releases, handles prerelease precedence correctly, and ignores build metadata when determining precedence.
-3.  **Installability Before Notification:** A newer tag is not enough. The release must have an uploaded asset for the current OS/architecture, bounded non-zero sizes, HTTPS URLs bound to this repository/tag, and valid GitHub SHA-256 digests. The check also downloads and authenticates the small checksum manifest, then requires its platform entry to agree with the asset digest before `bv` advertises the update.
+3.  **Installability Before Notification:** A newer tag is not enough. The release must have an uploaded asset for the current OS/architecture, bounded non-zero sizes, HTTPS URLs bound to this repository/tag, and valid GitHub SHA-256 digests. The check also downloads and authenticates the small checksum manifest, then requires its platform entry to agree with the asset digest before `aglv` advertises the update.
 4.  **Fail-Closed Integrity:** Installation verifies the checksum manifest against GitHub's digest, requires the selected archive to agree with both checksum sources, and confirms the downloaded binary reports the expected version before replacing the current executable.
-5.  **Quiet Background Failure, Honest Explicit Checks:** TUI startup silently ignores network partitions, rate limits, and timeouts. Explicit `bv --check-update` calls surface those failures instead of claiming the installed version is current when GitHub was never checked successfully.
-6.  **Unobtrusive Notification:** When an update is found, `bv` doesn't pop a modal. It simply renders a subtle **Update Available** indicator (`⭐`) in the footer, letting you choose when to upgrade.
+5.  **Quiet Background Failure, Honest Explicit Checks:** TUI startup silently ignores network partitions, rate limits, and timeouts. Explicit `aglv --check-update` calls surface those failures instead of claiming the installed version is current when GitHub was never checked successfully.
+6.  **Unobtrusive Notification:** When an update is found, `aglv` doesn't pop a modal. It simply renders a subtle **Update Available** indicator (`⭐`) in the footer, letting you choose when to upgrade.
 
-Self-update commands (`bv upgrade` is an alias for the flags):
+Self-update commands (`aglv upgrade` is an alias for the flags):
 
 ```bash
-bv --check-update        # Check if a new version is available
-bv --update              # Update bv to the latest version
-bv --update --yes        # Skip confirmation prompts (use with --update)
-bv --update-dry-run      # Show what an update would do without installing (bv upgrade --dry-run)
-bv --rollback            # Rollback to the previous version (from backup)
+aglv --check-update        # Check if a new version is available
+aglv --update              # Update aglv to the latest version
+aglv --update --yes        # Skip confirmation prompts (use with --update)
+aglv --update-dry-run      # Show what an update would do without installing (aglv upgrade --dry-run)
+aglv --rollback            # Rollback to the previous version (from backup)
 ```
 
-The startup check is opt-out: set `BV_NO_UPDATE_CHECK=1` or put `updates: {check: false}` in `~/.config/bv/config.yaml` to skip it. Explicit `--check-update` / `--update` still work. The first time the startup check runs, the TUI footer discloses once that github.com was contacted.
+The startup check is opt-out: set `AGLV_NO_UPDATE_CHECK=1` or put `updates: {check: false}` in `~/.config/bv/config.yaml` to skip it. Explicit `--check-update` / `--update` still work. The first time the startup check runs, the TUI footer discloses once that github.com was contacted.
 
-Sending an ambient `GITHUB_TOKEN` or `GH_TOKEN` is separately opt-in through `BV_UPDATE_USE_TOKEN=1` or `updates: {use_token: true}` in the user configuration. Set `BV_UPDATE_USE_TOKEN=0` to withhold those credentials for an invocation even when the saved configuration permits them.
+Sending an ambient `GITHUB_TOKEN` or `GH_TOKEN` is separately opt-in through `AGLV_UPDATE_USE_TOKEN=1` or `updates: {use_token: true}` in the user configuration. Set `AGLV_UPDATE_USE_TOKEN=0` to withhold those credentials for an invocation even when the saved configuration permits them.
 
 When enabled, tokens are sent only to the exact HTTPS origins `api.github.com` and `github.com`. Every redirect must retain HTTPS on its standard port and contain no URL credentials. A redirect keeps the token only while the entire chain stays on the same original origin; subdomains, other origins, and download CDNs receive no token, and returning to the original origin does not restore it. Normal HTTPS CDN downloads remain supported. Initial release URLs reject Unicode lookalike hosts, and request diagnostics omit raw redirect locations that could contain passwords or signed query strings.
 
-Both environment variables accept `1`, `true`, `yes`, or `on` and `0`, `false`, `no`, or `off`, ignoring case and surrounding whitespace. A nonempty value overrides the saved setting in either direction: `BV_NO_UPDATE_CHECK=0` enables the startup check even when the configuration disables it, while `BV_UPDATE_USE_TOKEN=0` disables token use even when the configuration enables it. An unrecognized nonempty value disables the corresponding behavior: `BV_NO_UPDATE_CHECK` suppresses automatic checks, and `BV_UPDATE_USE_TOKEN` denies token use. Unset, empty, or whitespace-only values preserve the saved setting, or the defaults of automatic checks enabled and token use disabled when no setting is saved.
+Both environment variables accept `1`, `true`, `yes`, or `on` and `0`, `false`, `no`, or `off`, ignoring case and surrounding whitespace. A nonempty value overrides the saved setting in either direction: `AGLV_NO_UPDATE_CHECK=0` enables the startup check even when the configuration disables it, while `AGLV_UPDATE_USE_TOKEN=0` disables token use even when the configuration enables it. An unrecognized nonempty value disables the corresponding behavior: `AGLV_NO_UPDATE_CHECK` suppresses automatic checks, and `AGLV_UPDATE_USE_TOKEN` denies token use. Unset, empty, or whitespace-only values preserve the saved setting, or the defaults of automatic checks enabled and token use disabled when no setting is saved.
 
 ---
 
 ## 🗂️ Data Loading & Self-Healing
 
-Reliability is key. `bv` doesn't assume a perfect environment; it actively handles common file system inconsistencies.
+Reliability is key. `aglv` doesn't assume a perfect environment; it actively handles common file system inconsistencies.
 
 ### 1. Intelligent Path Discovery
 The loader (`pkg/loader/loader.go`, `internal/datasource`) doesn't blindly open one hard-coded JSONL path:
 1.  **Explicit override:** `--db <file-or-dir>`, then `BEADS_DB`, then `BEADS_DIR` select where to read. A file override bypasses discovery; a directory override runs discovery in that directory.
-2.  **Redirect:** If `.beads/redirect` exists, its target directory is followed (up to 10 hops, loops and missing targets are errors) so bv reads the same store `br where` reports.
+2.  **Redirect:** If `.beads/redirect` exists, its target directory is followed (up to 10 hops, loops and missing targets are errors) so aglv reads the same store `agl where` reports.
 3.  **Allowlist:** Local JSONL discovery selects the first existing regular file in this order: `issues.jsonl`, `beads.jsonl` (legacy), then `beads.base.jsonl` (base snapshot). An empty export represents an empty project; a newer legacy or base file cannot replace it. Sidecars such as `sync_base.jsonl`, `sprints.jsonl`, `correlation_feedback.jsonl`, `deletions.jsonl`, backups and merge artifacts require an explicit file override and are never discovered as issues.
 4.  **Freshness gate:** Robot and TUI startup share the smart loader: the selected local JSONL export competes with SQLite and worktree sources in freshness order, with validation failures reported when a fallback is used. The TUI and single-repository watched Pages export watch the source that successfully loaded, including a valid fallback or an explicitly selected database. Historical exports with `--as-of` are fixed snapshots and cannot use `--watch-export`.
 
@@ -4078,7 +4078,7 @@ Checkpointing does not need to finish before those changes become visible.
 
 ### 2. Robust Parsing
 The JSONL parser is designed to be **Lossy-Tolerant**.
-*   It reads with a `bufio.Reader` (`ReadLine`, so CRLF is tolerated) and a 10 MB per-line cap by default. `BV_MAX_LINE_SIZE_MB` raises the cap for both the TUI and robot loads; oversized lines are skipped with a warning.
+*   It reads with a `bufio.Reader` (`ReadLine`, so CRLF is tolerated) and a 10 MB per-line cap by default. `AGLV_MAX_LINE_SIZE_MB` raises the cap for both the TUI and robot loads; oversized lines are skipped with a warning.
 *   Malformed lines (e.g., from a merge conflict) are skipped with a warning rather than crashing the application, ensuring you can still view the readable parts of your project even during a bad git merge.
 
 ---
@@ -4089,18 +4089,18 @@ Traditional issue trackers (Jira, GitHub Issues, Trello) model work as **Buckets
 
 In complex software projects, tasks are not isolated. They are deeply interconnected. A "simple" frontend task might depend on a backend endpoint, which depends on a schema change, which depends on a migration script.
 
-`bv` adopts a **Graph-First** philosophy:
+`aglv` adopts a **Graph-First** philosophy:
 1.  **Structure is Reality:** The dependency graph *is* the project. The list view is just a projection of that graph.
-2.  **Explicit Blocking:** If A blocks B, `bv` withholds B from ready work until A is closed or tombstoned. Other direct and inherited dependency gates, status, and deferral must also permit readiness.
+2.  **Explicit Blocking:** If A blocks B, `aglv` withholds B from ready work until A is closed or tombstoned. Other direct and inherited dependency gates, status, and deferral must also permit readiness.
 3.  **Local-First, Text-Based:** Your project data lives in your repo (`.beads/issues.jsonl`, or legacy `.beads/beads.jsonl`), not on a remote server. It travels with your code, branches with your git, and merges with your PRs.
 
 ---
 
 ## ⚡ Performance Specs
 
-`bv` is engineered for speed. We believe that latency is the enemy of flow.
+`aglv` is engineered for speed. We believe that latency is the enemy of flow.
 
-*   **Startup Time:** about 20 ms of graph analysis (`bv --profile-startup`), measured when this repository held 611 issues. `scripts/robot_smoke.sh` records per-command wall time in `tests/artifacts/perf/robot_wall.json`: that artifact is one run of each of 29 commands on the shared reference VM (AMD EPYC-Milan, Go 1.25.5, 2026-09-02), spanning 110-718 ms, with `--robot-next` at 212 ms, `--robot-insights` at 312 ms and `--robot-triage` at 510 ms. It does not separate warm from cold caches and does not time `bv --version`, so treat those figures as a single-pass snapshot rather than a warm/cold characterisation. Engine benchmarks (`BenchmarkRealData_*`: full triage 1.2 ms, graph build 0.7 ms, exact full analysis 43 ms) are in `tests/artifacts/perf/analysis_bench.md`, and dashboard bundle sizes in `tests/artifacts/perf/pages_load.json`. All of these are point measurements on a shared machine. Regressions are caught by release-gate stage 8: `scripts/benchmark.sh compare` runs ten tracked benchmarks against the frozen `tests/testdata/benchmark/medium.jsonl` dataset and fails when any benchmark's best observed `ns/op` is more than 20% above a fresh, interleaved run of the baseline commit on the same machine (`benchmarks/baseline.txt` records that commit, the machine, Go version, and dataset hash, and is the fallback when the commit is not in the clone).
+*   **Startup Time:** about 20 ms of graph analysis (`aglv --profile-startup`), measured when this repository held 611 issues. `scripts/robot_smoke.sh` records per-command wall time in `tests/artifacts/perf/robot_wall.json`: that artifact is one run of each of 29 commands on the shared reference VM (AMD EPYC-Milan, Go 1.25.5, 2026-09-02), spanning 110-718 ms, with `--robot-next` at 212 ms, `--robot-insights` at 312 ms and `--robot-triage` at 510 ms. It does not separate warm from cold caches and does not time `aglv --version`, so treat those figures as a single-pass snapshot rather than a warm/cold characterisation. Engine benchmarks (`BenchmarkRealData_*`: full triage 1.2 ms, graph build 0.7 ms, exact full analysis 43 ms) are in `tests/artifacts/perf/analysis_bench.md`, and dashboard bundle sizes in `tests/artifacts/perf/pages_load.json`. All of these are point measurements on a shared machine. Regressions are caught by release-gate stage 8: `scripts/benchmark.sh compare` runs ten tracked benchmarks against the frozen `tests/testdata/benchmark/medium.jsonl` dataset and fails when any benchmark's best observed `ns/op` is more than 20% above a fresh, interleaved run of the baseline commit on the same machine (`benchmarks/baseline.txt` records that commit, the machine, Go version, and dataset hash, and is the fallback when the commit is not in the clone).
 *   **Rendering:** [Bubble Tea](https://github.com/charmbracelet/bubbletea) drives the UI. The 16.67 ms frame target and the reference-host 50 ms p99 interaction SLO are distinct. The September 11 measurement passed all 144 current-code UI cohorts, with a worst cohort p99 of 46.5 ms. Its overall latency matrix failed in the final baseline CLI cohort; [the performance guide](docs/performance.md#september-11-2026-measurement-attempt) records both outcomes, source identities and limits. `Update` + `View` measurements cover event handling and string rendering; they do not measure physical terminal paint.
 *   **Virtualization:** List and Markdown views render visible windows. Frozen 1k/5k/10k workloads exercise navigation, Unicode text, dense/cyclic dependencies, and concurrent snapshot refresh. This is test coverage, not a guarantee of lag-free operation or bounded RAM on every host; inspect the retained distributions and metric states described in [the performance guide](docs/performance.md).
 *   **Graph Compute:** A two-phase analyzer computes topo/degree/density instantly, then PageRank/Betweenness/HITS/Critical Path/Cycles asynchronously with size-aware timeouts.
@@ -4108,11 +4108,11 @@ In complex software projects, tasks are not isolated. They are deeply interconne
 
 ### Cache
 
-Robot commands (`BV_ROBOT=1`, which every `--robot-*` flag sets) keep a disk cache of analysis results in `<user cache dir>/bv/analysis_cache/` (`os.UserCacheDir()`, so `~/.cache/bv` on Linux and `~/Library/Caches/bv` on macOS). Correlation caches share the same base directory. Entries are keyed by the data hash and analysis config, invalidated when the `.beads` directory is newer than the entry, and expire after 24 hours. `--no-cache` or `BV_NO_CACHE=1` bypasses the cache for one run; `BV_CACHE_DIR` relocates it.
+Robot commands (`AGLV_ROBOT=1`, which every `--robot-*` flag sets) keep a disk cache of analysis results in `<user cache dir>/bv/analysis_cache/` (`os.UserCacheDir()`, so `~/.cache/bv` on Linux and `~/Library/Caches/bv` on macOS). Correlation caches share the same base directory. Entries are keyed by the data hash and analysis config, invalidated when the `.beads` directory is newer than the entry, and expire after 24 hours. `--no-cache` or `AGLV_NO_CACHE=1` bypasses the cache for one run; `AGLV_CACHE_DIR` relocates it.
 
 ### Performance Benchmarking
 
-`bv` includes engine microbenchmarks and a separate latency harness. The release gate's best observed `ns/op` comparison does not establish p95/p99 interaction latency:
+`aglv` includes engine microbenchmarks and a separate latency harness. The release gate's best observed `ns/op` comparison does not establish p95/p99 interaction latency:
 
 ```bash
 # Run the ten tracked benchmarks
@@ -4168,28 +4168,28 @@ The analysis engine uses a **compact adjacency-list graph** (`compactDirectedGra
 *   *Terminals:* Windows Terminal, iTerm2, Alacritty, Kitty, WezTerm.
 
 **Q: Live reload isn’t updating (especially on NFS/SMB/SSHFS/FUSE).**
-*   Some filesystems don’t reliably deliver filesystem events. `bv` will try to auto-detect this and switch to polling.
+*   Some filesystems don’t reliably deliver filesystem events. `aglv` will try to auto-detect this and switch to polling.
 *   If it still misbehaves, force polling:
     ```bash
-    BV_FORCE_POLLING=1 bv
+    AGLV_FORCE_POLLING=1 aglv
     # or
-    BV_FORCE_POLL=1 bv
+    AGLV_FORCE_POLL=1 aglv
     ```
 
 **Q: I see `polling …` in the footer. Is that bad?**
-No — it just means `bv` is using polling instead of filesystem events for live reload (common on remote filesystems). Polling can add a small delay before updates appear.
+No — it just means `aglv` is using polling instead of filesystem events for live reload (common on remote filesystems). Polling can add a small delay before updates appear.
 
 **Q: I see `⚠ STALE` / `✗ bg …` / `⚠ worker unresponsive` / `↻ recovered` in the footer.**
-These indicators mean the background worker hasn’t produced a fresh snapshot recently (or needed to self-heal). Try `Ctrl+R`/`F5`, check filesystem permissions/health, or temporarily disable background mode (`BV_BACKGROUND_MODE=0`) to fall back to synchronous reload.
+These indicators mean the background worker hasn’t produced a fresh snapshot recently (or needed to self-heal). Try `Ctrl+R`/`F5`, check filesystem permissions/health, or temporarily disable background mode (`AGLV_BACKGROUND_MODE=0`) to fall back to synchronous reload.
 
 **Q: I see "Cycles Detected" in the dashboard. What now?**
-A: A cycle (e.g., A → B → A) means the dependency gates prevent the cycle's tasks from becoming ready. Use the Insights Dashboard (`i`) to inspect the cycle members, then correct an erroneous dependency link in the tracker. For example, `br dep remove A B` removes the edge saying A depends on B; it does not close either issue.
+A: A cycle (e.g., A → B → A) means the dependency gates prevent the cycle's tasks from becoming ready. Use the Insights Dashboard (`i`) to inspect the cycle members, then correct an erroneous dependency link in the tracker. For example, `agl dep remove A B` removes the edge saying A depends on B; it does not close either issue.
 
 **Q: Does this work with Jira/GitHub?**
-A: `bv` is data-agnostic. The Beads data schema supports an `external_ref` field. If you populate your Beads JSONL export with issues from external trackers (e.g., using a custom script or sync tool), `bv` will render them alongside your local tasks. Future versions of the `br` CLI may support native syncing, but `bv` is ready for that data today.
+A: `aglv` is data-agnostic. The Beads data schema supports an `external_ref` field. If you populate your Beads JSONL export with issues from external trackers (e.g., using a custom script or sync tool), `aglv` will render them alongside your local tasks. Future versions of the `agl` CLI may support native syncing, but `aglv` is ready for that data today.
 
 **Q: What's the difference between "bead" and "issue"?**
-A: They're the same thing! In the Beads ecosystem, the unit of work is called a "bead" (hence the name). However, `bv` uses "issue" in many places since that's the more familiar term for most developers. The CLI flags use both interchangeably: `--robot-file-beads`, `--pages-include-closed` (issues), etc. Think of "bead" as the Beads-specific term and "issue" as the general concept.
+A: They're the same thing! In the Beads ecosystem, the unit of work is called a "bead" (hence the name). However, `aglv` uses "issue" in many places since that's the more familiar term for most developers. The CLI flags use both interchangeably: `--robot-file-beads`, `--pages-include-closed` (issues), etc. Think of "bead" as the Beads-specific term and "issue" as the general concept.
 
 ---
 
@@ -4201,8 +4201,8 @@ The fastest way to get started. Detects your OS and architecture automatically.
 Prefer Homebrew, Scoop, or a checksum-verified release archive above. If you do pipe the script, pin it to a commit you have read instead of the moving `main` branch:
 
 ```bash
-# Pinned to a reviewed commit; read it first: https://github.com/Dicklesworthstone/beads_viewer/blob/9f7d0b703d845f2c050e6fdcd68887414e2b1a3f/install.sh
-curl -fsSL "https://raw.githubusercontent.com/Dicklesworthstone/beads_viewer/9f7d0b703d845f2c050e6fdcd68887414e2b1a3f/install.sh" | bash
+# Pinned to a reviewed commit; read it first: https://github.com/PermutationResearch/agent-ledger-viewer/blob/9f7d0b703d845f2c050e6fdcd68887414e2b1a3f/install.sh
+curl -fsSL "https://raw.githubusercontent.com/PermutationResearch/agent-ledger-viewer/9f7d0b703d845f2c050e6fdcd68887414e2b1a3f/install.sh" | bash
 ```
 
 > **Warning:** `curl ... | bash` runs whatever the URL serves at that moment. The pinned form above cannot change under you; the `main` form can. `install.sh` downloads the release archive for your platform, verifies it against the release `checksums.txt`, and refuses to install on a mismatch.
@@ -4211,8 +4211,8 @@ curl -fsSL "https://raw.githubusercontent.com/Dicklesworthstone/beads_viewer/9f7
 For Windows users using PowerShell:
 
 ```powershell
-# Pinned to a reviewed commit; read it first: https://github.com/Dicklesworthstone/beads_viewer/blob/9f7d0b703d845f2c050e6fdcd68887414e2b1a3f/install.ps1
-irm "https://raw.githubusercontent.com/Dicklesworthstone/beads_viewer/9f7d0b703d845f2c050e6fdcd68887414e2b1a3f/install.ps1" | iex
+# Pinned to a reviewed commit; read it first: https://github.com/PermutationResearch/agent-ledger-viewer/blob/9f7d0b703d845f2c050e6fdcd68887414e2b1a3f/install.ps1
+irm "https://raw.githubusercontent.com/PermutationResearch/agent-ledger-viewer/9f7d0b703d845f2c050e6fdcd68887414e2b1a3f/install.ps1" | iex
 ```
 
 **Requirements:**
@@ -4223,34 +4223,34 @@ irm "https://raw.githubusercontent.com/Dicklesworthstone/beads_viewer/9f7d0b703d
 Requires Go 1.26.11+ (see `go.mod`).
 
 ```bash
-git clone https://github.com/Dicklesworthstone/beads_viewer.git
-cd beads_viewer
-go install ./cmd/bv
+git clone https://github.com/PermutationResearch/agent-ledger-viewer.git
+cd agent-ledger-viewer
+go install ./cmd/aglv
 ```
 
 ### Nix Flake
-For Nix users, `bv` provides a flake for reproducible builds and development environments.
+For Nix users, `aglv` provides a flake for reproducible builds and development environments.
 
 ```bash
 # Run directly
-NIXPKGS_ALLOW_UNFREE=1 nix run --impure github:Dicklesworthstone/beads_viewer
+NIXPKGS_ALLOW_UNFREE=1 nix run --impure github:PermutationResearch/agent-ledger-viewer
 
 # Install to profile
-NIXPKGS_ALLOW_UNFREE=1 nix profile install --impure github:Dicklesworthstone/beads_viewer
+NIXPKGS_ALLOW_UNFREE=1 nix profile install --impure github:PermutationResearch/agent-ledger-viewer
 
 # Development shell with Go toolchain
-NIXPKGS_ALLOW_UNFREE=1 nix develop --impure github:Dicklesworthstone/beads_viewer
+NIXPKGS_ALLOW_UNFREE=1 nix develop --impure github:PermutationResearch/agent-ledger-viewer
 ```
 
 The explicit unfree allowance is required because Nix correctly treats the OpenAI/Anthropic rider as nonfree.
 When using `bv.packages.${system}.default` from another flake, keep
 `NIXPKGS_ALLOW_UNFREE=1` and `--impure` on your Nix invocation. Configuring a
-separate `nixpkgs` import in the consuming flake does not configure `bv`'s own import.
+separate `nixpkgs` import in the consuming flake does not configure `aglv`'s own import.
 
 Or add to your flake inputs:
 ```nix
 {
-  inputs.bv.url = "github:Dicklesworthstone/beads_viewer";
+  inputs.bv.url = "github:PermutationResearch/agent-ledger-viewer";
   # Use: bv.packages.${system}.default
 }
 ```
@@ -4259,15 +4259,15 @@ Or add to your flake inputs:
 
 ## 🚀 Usage Guide
 
-Navigate to any project initialized with `br init` and run:
+Navigate to any project initialized with `agl init` and run:
 
 ```bash
-bv
+aglv
 ```
 
 ### 🎓 Getting Help
 
-bv has a comprehensive built-in help system:
+aglv has a comprehensive built-in help system:
 
 **Quick Reference** (`?`) - Press anywhere to see keyboard shortcuts for your current view. From here, press `Space` to jump directly to the full tutorial.
 
@@ -4447,7 +4447,7 @@ bv has a comprehensive built-in help system:
 
 ## 🛠️ Configuration
 
-`bv` automatically detects your terminal capabilities to render the best possible UI. It auto-discovers `.beads/beads.db` (WAL-aware SQLite), `.beads/issues.jsonl`, `.beads/beads.jsonl`, or `.beads/beads.base.jsonl` in your project directory.
+`aglv` automatically detects your terminal capabilities to render the best possible UI. It auto-discovers `.beads/beads.db` (WAL-aware SQLite), `.beads/issues.jsonl`, `.beads/beads.jsonl`, or `.beads/beads.base.jsonl` in your project directory.
 
 ### Environment Variables
 
@@ -4456,51 +4456,51 @@ bv has a comprehensive built-in help system:
 |:---|:---|:---|
 | `BEADS_DB` | Path to a beads database file or `.beads` directory. Overrides `BEADS_DIR`; overridden by `--db`. | (unset) |
 | `BEADS_DIR` | Custom beads directory path. When set, overrides the default `.beads` directory lookup. | `.beads` in cwd |
-| `BV_BACKGROUND_MODE` | Startup default for the background snapshot worker (`1` on, `0` off). At runtime the TUI promotes itself to the worker after any synchronous reload that takes 1 s or longer; `0` pins synchronous reload and disables that promotion. | sync at startup, auto-promote after a slow reload |
-| `BV_BUILD_HYBRID_WASM` | Set to `1` to build the hybrid search WASM scorer during `--export-pages` (requires wasm-pack). | (skip) |
-| `BV_CACHE_DIR` | Base directory for the disk caches (`analysis_cache/` and correlation caches live under it). | `<user cache dir>/bv` |
-| `BV_CASS_SEARCH_TIMEOUT_MS` | Time budget in milliseconds for `--robot-cass` and the TUI's cass session lookup (`V`), shared by all of its searches. Raise it when cass searches are slow on a large archive or a loaded host. | `3000` |
-| `BV_DEBOUNCE_MS` | Debounce window (milliseconds) for live reload events in background mode. | `200` |
-| `BV_DEBUG` | Any value: write `[BV_DEBUG]` diagnostics to stderr. | (off) |
-| `BV_FORCE_POLL` | Alias for `BV_FORCE_POLLING`. | (auto) |
-| `BV_FORCE_POLLING` | Force polling-based live reload (useful on NFS/SMB/SSHFS/FUSE or any setup where filesystem events are unreliable) (`1`/`0`). | (auto) |
-| `BV_FRESHNESS_STALE_S` | Snapshot staleness critical threshold (seconds). | `120` |
-| `BV_FRESHNESS_WARN_S` | Snapshot staleness warning threshold (seconds). | `30` |
-| `BV_HEARTBEAT_INTERVAL_S` | Background worker heartbeat interval (seconds). | `5` |
-| `BV_HYBRID_WASM_DIR` | Directory containing pre-built `bv_hybrid_scorer` WASM artifacts (`bv_hybrid_scorer.js` and `bv_hybrid_scorer_bg.wasm`) to bundle during `--export-pages`. | `.bv/wasm/hybrid` |
-| `BV_INSIGHTS_MAP_LIMIT` | Positive entry limit for each `--robot-insights` metric map; zero or invalid values use the default. | `200` |
-| `BV_MAX_LINE_SIZE_MB` | Max JSONL line size in MB (lines larger than this are skipped with a warning). Applies to the TUI, the background worker, and robot loads. | `10` |
-| `BV_METRICS` | Set to `0` to disable internal timing metrics collection (`--robot-metrics`). | (enabled) |
-| `BV_NO_BG_QUERY` | Any non-empty value skips bv's Windows Terminal background-color query; the existing terminal-color fallback remains in use. No effect on other platforms. | (unset) |
-| `BV_NO_BROWSER` | Any value: never open a browser after exports or deployments. | (unset) |
-| `BV_NO_CACHE` | Set to `1` to bypass the robot analysis and correlation disk caches (`--no-cache` sets it). | (cache on) |
-| `BV_NO_GITIGNORE` | Disable automatic ignore-file management for `.bv/` entirely (any non-empty value). See [Automatic `.bv/` ignore handling](#automatic-bv-ignore-handling). | (enabled) |
-| `BV_NO_SAVED_CONFIG` | Any non-empty value disables saved deployment configuration (`--pages`), user-level saved preferences, and user recipe defaults unless explicitly specified. | (unset) |
-| `BV_NO_UPDATE_CHECK` | Skip the TUI's startup release check with `1`/`true`/`yes`/`on`; `0`/`false`/`no`/`off` enables it. Nonempty values override `updates.check` in user config (case-insensitive, trimmed); invalid values skip the check, and empty values preserve config. Explicit `--check-update` / `--update` still work. | (check on) |
-| `BV_OUTPUT_FORMAT` | Default robot output format: `json` or `toon` (overridden by `--format`). | `json` |
-| `BV_PHASE2_TIMEOUT_S` | Override per-metric Phase 2 timeouts (seconds). | (size-based) |
-| `BV_POLL_INTERVAL` | Polling interval for fallback/forced-polling file watching (Go duration like `500ms`/`2s` or integer milliseconds). | `2s` |
-| `BV_PRETTY_JSON` | Set to `1` for indented JSON output. | (compact) |
-| `BV_ROBOT` | Set to `1` to force robot mode (clean stdout, JSON logs, disk cache on). Every `--robot-*` flag sets it. | (unset) |
-| `BV_ROBOT_HISTORY_TIMEOUT_MS` | Bound on the git-history prologue of `--robot-triage` in milliseconds; `0` = unbounded. | `10000` |
-| `BV_ROBOT_NOT_READY_LABELS` | Comma-separated labels marking a bead not-ready; excluded from claimable `--robot-next`/`--robot-triage`/`--robot-plan`/TUI top picks (`--robot-not-ready-labels` overrides). | (none) |
-| `BV_SEARCH_MODE` | Default search mode: `text` or `hybrid` (`--search-mode` overrides). | `text` |
-| `BV_SEARCH_PRESET` | Default hybrid preset: `default`, `bug-hunting`, `sprint-planning`, `impact-first`, `text-only`; setting one implies hybrid mode. | `default` |
-| `BV_SEARCH_WEIGHTS` | JSON weight map for hybrid search; overrides the preset. | (preset) |
-| `BV_SEMANTIC_DIM` | Embedding dimension for the hashed search index. | `384` |
-| `BV_SEMANTIC_EMBEDDER` | Embedding provider for `bv --search` and TUI search. Only `hash` (FNV-1a keyword feature hashing) is implemented; `python-sentence-transformers` and `openai` are reserved names that fail with "not implemented". | `hash` |
-| `BV_SEMANTIC_MODEL` | Model identifier folded into the `hash` embedder's FNV-1a token seed and search index cache filename (and reserved for future non-hash providers). | (empty) |
-| `BV_SKIP_PHASE2` | Skip all Phase 2 graph metrics (centrality, cycles, critical path, k-core, articulation points, slack) (`1`/`0`). | (disabled) |
-| `BV_TEST_MODE` | Any value: test harness mode; suppresses browser opening, terminal capability queries, and the background worker's idle GC tuning. | (unset) |
-| `BV_THEME` | Pin the TUI palette: `light` or `dark` (overridden by `--theme`). | (auto-detect) |
-| `BV_TUI_AUTOCLOSE_MS` | Quit the TUI automatically after this many milliseconds (for automated tests). | (unset) |
-| `BV_UPDATE_USE_TOKEN` | Allow update checks and `--update` to send ambient `GITHUB_TOKEN` / `GH_TOKEN` only to the exact HTTPS origins api.github.com and github.com with `1`/`true`/`yes`/`on`; `0`/`false`/`no`/`off` denies it. Cross-origin redirects receive no token. Nonempty values override `updates.use_token` in user config (case-insensitive, trimmed); invalid values deny token use, and empty values preserve config. | (never sent) |
-| `BV_WATCHDOG_INTERVAL_S` | Background worker watchdog interval (seconds). | `10` |
-| `BV_WORKER_LOG_LEVEL` | Log level for the background snapshot worker (`none`, `error`, `warn`, `info`, `debug`, `trace`). | `none` |
-| `BV_WORKER_METRICS` | Truthy value: the background worker records its own metrics. | (off) |
-| `BV_WORKER_TRACE` | Path to a trace file the background worker appends to. | (off) |
+| `AGLV_BACKGROUND_MODE` | Startup default for the background snapshot worker (`1` on, `0` off). At runtime the TUI promotes itself to the worker after any synchronous reload that takes 1 s or longer; `0` pins synchronous reload and disables that promotion. | sync at startup, auto-promote after a slow reload |
+| `AGLV_BUILD_HYBRID_WASM` | Set to `1` to build the hybrid search WASM scorer during `--export-pages` (requires wasm-pack). | (skip) |
+| `AGLV_CACHE_DIR` | Base directory for the disk caches (`analysis_cache/` and correlation caches live under it). | `<user cache dir>/bv` |
+| `AGLV_CASS_SEARCH_TIMEOUT_MS` | Time budget in milliseconds for `--robot-cass` and the TUI's cass session lookup (`V`), shared by all of its searches. Raise it when cass searches are slow on a large archive or a loaded host. | `3000` |
+| `AGLV_DEBOUNCE_MS` | Debounce window (milliseconds) for live reload events in background mode. | `200` |
+| `AGLV_DEBUG` | Any value: write `[AGLV_DEBUG]` diagnostics to stderr. | (off) |
+| `AGLV_FORCE_POLL` | Alias for `AGLV_FORCE_POLLING`. | (auto) |
+| `AGLV_FORCE_POLLING` | Force polling-based live reload (useful on NFS/SMB/SSHFS/FUSE or any setup where filesystem events are unreliable) (`1`/`0`). | (auto) |
+| `AGLV_FRESHNESS_STALE_S` | Snapshot staleness critical threshold (seconds). | `120` |
+| `AGLV_FRESHNESS_WARN_S` | Snapshot staleness warning threshold (seconds). | `30` |
+| `AGLV_HEARTBEAT_INTERVAL_S` | Background worker heartbeat interval (seconds). | `5` |
+| `AGLV_HYBRID_WASM_DIR` | Directory containing pre-built `bv_hybrid_scorer` WASM artifacts (`bv_hybrid_scorer.js` and `bv_hybrid_scorer_bg.wasm`) to bundle during `--export-pages`. | `.bv/wasm/hybrid` |
+| `AGLV_INSIGHTS_MAP_LIMIT` | Positive entry limit for each `--robot-insights` metric map; zero or invalid values use the default. | `200` |
+| `AGLV_MAX_LINE_SIZE_MB` | Max JSONL line size in MB (lines larger than this are skipped with a warning). Applies to the TUI, the background worker, and robot loads. | `10` |
+| `AGLV_METRICS` | Set to `0` to disable internal timing metrics collection (`--robot-metrics`). | (enabled) |
+| `AGLV_NO_BG_QUERY` | Any non-empty value skips aglv's Windows Terminal background-color query; the existing terminal-color fallback remains in use. No effect on other platforms. | (unset) |
+| `AGLV_NO_BROWSER` | Any value: never open a browser after exports or deployments. | (unset) |
+| `AGLV_NO_CACHE` | Set to `1` to bypass the robot analysis and correlation disk caches (`--no-cache` sets it). | (cache on) |
+| `AGLV_NO_GITIGNORE` | Disable automatic ignore-file management for `.bv/` entirely (any non-empty value). See [Automatic `.bv/` ignore handling](#automatic-bv-ignore-handling). | (enabled) |
+| `AGLV_NO_SAVED_CONFIG` | Any non-empty value disables saved deployment configuration (`--pages`), user-level saved preferences, and user recipe defaults unless explicitly specified. | (unset) |
+| `AGLV_NO_UPDATE_CHECK` | Skip the TUI's startup release check with `1`/`true`/`yes`/`on`; `0`/`false`/`no`/`off` enables it. Nonempty values override `updates.check` in user config (case-insensitive, trimmed); invalid values skip the check, and empty values preserve config. Explicit `--check-update` / `--update` still work. | (check on) |
+| `AGLV_OUTPUT_FORMAT` | Default robot output format: `json` or `toon` (overridden by `--format`). | `json` |
+| `AGLV_PHASE2_TIMEOUT_S` | Override per-metric Phase 2 timeouts (seconds). | (size-based) |
+| `AGLV_POLL_INTERVAL` | Polling interval for fallback/forced-polling file watching (Go duration like `500ms`/`2s` or integer milliseconds). | `2s` |
+| `AGLV_PRETTY_JSON` | Set to `1` for indented JSON output. | (compact) |
+| `AGLV_ROBOT` | Set to `1` to force robot mode (clean stdout, JSON logs, disk cache on). Every `--robot-*` flag sets it. | (unset) |
+| `AGLV_ROBOT_HISTORY_TIMEOUT_MS` | Bound on the git-history prologue of `--robot-triage` in milliseconds; `0` = unbounded. | `10000` |
+| `AGLV_ROBOT_NOT_READY_LABELS` | Comma-separated labels marking a bead not-ready; excluded from claimable `--robot-next`/`--robot-triage`/`--robot-plan`/TUI top picks (`--robot-not-ready-labels` overrides). | (none) |
+| `AGLV_SEARCH_MODE` | Default search mode: `text` or `hybrid` (`--search-mode` overrides). | `text` |
+| `AGLV_SEARCH_PRESET` | Default hybrid preset: `default`, `bug-hunting`, `sprint-planning`, `impact-first`, `text-only`; setting one implies hybrid mode. | `default` |
+| `AGLV_SEARCH_WEIGHTS` | JSON weight map for hybrid search; overrides the preset. | (preset) |
+| `AGLV_SEMANTIC_DIM` | Embedding dimension for the hashed search index. | `384` |
+| `AGLV_SEMANTIC_EMBEDDER` | Embedding provider for `aglv --search` and TUI search. Only `hash` (FNV-1a keyword feature hashing) is implemented; `python-sentence-transformers` and `openai` are reserved names that fail with "not implemented". | `hash` |
+| `AGLV_SEMANTIC_MODEL` | Model identifier folded into the `hash` embedder's FNV-1a token seed and search index cache filename (and reserved for future non-hash providers). | (empty) |
+| `AGLV_SKIP_PHASE2` | Skip all Phase 2 graph metrics (centrality, cycles, critical path, k-core, articulation points, slack) (`1`/`0`). | (disabled) |
+| `AGLV_TEST_MODE` | Any value: test harness mode; suppresses browser opening, terminal capability queries, and the background worker's idle GC tuning. | (unset) |
+| `AGLV_THEME` | Pin the TUI palette: `light` or `dark` (overridden by `--theme`). | (auto-detect) |
+| `AGLV_TUI_AUTOCLOSE_MS` | Quit the TUI automatically after this many milliseconds (for automated tests). | (unset) |
+| `AGLV_UPDATE_USE_TOKEN` | Allow update checks and `--update` to send ambient `GITHUB_TOKEN` / `GH_TOKEN` only to the exact HTTPS origins api.github.com and github.com with `1`/`true`/`yes`/`on`; `0`/`false`/`no`/`off` denies it. Cross-origin redirects receive no token. Nonempty values override `updates.use_token` in user config (case-insensitive, trimmed); invalid values deny token use, and empty values preserve config. | (never sent) |
+| `AGLV_WATCHDOG_INTERVAL_S` | Background worker watchdog interval (seconds). | `10` |
+| `AGLV_WORKER_LOG_LEVEL` | Log level for the background snapshot worker (`none`, `error`, `warn`, `info`, `debug`, `trace`). | `none` |
+| `AGLV_WORKER_METRICS` | Truthy value: the background worker records its own metrics. | (off) |
+| `AGLV_WORKER_TRACE` | Path to a trace file the background worker appends to. | (off) |
 | `SOURCE_DATE_EPOCH` | Unix epoch timestamp (seconds) pinning robot report timestamps and running timeout-raced metrics to deterministic completion. | (unset) |
-| `TOON_DEFAULT_FORMAT` | Fallback robot output format (`json` or `toon`) when `--format` and `BV_OUTPUT_FORMAT` are unset. | (unset) |
+| `TOON_DEFAULT_FORMAT` | Fallback robot output format (`json` or `toon`) when `--format` and `AGLV_OUTPUT_FORMAT` are unset. | (unset) |
 | `TOON_INDENT` | Indentation width (0–16) passed to TOON encoding. | (default) |
 | `TOON_KEY_FOLDING` | Key folding mode passed to TOON encoding. | (default) |
 | `TOON_STATS` | Set to `1` to write JSON vs TOON token estimates to stderr (`--stats` sets it). | (off) |
@@ -4514,7 +4514,7 @@ bv has a comprehensive built-in help system:
 
 ```bash
 # Example: Point to a different beads directory
-BEADS_DIR=/path/to/shared/beads bv
+BEADS_DIR=/path/to/shared/beads aglv
 
 # Example: Use in monorepo
 export BEADS_DIR=$(git rev-parse --show-toplevel)/.beads
@@ -4522,45 +4522,45 @@ export BEADS_DIR=$(git rev-parse --show-toplevel)/.beads
 
 ### Automatic `.bv/` ignore handling
 
-`bv` keeps its local artifacts (semantic search index, baselines, drift config — all under `.bv/`) out of your git history automatically, without littering committed files:
+`aglv` keeps its local artifacts (semantic search index, baselines, drift config — all under `.bv/`) out of your git history automatically, without littering committed files:
 
-1. **Opt-out first:** if `BV_NO_GITIGNORE` is set (any non-empty value), `bv` never touches any ignore file.
+1. **Opt-out first:** if `AGLV_NO_GITIGNORE` is set (any non-empty value), `aglv` never touches any ignore file.
 2. **Not a git repo?** If there is no `.git` in the project root, nothing is written.
-3. **Already ignored?** If `.bv` is already covered by the repo's `.gitignore`, by `.git/info/exclude`, or by your global gitignore (`core.excludesFile`, or the `$XDG_CONFIG_HOME/git/ignore` default), `bv` leaves everything alone.
-4. **Otherwise:** `bv` appends `.bv/` to **`.git/info/exclude`** — the per-repo exclude file that is invisible to collaborators, shared across linked worktrees (worktree `.git` pointer files are resolved to the common git dir), and never needs a commit. Only if that file is unusable does `bv` fall back to appending to `.gitignore`.
+3. **Already ignored?** If `.bv` is already covered by the repo's `.gitignore`, by `.git/info/exclude`, or by your global gitignore (`core.excludesFile`, or the `$XDG_CONFIG_HOME/git/ignore` default), `aglv` leaves everything alone.
+4. **Otherwise:** `aglv` appends `.bv/` to **`.git/info/exclude`** — the per-repo exclude file that is invisible to collaborators, shared across linked worktrees (worktree `.git` pointer files are resolved to the common git dir), and never needs a commit. Only if that file is unusable does `aglv` fall back to appending to `.gitignore`.
 
-Everything is pure file I/O — no `git` subprocess is spawned, and `git` does not need to be installed. `bv` never deletes or rewrites existing ignore entries; if an earlier version added `.bv/` to your `.gitignore`, that line is respected (and you are free to remove it — `bv` will switch to `.git/info/exclude` on the next run).
+Everything is pure file I/O — no `git` subprocess is spawned, and `git` does not need to be installed. `aglv` never deletes or rewrites existing ignore entries; if an earlier version added `.bv/` to your `.gitignore`, that line is respected (and you are free to remove it — `aglv` will switch to `.git/info/exclude` on the next run).
 
 ### Experimental: Background Mode (Live Reload)
 
 The TUI can run live reload using an **experimental background snapshot worker** (moves file I/O + analysis off the UI thread).
 
-**Startup default:** synchronous reload. **Runtime promotion:** whenever a synchronous reload takes 1 s or longer, the TUI starts the background worker on its own and reports `background mode auto-enabled` in the status bar (`pkg/ui/model.go`). Setting `BV_BACKGROUND_MODE=0` pins synchronous reload and disables that promotion.
+**Startup default:** synchronous reload. **Runtime promotion:** whenever a synchronous reload takes 1 s or longer, the TUI starts the background worker on its own and reports `background mode auto-enabled` in the status bar (`pkg/ui/model.go`). Setting `AGLV_BACKGROUND_MODE=0` pins synchronous reload and disables that promotion.
 
 **Enable at startup:**
 ```bash
-BV_BACKGROUND_MODE=1 bv
-bv --background-mode
+AGLV_BACKGROUND_MODE=1 aglv
+aglv --background-mode
 ```
 
 **Disable / pin synchronous reload:**
 ```bash
-BV_BACKGROUND_MODE=0 bv
-bv --no-background-mode
+AGLV_BACKGROUND_MODE=0 aglv
+aglv --no-background-mode
 ```
 
-**User config file (when neither CLI flags nor `BV_BACKGROUND_MODE` are set):**
+**User config file (when neither CLI flags nor `AGLV_BACKGROUND_MODE` are set):**
 ```yaml
 # ~/.config/bv/config.yaml
 experimental:
   background_mode: true
 ```
 
-**Precedence:** CLI flags → `BV_BACKGROUND_MODE` → `~/.config/bv/config.yaml`.
+**Precedence:** CLI flags → `AGLV_BACKGROUND_MODE` → `~/.config/bv/config.yaml`.
 
 **Migration plan (high level):**
 - Phase A (now): sync remains the startup default; background mode is enabled explicitly or auto-promoted after a slow reload.
-- Phase B: broaden rollout; keep explicit rollback (`--no-background-mode` / `BV_BACKGROUND_MODE=0`).
+- Phase B: broaden rollout; keep explicit rollback (`--no-background-mode` / `AGLV_BACKGROUND_MODE=0`).
 - Phase C: flip default when stable; keep sync as fallback for a period.
 - Phase D: remove legacy sync reload path after deprecation window.
 
@@ -4589,19 +4589,19 @@ The UI uses a visually distinct, high-contrast theme inspired by Dracula Princip
 #### Light terminals (`--theme`)
 
 Every color ships as an adaptive light/dark pair (WCAG-AA tuned for each
-background), and `bv` normally picks the right variant by auto-detecting the
+background), and `aglv` normally picks the right variant by auto-detecting the
 terminal background. That detection can fail — over SSH, inside `tmux`/`screen`,
-or in emulators that don't answer the background query — in which case `bv`
+or in emulators that don't answer the background query — in which case `aglv`
 assumes a **dark** background, which makes text nearly unreadable on a light
 terminal. When that happens, pin the theme explicitly:
 
 ```bash
-bv --theme light   # force the light palette (dark text)
-bv --theme dark    # force the dark palette (light text)
-bv --theme auto    # auto-detect (the default)
+aglv --theme light   # force the light palette (dark text)
+aglv --theme dark    # force the dark palette (light text)
+aglv --theme auto    # auto-detect (the default)
 ```
 
-To make the choice persistent, set the `BV_THEME` environment variable
+To make the choice persistent, set the `AGLV_THEME` environment variable
 (`light` | `dark`) in your shell profile, or add a top-level key to
 `~/.config/bv/config.yaml`:
 
@@ -4609,7 +4609,7 @@ To make the choice persistent, set the `BV_THEME` environment variable
 theme: light   # light | dark | auto
 ```
 
-**Precedence:** `--theme` → `BV_THEME` → config file → auto-detect.
+**Precedence:** `--theme` → `AGLV_THEME` → config file → auto-detect.
 
 ---
 
@@ -4621,7 +4621,7 @@ Copyright (c) 2026 Jeffrey Emanuel
 
 ---
 
-## 🤖 Why Robots Love bv
+## 🤖 Why Robots Love aglv
 - Robot JSON contracts use stable field names and explicit ordering. Issue-backed responses include `data_hash` and `generated_at`; metric-bearing commands also include `analysis_config` and `status`. Metadata-only commands have their own schemas, and `--robot-help` emits text. Use `--robot-schema` for each command's contract.
 - Health flags: every expensive metric reports status (`computed`, `timeout`, `skipped`) plus elapsed ms; sampled betweenness stays `computed` with `reason: "approximate"` and the `sample` size used.
 - Consistent analysis: robot subcommands use common analysis and cache code. Cache reuse depends on issue data and analysis configuration; different candidate scopes, reference clocks, or metric timeouts can legitimately produce different outputs.
@@ -4653,7 +4653,7 @@ Copyright (c) 2026 Jeffrey Emanuel
 - **Phase 2 (async):** PageRank, Betweenness, HITS, Eigenvector, Critical Path, Cycles, k-core, articulation points, slack; timeouts are chosen per size tier (`ConfigForSize` in `pkg/analysis/config.go`). Status flag reflects computed/timeout/skipped, with `reason: "approximate"` when betweenness was sampled.
 
 ## ⏱️ Timeout & Approximation Semantics
-- Size tiers (node count): **< 100** exact betweenness, 2 s timeouts, up to 1,000 cycles stored; **< 500** exact betweenness, 500 ms timeouts, 100 cycles; **< 2,000** approximate (sampled) betweenness with a 500 ms timeout when density < 0.01, otherwise betweenness skipped, 300 ms for the rest, 50 cycles; **≥ 2,000** sampled betweenness (500 ms), PageRank 200 ms, cycles skipped, HITS only when density < 0.001 (200 ms). `--force-full-analysis` uses exact betweenness with 30 s timeouts regardless of size; `BV_PHASE2_TIMEOUT_S` and `BV_SKIP_PHASE2` override the tiers.
+- Size tiers (node count): **< 100** exact betweenness, 2 s timeouts, up to 1,000 cycles stored; **< 500** exact betweenness, 500 ms timeouts, 100 cycles; **< 2,000** approximate (sampled) betweenness with a 500 ms timeout when density < 0.01, otherwise betweenness skipped, 300 ms for the rest, 50 cycles; **≥ 2,000** sampled betweenness (500 ms), PageRank 200 ms, cycles skipped, HITS only when density < 0.001 (200 ms). `--force-full-analysis` uses exact betweenness with 30 s timeouts regardless of size; `AGLV_PHASE2_TIMEOUT_S` and `AGLV_SKIP_PHASE2` override the tiers.
 - Per-metric status states: `pending` (Phase 2 still running), `computed` (finished, including sampled runs), `timeout` (deadline hit, fallback values), `skipped` (size/density guard or Phase 2 disabled). Sampled betweenness is not a separate state: it reports `state: "computed"` with `reason: "approximate"` and `sample` set to the pivot count; skipped metrics carry the guard text in `reason`.
 - Keys are capitalized metric names (`PageRank`, `Betweenness`, `Eigenvector`, `HITS`, `Critical`, `Cycles`, `KCore`, `Articulation`, `Slack`). Payload example:
   ```json
@@ -4681,14 +4681,14 @@ Copyright (c) 2026 Jeffrey Emanuel
 - Direction: “increase” or “decrease” priority derived from score vs current priority; confidence blends signal count, strength, and score delta.
 
 ## 🔍 Diff & Time-Travel Safety Notes
-- When stdout is non-TTY or `BV_ROBOT=1`, `--diff-since` auto-emits JSON (or requires `--robot-diff` in strict setups); resolved revision is echoed in the payload.
+- When stdout is non-TTY or `AGLV_ROBOT=1`, `--diff-since` auto-emits JSON (or requires `--robot-diff` in strict setups); resolved revision is echoed in the payload.
 - TUI time-travel badges: `[NEW]`, `[CLOSED]`, `[MODIFIED]`, `[REOPENED]`, matching the robot diff summary.
 
 ## 🛡️ Performance Guardrails
 - Two-phase analysis with size-aware configs (approx betweenness on large sparse graphs, cycle caps, HITS skipped on dense XL graphs).
 - Per-metric timeouts from 2 s (small graphs) down to 200 ms (XL graphs); results marked with status.
-- Graph-stat disk entries use data/configuration keys and a 24 h maximum age; invalid, missing or expired entries recompute. Cached metrics do not freeze clock-dependent readiness or ranking. Bypass with `--no-cache` or `BV_NO_CACHE=1`.
-- Bench quick check: `./scripts/benchmark.sh quick` or diagnostics via `bv --profile-startup`.
+- Graph-stat disk entries use data/configuration keys and a 24 h maximum age; invalid, missing or expired entries recompute. Cached metrics do not freeze clock-dependent readiness or ranking. Bypass with `--no-cache` or `AGLV_NO_CACHE=1`.
+- Bench quick check: `./scripts/benchmark.sh quick` or diagnostics via `aglv --profile-startup`.
 
 ## 🧷 Robustness & Self-Healing
 - Loader skips malformed lines with warnings, strips UTF-8 BOM, tolerates large lines (10MB).
@@ -4698,11 +4698,11 @@ Copyright (c) 2026 Jeffrey Emanuel
 ## 🔗 Integrating with CI & Agents
 - Typical pipeline:
   ```bash
-  bv --robot-insights > insights.json
-  bv --robot-plan | jq '.plan.summary'
-  bv --robot-priority | jq '.recommendations[0]'
-  bv --check-drift --robot-drift > drift.json  # Compare with a saved --save-baseline snapshot
-  bv --robot-diff --diff-since HEAD~5 > diff.json  # Compare issue state with a Git revision
+  aglv --robot-insights > insights.json
+  aglv --robot-plan | jq '.plan.summary'
+  aglv --robot-priority | jq '.recommendations[0]'
+  aglv --check-drift --robot-drift > drift.json  # Compare with a saved --save-baseline snapshot
+  aglv --robot-diff --diff-since HEAD~5 > diff.json  # Compare issue state with a Git revision
   ```
 - Compare `data_hash`, `authority_hash`, `scope_hash`, effective analysis configuration, reference clock and metric status. Equal data hashes alone do not mean two responses came from the same run or scope.
 - Exit codes: drift check (0 ok, 1 critical, 2 warning).
@@ -4715,7 +4715,7 @@ Copyright (c) 2026 Jeffrey Emanuel
 
 ## 🔒 Security & Privacy Notes
 - Local-first: all analysis happens locally on your repo's `.beads/` SQLite/JSONL data and Git history; no network required for robots.
-- Exports run only when you ask for them. Project hooks are denied by default: report exports (`--export` / `--export-md`), direct Pages exports (`--export-pages`), the interactive Pages wizard (`--pages`), graph exports (`--export-graph`), priority briefs (`--priority-brief`), and agent brief bundles (`--agent-brief`) require explicit `--trust-hooks` approval of the reviewed configuration digest. `--no-hooks` bypasses the hook pipeline entirely. Merely starting `bv` or running a robot analysis does not run export hooks.
+- Exports run only when you ask for them. Project hooks are denied by default: report exports (`--export` / `--export-md`), direct Pages exports (`--export-pages`), the interactive Pages wizard (`--pages`), graph exports (`--export-graph`), priority briefs (`--priority-brief`), and agent brief bundles (`--agent-brief`) require explicit `--trust-hooks` approval of the reviewed configuration digest. `--no-hooks` bypasses the hook pipeline entirely. Merely starting `aglv` or running a robot analysis does not run export hooks.
 - Hooks inherit only the documented operating-system environment by default; every additional parent variable requires an invoking-user `--hook-env NAME` grant. Project YAML cannot restore ungranted values through environment expansion or aliases, even when their names do not look like credentials. Approved hooks still have your operating-system privileges; direct `argv` execution and filtering are not sandboxes, and configuration approval does not freeze scripts they invoke. See [Automation Hooks](#-automation-hooks).
 - Update checks are silent and tolerate network failures without impacting startup.
 
@@ -4723,13 +4723,13 @@ Copyright (c) 2026 Jeffrey Emanuel
 
 ## 🙏 Acknowledgments & Credits
 
-`bv` stands on the shoulders of giants. We're deeply grateful to the maintainers and contributors of these exceptional open source projects:
+`aglv` stands on the shoulders of giants. We're deeply grateful to the maintainers and contributors of these exceptional open source projects:
 
 ### Foundation
 
 | Project | Author | Description |
 |---------|--------|-------------|
-| [**Beads**](https://github.com/steveyegge/beads) | Steve Yegge | The elegant git-native issue tracking system that `bv` was built to complement |
+| [**Beads**](https://github.com/steveyegge/beads) | Steve Yegge | The elegant git-native issue tracking system that `aglv` was built to complement |
 
 ### Go Libraries (TUI & CLI)
 
@@ -4792,35 +4792,35 @@ Issue-backed robot responses also include `source_authority`: per-source loaded,
 When authority is `partial` or `unknown`, readiness is labeled `provisional`. Exploratory recommendations, counts, and graphs remain available, but claim commands and proven actionable picks are withheld. Check `source_authority.claim_safe` before claiming work. Local Pages exports and agent briefs carry the same diagnostics; watch exports refresh them even when the visible issue data stays unchanged.
 
 **Schemas in 5 seconds (jq-friendly)**
-- `bv --robot-triage` → `.triage.quick_ref`, `.triage.recommendations[]`, `.triage.quick_wins`; recommendations can include work that is not claimable.
-- `bv --robot-next` → `.id` and `.actions` when actionable; otherwise `.actionable: false`, diagnostics and, when available, `.diagnostic_top_pick`.
-- `bv --robot-graph` → numeric `.nodes`/`.edges` plus `.adjacency.nodes[]`/`.adjacency.edges[]` in JSON mode; `.graph` contains DOT/Mermaid text in those modes.
-- `bv --robot-insights` → `.status`, `.analysis_config`, metric maps (capped by `BV_INSIGHTS_MAP_LIMIT`), `Bottlenecks`, `Keystones` (critical-path scores), `Cycles`, plus advanced signals: `Cores` (k-core), `Articulation` (cut vertices), `Slack` (longest-path slack).
-- `bv --robot-plan` → `.plan.tracks[].items[] | {id,unblocks}` for downstream unlocks; `.plan.summary.highest_impact`.
-- `bv --robot-priority` → `.recommendations[] | {issue_id,current_priority,suggested_priority,confidence,reasoning}`.
-- `bv --robot-suggest` → `.suggestions.suggestions[]` (ranked suggestions) + `.suggestions.stats` (counts) + `.usage_hints`.
-- `bv --robot-diff --diff-since <ref>` → `{from_data_hash,to_data_hash,diff.summary,diff.new_issues,diff.new_cycles,diff.resolved_cycles}`; `diff.summary` carries `cycles_introduced`/`cycles_resolved` and `diff.metric_deltas` carries `cycle_count`.
-- `bv --robot-history` → `.histories[ID].events` + `.commit_index` for reverse lookup; `.stats.method_distribution` shows how correlations were inferred.
+- `aglv --robot-triage` → `.triage.quick_ref`, `.triage.recommendations[]`, `.triage.quick_wins`; recommendations can include work that is not claimable.
+- `aglv --robot-next` → `.id` and `.actions` when actionable; otherwise `.actionable: false`, diagnostics and, when available, `.diagnostic_top_pick`.
+- `aglv --robot-graph` → numeric `.nodes`/`.edges` plus `.adjacency.nodes[]`/`.adjacency.edges[]` in JSON mode; `.graph` contains DOT/Mermaid text in those modes.
+- `aglv --robot-insights` → `.status`, `.analysis_config`, metric maps (capped by `AGLV_INSIGHTS_MAP_LIMIT`), `Bottlenecks`, `Keystones` (critical-path scores), `Cycles`, plus advanced signals: `Cores` (k-core), `Articulation` (cut vertices), `Slack` (longest-path slack).
+- `aglv --robot-plan` → `.plan.tracks[].items[] | {id,unblocks}` for downstream unlocks; `.plan.summary.highest_impact`.
+- `aglv --robot-priority` → `.recommendations[] | {issue_id,current_priority,suggested_priority,confidence,reasoning}`.
+- `aglv --robot-suggest` → `.suggestions.suggestions[]` (ranked suggestions) + `.suggestions.stats` (counts) + `.usage_hints`.
+- `aglv --robot-diff --diff-since <ref>` → `{from_data_hash,to_data_hash,diff.summary,diff.new_issues,diff.new_cycles,diff.resolved_cycles}`; `diff.summary` carries `cycles_introduced`/`cycles_resolved` and `diff.metric_deltas` carries `cycle_count`.
+- `aglv --robot-history` → `.histories[ID].events` + `.commit_index` for reverse lookup; `.stats.method_distribution` shows how correlations were inferred.
 
 **Copy/paste guardrails**
 ```bash
 # Ensure metrics are ready
-bv --robot-insights | jq '.status'
+aglv --robot-insights | jq '.status'
 
 # Top unblockers from plan
-bv --robot-plan | jq '.plan.tracks[].items[] | {id, unblocks}'
+aglv --robot-plan | jq '.plan.tracks[].items[] | {id, unblocks}'
 
 # High-confidence priority fixes
-bv --robot-priority | jq '.recommendations[] | select(.confidence > 0.6)'
+aglv --robot-priority | jq '.recommendations[] | select(.confidence > 0.6)'
 
 # Structural strength and parallelism
-bv --robot-insights | jq '.full_stats.core_number | to_entries | sort_by(-.value)[:5]'
-bv --robot-insights | jq '.Articulation'
-bv --robot-insights | jq '.Slack[:5]'
+aglv --robot-insights | jq '.full_stats.core_number | to_entries | sort_by(-.value)[:5]'
+aglv --robot-insights | jq '.Articulation'
+aglv --robot-insights | jq '.Slack[:5]'
 
 # Verify diff hashes match expectations
-bv --robot-diff --diff-since HEAD~1 | jq '{from: .from_data_hash, to: .to_data_hash}'
+aglv --robot-diff --diff-since HEAD~1 | jq '{from: .from_data_hash, to: .to_data_hash}'
 
 # Historical analysis (verify as_of metadata)
-bv --robot-insights --as-of HEAD~30 | jq '{as_of, as_of_commit, data_hash}'
+aglv --robot-insights --as-of HEAD~30 | jq '{as_of, as_of_commit, data_hash}'
 ```

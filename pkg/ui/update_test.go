@@ -10,10 +10,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Dicklesworthstone/beads_viewer/pkg/analysis"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/correlation"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/loader"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/model"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/analysis"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/correlation"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/loader"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/model"
 	"github.com/charmbracelet/bubbles/list"
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/x/ansi"
@@ -21,7 +21,7 @@ import (
 )
 
 func TestWorkerPollTickPreservesDetails(t *testing.T) {
-	t.Setenv("BV_BACKGROUND_MODE", "0")
+	t.Setenv("AGLV_BACKGROUND_MODE", "0")
 	for _, tc := range []struct {
 		name        string
 		worker      *BackgroundWorker
@@ -85,7 +85,7 @@ func TestWorkerPollTickPreservesDetails(t *testing.T) {
 }
 
 func TestWorkerPollTickAllowsDetailRefresh(t *testing.T) {
-	t.Setenv("BV_BACKGROUND_MODE", "0")
+	t.Setenv("AGLV_BACKGROUND_MODE", "0")
 	issues := []model.Issue{
 		{ID: "FIRST", Title: "First issue", Status: model.StatusOpen, Priority: 0, Description: "Original first details"},
 		{ID: "SECOND", Title: "Second issue", Status: model.StatusOpen, Priority: 1, Description: "Original second details"},
@@ -198,7 +198,7 @@ func TestInsightsCurrentPanelItemCount(t *testing.T) {
 }
 
 func TestUpdateFileChangedReloadsSelection(t *testing.T) {
-	t.Setenv("BV_BACKGROUND_MODE", "0")
+	t.Setenv("AGLV_BACKGROUND_MODE", "0")
 	data := `{"id":"ONE","title":"One","status":"open","issue_type":"task"}`
 	tmp := t.TempDir()
 	beads := filepath.Join(tmp, "beads.jsonl")
@@ -653,7 +653,7 @@ func TestHistoryRefreshPreservesActiveSearchSession(t *testing.T) {
 }
 
 func TestUpdateFileChangedReloadsSQLiteSource(t *testing.T) {
-	t.Setenv("BV_BACKGROUND_MODE", "0")
+	t.Setenv("AGLV_BACKGROUND_MODE", "0")
 
 	tmp := t.TempDir()
 	dbPath := filepath.Join(tmp, "beads.sqlite3")

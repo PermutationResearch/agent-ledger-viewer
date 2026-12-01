@@ -9,7 +9,7 @@ import (
 	"github.com/charmbracelet/lipgloss"
 	"github.com/muesli/termenv"
 
-	"github.com/Dicklesworthstone/beads_viewer/internal/env"
+	"github.com/PermutationResearch/agent-ledger-viewer/internal/env"
 )
 
 // TermProfile holds the detected terminal color profile. Computed once at
@@ -17,9 +17,9 @@ import (
 var TermProfile colorprofile.Profile
 
 // BVThemeOverride holds the user's explicit theme preference.
-// Values: "" (auto-detect), "dark", "light". It is seeded from BV_THEME at
+// Values: "" (auto-detect), "dark", "light". It is seeded from AGLV_THEME at
 // package init for backward compatibility, but the full precedence
-// (--theme flag > BV_THEME > config file) is resolved by cmd/bv, which calls
+// (--theme flag > AGLV_THEME > config file) is resolved by cmd/aglv, which calls
 // SetThemeOverride once at startup. Always mutate it through SetThemeOverride
 // so the global lipgloss renderer stays in agreement.
 var BVThemeOverride string
@@ -27,7 +27,7 @@ var BVThemeOverride string
 func init() {
 	TermProfile = colorprofile.Detect(os.Stdout, os.Environ())
 
-	// BV_THEME allows users to override auto-detection of light/dark background.
+	// AGLV_THEME allows users to override auto-detection of light/dark background.
 	// This is useful when the terminal reports the wrong background color or
 	// when using themes that confuse auto-detection (e.g., Windows Terminal
 	// custom schemes, tmux, SSH). (bv-128)
@@ -62,7 +62,7 @@ func SetThemeOverride(pref string) {
 	default:
 		// "auto" / empty / unknown: no pin; adaptive colors follow the
 		// terminal's detected background — except on Windows, where termenv's
-		// query is a stub that always answers "dark", so bv asks the terminal
+		// query is a stub that always answers "dark", so aglv asks the terminal
 		// itself (issue #202, see bgquery.go).
 		BVThemeOverride = ""
 		if isDark, ok := platformHasDarkBackground(); ok {
@@ -170,9 +170,9 @@ func paletteColor(c lipgloss.AdaptiveColor) lipgloss.TerminalColor {
 }
 
 // DefaultTheme returns the standard Dracula-inspired theme (adaptive).
-// Respects BV_THEME=light|dark to override background detection. (bv-128)
+// Respects AGLV_THEME=light|dark to override background detection. (bv-128)
 func DefaultTheme(r *lipgloss.Renderer) Theme {
-	// Apply BV_THEME override so AdaptiveColor picks the right variant
+	// Apply AGLV_THEME override so AdaptiveColor picks the right variant
 	if r != nil && BVThemeOverride != "" {
 		r.SetHasDarkBackground(BVThemeOverride == "dark")
 	}

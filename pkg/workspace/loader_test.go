@@ -16,8 +16,8 @@ import (
 
 	_ "modernc.org/sqlite"
 
-	"github.com/Dicklesworthstone/beads_viewer/pkg/model"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/workspace"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/model"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/workspace"
 )
 
 func requireWorkspaceLoaderString(t *testing.T, name, got, want string) {
@@ -345,7 +345,7 @@ func TestAggregateLoaderDefaultParseWarningsRemainInteractiveAndRobotSafe(t *tes
 		{name: "robot", robot: "1", wantWarnings: 0},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			t.Setenv("BV_ROBOT", tc.robot)
+			t.Setenv("AGLV_ROBOT", tc.robot)
 			aggregate := workspace.NewAggregateLoader(config, tmpDir)
 			var issues []model.Issue
 			var results []workspace.LoadResult
@@ -367,7 +367,7 @@ func TestAggregateLoaderDefaultParseWarningsRemainInteractiveAndRobotSafe(t *tes
 }
 
 func TestAggregateLoaderCustomLoggerReceivesParseWarningOnce(t *testing.T) {
-	t.Setenv("BV_ROBOT", "")
+	t.Setenv("AGLV_ROBOT", "")
 	tmpDir := t.TempDir()
 	beadsDir := filepath.Join(tmpDir, "api", ".beads")
 	if err := os.MkdirAll(beadsDir, 0o755); err != nil {
@@ -909,7 +909,7 @@ func TestLoadAllFromRelativeConfigRefreshesCorrectBDRepoWithSanitizedEnvironment
 	if runtime.GOOS == "windows" {
 		t.Skip("fake bd fixture uses POSIX sh")
 	}
-	t.Setenv("BV_ROBOT", "1")
+	t.Setenv("AGLV_ROBOT", "1")
 	workspaceRoot := t.TempDir()
 	configDir := filepath.Join(workspaceRoot, ".bv")
 	if err := os.MkdirAll(configDir, 0o755); err != nil {

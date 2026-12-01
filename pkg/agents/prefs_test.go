@@ -44,7 +44,7 @@ func isolateAgentPrefsConfig(t *testing.T) string {
 	t.Setenv("HOME", homeDir)
 	t.Setenv("XDG_CONFIG_HOME", xdgDir)
 	t.Setenv("APPDATA", xdgDir)
-	t.Setenv("BV_NO_SAVED_CONFIG", "")
+	t.Setenv("AGLV_NO_SAVED_CONFIG", "")
 	return homeDir
 }
 
@@ -392,56 +392,56 @@ func TestAgentPrefs_NoSavedConfigAndXDGConfigHome(t *testing.T) {
 
 	t.Setenv("HOME", homeDir)
 	t.Setenv("XDG_CONFIG_HOME", xdgDir)
-	t.Setenv("BV_NO_SAVED_CONFIG", "1")
+	t.Setenv("AGLV_NO_SAVED_CONFIG", "1")
 
 	if ShouldPromptForAgentFile(projectDir) {
-		t.Fatal("ShouldPromptForAgentFile should return false when BV_NO_SAVED_CONFIG=1")
+		t.Fatal("ShouldPromptForAgentFile should return false when AGLV_NO_SAVED_CONFIG=1")
 	}
 	if ShouldPromptForAgentUpgrade(projectDir, BlurbVersion) {
-		t.Fatal("ShouldPromptForAgentUpgrade should return false when BV_NO_SAVED_CONFIG=1")
+		t.Fatal("ShouldPromptForAgentUpgrade should return false when AGLV_NO_SAVED_CONFIG=1")
 	}
 	pref, err := LoadAgentPromptPreference(projectDir)
 	if err != nil {
 		t.Fatalf("LoadAgentPromptPreference error: %v", err)
 	}
 	if pref != nil {
-		t.Fatalf("expected nil preference when BV_NO_SAVED_CONFIG=1, got %+v", pref)
+		t.Fatalf("expected nil preference when AGLV_NO_SAVED_CONFIG=1, got %+v", pref)
 	}
 
 	if err := SaveAgentPromptPreference(projectDir, AgentPromptPreference{DontAskAgain: true}); err != nil {
-		t.Fatalf("SaveAgentPromptPreference should no-op cleanly under BV_NO_SAVED_CONFIG=1: %v", err)
+		t.Fatalf("SaveAgentPromptPreference should no-op cleanly under AGLV_NO_SAVED_CONFIG=1: %v", err)
 	}
 	if err := RecordDecline(projectDir, true); err != nil {
-		t.Fatalf("RecordDecline should no-op cleanly under BV_NO_SAVED_CONFIG=1: %v", err)
+		t.Fatalf("RecordDecline should no-op cleanly under AGLV_NO_SAVED_CONFIG=1: %v", err)
 	}
 	if err := RecordAccept(projectDir); err != nil {
-		t.Fatalf("RecordAccept should no-op cleanly under BV_NO_SAVED_CONFIG=1: %v", err)
+		t.Fatalf("RecordAccept should no-op cleanly under AGLV_NO_SAVED_CONFIG=1: %v", err)
 	}
 	if err := ClearPreference(projectDir); err != nil {
-		t.Fatalf("ClearPreference should no-op cleanly under BV_NO_SAVED_CONFIG=1: %v", err)
+		t.Fatalf("ClearPreference should no-op cleanly under AGLV_NO_SAVED_CONFIG=1: %v", err)
 	}
 	if _, err := os.Stat(xdgDir); !os.IsNotExist(err) {
-		t.Fatalf("expected zero disk writes to XDG_CONFIG_HOME under BV_NO_SAVED_CONFIG=1, stat err=%v", err)
+		t.Fatalf("expected zero disk writes to XDG_CONFIG_HOME under AGLV_NO_SAVED_CONFIG=1, stat err=%v", err)
 	}
 
 	// Any non-empty value (including "0" or "false") still disables saved config.
 	for _, nonEmpty := range []string{"0", "false", "no", "off"} {
-		t.Setenv("BV_NO_SAVED_CONFIG", nonEmpty)
+		t.Setenv("AGLV_NO_SAVED_CONFIG", nonEmpty)
 		if !SavedConfigDisabled() {
-			t.Fatalf("SavedConfigDisabled() = false for BV_NO_SAVED_CONFIG=%q, want true", nonEmpty)
+			t.Fatalf("SavedConfigDisabled() = false for AGLV_NO_SAVED_CONFIG=%q, want true", nonEmpty)
 		}
 		if err := RecordAccept(projectDir); err != nil {
-			t.Fatalf("RecordAccept under BV_NO_SAVED_CONFIG=%q: %v", nonEmpty, err)
+			t.Fatalf("RecordAccept under AGLV_NO_SAVED_CONFIG=%q: %v", nonEmpty, err)
 		}
 		if _, err := os.Stat(xdgDir); !os.IsNotExist(err) {
-			t.Fatalf("expected zero disk writes under BV_NO_SAVED_CONFIG=%q, stat err=%v", nonEmpty, err)
+			t.Fatalf("expected zero disk writes under AGLV_NO_SAVED_CONFIG=%q, stat err=%v", nonEmpty, err)
 		}
 	}
 
-	// Unset / empty BV_NO_SAVED_CONFIG re-enables saved config and routes to XDG_CONFIG_HOME.
-	t.Setenv("BV_NO_SAVED_CONFIG", "")
+	// Unset / empty AGLV_NO_SAVED_CONFIG re-enables saved config and routes to XDG_CONFIG_HOME.
+	t.Setenv("AGLV_NO_SAVED_CONFIG", "")
 	if SavedConfigDisabled() {
-		t.Fatal("SavedConfigDisabled() = true when BV_NO_SAVED_CONFIG is empty, want false")
+		t.Fatal("SavedConfigDisabled() = true when AGLV_NO_SAVED_CONFIG is empty, want false")
 	}
 	if err := RecordAccept(projectDir); err != nil {
 		t.Fatalf("RecordAccept with XDG_CONFIG_HOME: %v", err)
@@ -458,21 +458,21 @@ func TestAgentPrefs_NoSavedConfigAndXDGConfigHome(t *testing.T) {
 		t.Fatalf("expected preference file at %s: %v", prefsPath, err)
 	}
 
-	// Even when a preference file exists on disk, BV_NO_SAVED_CONFIG=1 must ignore it and suppress prompts.
-	t.Setenv("BV_NO_SAVED_CONFIG", "true")
+	// Even when a preference file exists on disk, AGLV_NO_SAVED_CONFIG=1 must ignore it and suppress prompts.
+	t.Setenv("AGLV_NO_SAVED_CONFIG", "true")
 	if got, err := LoadAgentPromptPreference(projectDir); err != nil || got != nil {
-		t.Fatalf("expected nil preference when BV_NO_SAVED_CONFIG=true, got %+v (err=%v)", got, err)
+		t.Fatalf("expected nil preference when AGLV_NO_SAVED_CONFIG=true, got %+v (err=%v)", got, err)
 	}
 	if err := ClearPreference(projectDir); err != nil {
-		t.Fatalf("ClearPreference under BV_NO_SAVED_CONFIG=true: %v", err)
+		t.Fatalf("ClearPreference under AGLV_NO_SAVED_CONFIG=true: %v", err)
 	}
 	if _, err := os.Stat(prefsPath); err != nil {
-		t.Fatalf("ClearPreference must not delete existing file when BV_NO_SAVED_CONFIG=true: %v", err)
+		t.Fatalf("ClearPreference must not delete existing file when AGLV_NO_SAVED_CONFIG=true: %v", err)
 	}
 
 	// Unset XDG_CONFIG_HOME on Unix -> ~/.config/bv/agent-prompts.
 	if runtime.GOOS != "windows" {
-		t.Setenv("BV_NO_SAVED_CONFIG", "")
+		t.Setenv("AGLV_NO_SAVED_CONFIG", "")
 		t.Setenv("XDG_CONFIG_HOME", "")
 		dir, err := getPrefsDir()
 		if err != nil {

@@ -417,7 +417,7 @@ func assertEmbeddedAssetExists(t *testing.T, ref string) {
 }
 
 func TestReplaceTitle_Basic(t *testing.T) {
-	html := `<html><head><title>Beads Viewer</title></head><body><h1 class="text-xl font-semibold">Beads Viewer</h1></body></html>`
+	html := `<html><head><title>Agent Ledger Viewer</title></head><body><h1 class="text-xl font-semibold">Agent Ledger Viewer</h1></body></html>`
 
 	result := replaceTitle(html, "My Project")
 	if !strings.Contains(result, "<title>My Project</title>") {
@@ -451,7 +451,7 @@ func TestCopyEmbeddedAssets_ExcludesDevOnlyAssets(t *testing.T) {
 }
 
 func TestReplaceTitle_Empty(t *testing.T) {
-	html := `<title>Beads Viewer</title>`
+	html := `<title>Agent Ledger Viewer</title>`
 	result := replaceTitle(html, "")
 	if result != html {
 		t.Errorf("Empty title should return content unchanged, got: %s", result)
@@ -459,7 +459,7 @@ func TestReplaceTitle_Empty(t *testing.T) {
 }
 
 func TestReplaceTitle_XSSPrevention(t *testing.T) {
-	html := `<title>Beads Viewer</title>`
+	html := `<title>Agent Ledger Viewer</title>`
 	result := replaceTitle(html, `<script>alert("xss")</script>`)
 	if strings.Contains(result, "<script>") {
 		t.Errorf("XSS not prevented: %s", result)
@@ -470,7 +470,7 @@ func TestReplaceTitle_XSSPrevention(t *testing.T) {
 }
 
 func TestReplaceTitle_SpecialChars(t *testing.T) {
-	html := `<title>Beads Viewer</title>`
+	html := `<title>Agent Ledger Viewer</title>`
 	result := replaceTitle(html, `Tom & Jerry's "Project"`)
 	if !strings.Contains(result, "Tom &amp; Jerry") {
 		t.Errorf("Ampersand not escaped, got: %s", result)
@@ -609,7 +609,7 @@ func TestCopyEmbeddedAssets(t *testing.T) {
 	contentStr := string(content)
 
 	// Verify title was replaced
-	if strings.Contains(contentStr, "<title>Beads Viewer</title>") {
+	if strings.Contains(contentStr, "<title>Agent Ledger Viewer</title>") {
 		t.Error("Title should have been replaced")
 	}
 	if !strings.Contains(contentStr, "<title>Test Project</title>") {
@@ -638,7 +638,7 @@ func TestCopyEmbeddedAssets_NoTitle(t *testing.T) {
 		t.Fatalf("Failed to read index.html: %v", err)
 	}
 
-	if !strings.Contains(string(content), "<title>Beads Viewer</title>") {
+	if !strings.Contains(string(content), "<title>Agent Ledger Viewer</title>") {
 		t.Error("Default title should be preserved when no custom title provided")
 	}
 }
@@ -738,8 +738,8 @@ func TestReplaceTitle_ActualEmbeddedIndexHTML(t *testing.T) {
 	if !strings.Contains(result, `<h1 class="text-lg sm:text-xl font-semibold">Sprint 42 &lt;Live&gt;</h1>`) {
 		t.Fatal("expected responsive navbar <h1> in embedded index.html to be updated and HTML-escaped")
 	}
-	if strings.Contains(result, ">Beads Viewer</h1>") {
-		t.Fatal("expected default Beads Viewer navbar heading to be replaced")
+	if strings.Contains(result, ">Agent Ledger Viewer</h1>") {
+		t.Fatal("expected default Agent Ledger Viewer navbar heading to be replaced")
 	}
 }
 
@@ -947,7 +947,7 @@ func TestAddScriptCacheBusting_StylesCSSAndHybridBuildScriptDefaultOutDir(t *tes
 		cmd := exec.Command("bash", scriptPath)
 		cmd.Env = append(os.Environ(),
 			"PATH="+binDir+string(os.PathListSeparator)+os.Getenv("PATH"),
-			"BV_HYBRID_WASM_DIR="+customHybridDir,
+			"AGLV_HYBRID_WASM_DIR="+customHybridDir,
 		)
 		if cmdOut, err := cmd.CombinedOutput(); err != nil {
 			t.Fatalf("build_hybrid_wasm.sh with stub wasm-pack failed: %v (%s)", err, string(cmdOut))
@@ -960,11 +960,11 @@ func TestAddScriptCacheBusting_StylesCSSAndHybridBuildScriptDefaultOutDir(t *tes
 			t.Fatalf("build_hybrid_wasm.sh --out-dir = %q, want %q", string(recordedOut), customHybridDir)
 		}
 
-		// Also verify default (no BV_HYBRID_WASM_DIR, no flags) targets .bv/wasm/hybrid outside pkg/export:
+		// Also verify default (no AGLV_HYBRID_WASM_DIR, no flags) targets .bv/wasm/hybrid outside pkg/export:
 		defaultCmd := exec.Command("bash", scriptPath)
 		var cleanEnv []string
 		for _, kv := range os.Environ() {
-			if !strings.HasPrefix(kv, "BV_HYBRID_WASM_DIR=") && !strings.HasPrefix(kv, "PATH=") {
+			if !strings.HasPrefix(kv, "AGLV_HYBRID_WASM_DIR=") && !strings.HasPrefix(kv, "PATH=") {
 				cleanEnv = append(cleanEnv, kv)
 			}
 		}

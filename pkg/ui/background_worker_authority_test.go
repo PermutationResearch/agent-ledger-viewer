@@ -11,7 +11,7 @@ import (
 
 	_ "modernc.org/sqlite"
 
-	"github.com/Dicklesworthstone/beads_viewer/pkg/watcher"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/watcher"
 )
 
 // The datasource deliberately supports partial diagnostic reads. Live worker

@@ -1497,8 +1497,8 @@ async function journey(page, mobile) {
   const checkDepSafe = await evaluate(page, `${app}.evaluateGraphCheckDep('browser-other', 'browser-root')`);
   assert.equal(checkDepSafe.canAdd, true, `${page.name}: W30-4 allows acyclic browser-other -> browser-root`);
   assert.equal(checkDepSafe.wouldBlockActionable, true, `${page.name}: W30-4 flags blocking ready work`);
-  assert.equal(checkDepSafe.command, 'br dep add browser-other browser-root', `${page.name}: W30-4 emits authoritative br dep add command`);
-  await waitFor(page, `(${visible})(document.querySelector('#graph-checkdep-copy-cmd'))`, 'Check Add Dep HUD shows Copy br dep add button on safe edge');
+  assert.equal(checkDepSafe.command, 'agl dep add browser-other browser-root', `${page.name}: W30-4 emits authoritative agl dep add command`);
+  await waitFor(page, `(${visible})(document.querySelector('#graph-checkdep-copy-cmd'))`, 'Check Add Dep HUD shows Copy agl dep add button on safe edge');
   await key(page, 'Escape');
   await waitFor(page, `!${app}.graphCheckDepMode && !${app}.graphCheckDepResult`, 'Escape dismisses Check Add Dep HUD cleanly');
   // Verify showIssue on excluded ID displays warning toast instead of blank modal.
@@ -2670,19 +2670,19 @@ async function capabilitiesJourney(page) {
         priority: 0,
         status: 'open',
         actions: {
-          claim: { shell: 'br update cap-auth-root --status in_progress' },
-          show: { shell: 'br show cap-auth-root --json' },
+          claim: { shell: 'agl update cap-auth-root --status in_progress' },
+          show: { shell: 'agl show cap-auth-root --json' },
         },
       }];
       ${app}.triageData.recommendations_by_track = [{
         track_id: 'track-A',
         reason: 'Auth cycle track',
-        claim_command: 'br update cap-auth-root --status in_progress',
+        claim_command: 'agl update cap-auth-root --status in_progress',
         top_pick: { id: 'cap-auth-root', title: 'OAuth login gateway', score: 0.91, priority: 0 },
       }];
       ${app}.triageData.recommendations_by_label = [{
         label: 'backend',
-        claim_command: 'br update cap-auth-root --status in_progress',
+        claim_command: 'agl update cap-auth-root --status in_progress',
         top_pick: { id: 'cap-auth-root', title: 'OAuth login gateway', score: 0.91, priority: 0 },
       }];
       await new Promise(r => setTimeout(r, 30));
@@ -2884,7 +2884,7 @@ async function capabilitiesJourney(page) {
         file_hotspots: [{ path: 'pkg/auth/gateway.go', open_beads: 2, closed_beads: 0, total_beads: 2, open_bead_ids: ['cap-auth-root', 'cap-auth-ui'], co_changed: ['pkg/auth/callback.go'] }],
         clusters: [{ cluster_id: 1, label: 'auth', central_bead: 'cap-auth-root', bead_ids: ['cap-auth-root', 'cap-auth-ui'], shared_files: ['pkg/auth/gateway.go'], internal_edges: 3, connectivity: 0.75 }],
         orphan_ratio: 0.25,
-        orphans: [{ sha: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', short_sha: 'aaaaaaa', message: 'fix: auth timeout', author: 'alice', suspicion_score: 72, probable_bead_id: 'cap-auth-root', probable_confidence: 65, confirm_command: 'bv --robot-confirm-correlation aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa:cap-auth-root' }],
+        orphans: [{ sha: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', short_sha: 'aaaaaaa', message: 'fix: auth timeout', author: 'alice', suspicion_score: 72, probable_bead_id: 'cap-auth-root', probable_confidence: 65, confirm_command: 'aglv --robot-confirm-correlation aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa:cap-auth-root' }],
       };
       await new Promise(r => setTimeout(r, 60));
       const clustersEl = document.getElementById('insights-impact-clusters');
@@ -3657,7 +3657,7 @@ async function capabilitiesJourney(page) {
           DATA.graphHealth = { has_cycles: false, cycle_count: 0 };
         }
         try {
-          // Positive Phase-2-timeout / XL / BV_SKIP_PHASE2 recovery: live SQLite dependencies still contain active cycles.
+          // Positive Phase-2-timeout / XL / AGLV_SKIP_PHASE2 recovery: live SQLite dependencies still contain active cycles.
           fallbackCyclePhase2Timeout = getCycleInfo({
             project_health: { graph: { has_cycles: false, cycle_count: 0 } },
             graphHealth: { has_cycles: false, cycle_count: 0 },
@@ -4855,7 +4855,7 @@ try {
   chrome = spawn(browser, ['--headless=new', '--no-sandbox', '--disable-gpu', '--disable-dev-shm-usage',
     '--no-first-run', '--disable-background-networking', '--disable-sync', '--disable-component-update',
     '--remote-debugging-port=0', `--user-data-dir=${path.join(artifacts, 'profile')}`,
-    '--user-agent=beads_viewer-test (+https://github.com/Dicklesworthstone/beads_viewer)', 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
+    '--user-agent=beads_viewer-test (+https://github.com/PermutationResearch/agent-ledger-viewer)', 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
   const endpoint = await new Promise((resolve, reject) => {
     let output = '';
     const timer = setTimeout(() => reject(new Error('Chrome DevTools endpoint missing')), 15000);
@@ -5137,7 +5137,7 @@ try {
     await waitFor(desktop, `${app}.selectedIssue?.title === 'Orchid searchable detail updated'`, 'new data survives offline reload');
     assert.equal(await evaluate(desktop, `caches.open('unrelated-browser-journey').then(c=>c.match('/sentinel')).then(r=>r.text())`), 'keep me', 'activation preserves unrelated browser cache');
     const newCaches = await evaluate(desktop, 'caches.keys()');
-    assert.ok(oldCaches.filter(k=>k.startsWith('beads-viewer-')).every(k=>!newCaches.includes(k)), 'successful activation retires obsolete bundle cache');
+    assert.ok(oldCaches.filter(k=>k.startsWith('agent-ledger-viewer-')).every(k=>!newCaches.includes(k)), 'successful activation retires obsolete bundle cache');
     await capture(desktop, 'updated-export-offline');
     clean(desktop);
     // A corrupt update must retain the currently working bundle and database.

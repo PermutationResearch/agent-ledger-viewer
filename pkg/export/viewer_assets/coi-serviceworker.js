@@ -13,7 +13,7 @@
 // Replaced by CopyEmbeddedAssets with hashes of the actual exported files.
 const OFFLINE_ASSETS = [];
 const CACHE_REVISION = 'development';
-const CACHE_PREFIX = `beads-viewer-${self.registration.scope}-`;
+const CACHE_PREFIX = `agent-ledger-viewer-${self.registration.scope}-`;
 const CACHE_NAME = CACHE_PREFIX + CACHE_REVISION;
 
 function cacheKey(request) {

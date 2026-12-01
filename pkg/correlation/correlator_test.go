@@ -1448,7 +1448,7 @@ func TestCorrelator_CustomNonDotBeadsDirExcludesTrackerFilesAndPromotesBD(t *tes
 }
 
 func TestCorrelator_WorkspaceAliasesAndSharedGitSubtreeDisambiguation(t *testing.T) {
-	t.Setenv("BV_CORRELATION_CACHE_DIR", t.TempDir())
+	t.Setenv("AGLV_CORRELATION_CACHE_DIR", t.TempDir())
 
 	mono := t.TempDir()
 	runGit(t, mono, "init")

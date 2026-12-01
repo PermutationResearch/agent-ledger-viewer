@@ -152,9 +152,9 @@ func TestCorrelationCacheNamespaceCanonicalAndIsolated(t *testing.T) {
 }
 
 func TestPersistentCorrelationCachesIsolateNamespaces(t *testing.T) {
-	t.Setenv("BV_ROBOT", "1")
-	t.Setenv("BV_NO_CACHE", "")
-	t.Setenv("BV_CACHE_DIR", t.TempDir())
+	t.Setenv("AGLV_ROBOT", "1")
+	t.Setenv("AGLV_NO_CACHE", "")
+	t.Setenv("AGLV_CACHE_DIR", t.TempDir())
 
 	const (
 		namespaceA = "repo-a:issues"
@@ -186,8 +186,8 @@ func TestPersistentCorrelationCachesIsolateNamespaces(t *testing.T) {
 }
 
 func TestPersistentCorrelationCachesIsolateMatcherPolicies(t *testing.T) {
-	t.Setenv("BV_ROBOT", "1")
-	t.Setenv("BV_NO_CACHE", "")
+	t.Setenv("AGLV_ROBOT", "1")
+	t.Setenv("AGLV_NO_CACHE", "")
 	repo, jsonl, _ := rootCorrelationRepo(t, "custom-alpha", "feat(ext_custom-alpha): add feature")
 	opts := CorrelatorOptions{Limit: 10}
 	matcher := func(custom bool) *Correlator {
@@ -205,7 +205,7 @@ func TestPersistentCorrelationCachesIsolateMatcherPolicies(t *testing.T) {
 					name = "remove pattern"
 				}
 				t.Run(name, func(t *testing.T) {
-					t.Setenv("BV_CACHE_DIR", t.TempDir())
+					t.Setenv("AGLV_CACHE_DIR", t.TempDir())
 					beads := []BeadInfo{{ID: "custom-alpha", Title: "One", Status: "open"}}
 					first := matcher(firstCustom)
 					report, err := first.GenerateReportCached(beads, opts)
@@ -254,8 +254,8 @@ func TestPersistentCorrelationCachesIsolateMatcherPolicies(t *testing.T) {
 }
 
 func TestPersistentCorrelationCachesIgnoreLegacyMatcherKeys(t *testing.T) {
-	t.Setenv("BV_ROBOT", "1")
-	t.Setenv("BV_NO_CACHE", "")
+	t.Setenv("AGLV_ROBOT", "1")
+	t.Setenv("AGLV_NO_CACHE", "")
 	repo, jsonl, head := rootCorrelationRepo(t, "hist-1", "feat(hist-1): add feature")
 	beads := []BeadInfo{{ID: "hist-1", Title: "One", Status: "open"}}
 	opts := CorrelatorOptions{Limit: 10}
@@ -263,7 +263,7 @@ func TestPersistentCorrelationCachesIgnoreLegacyMatcherKeys(t *testing.T) {
 	namespace := c.persistentCacheNamespace()
 	for _, layer := range []string{"report", "artifact"} {
 		t.Run(layer, func(t *testing.T) {
-			t.Setenv("BV_CACHE_DIR", t.TempDir())
+			t.Setenv("AGLV_CACHE_DIR", t.TempDir())
 			// Pre-fix keys omitted the matching policy and could contain the
 			// old zero-link result for this unchanged repository and bead.
 			if layer == "report" {
@@ -288,9 +288,9 @@ func TestPersistentCorrelationCachesIgnoreLegacyMatcherKeys(t *testing.T) {
 // written by an older format is a miss, never migrated, and the next put
 // overwrites it with the current format.
 func TestHeadArtifactCache_VersionMismatchIsMiss(t *testing.T) {
-	t.Setenv("BV_ROBOT", "1")
-	t.Setenv("BV_NO_CACHE", "")
-	t.Setenv("BV_CACHE_DIR", t.TempDir())
+	t.Setenv("AGLV_ROBOT", "1")
+	t.Setenv("AGLV_NO_CACHE", "")
+	t.Setenv("AGLV_CACHE_DIR", t.TempDir())
 	const namespace, headSHA, optsHash = "repo:issues", "head-1", "opts-1"
 
 	putHeadArtifactCached(namespace, headSHA, optsHash, &historyArtifact{WalkedCommits: 7, Events: []BeadEvent{{BeadID: "bv-1"}}})
@@ -342,9 +342,9 @@ func TestHeadArtifactCache_VersionMismatchIsMiss(t *testing.T) {
 // artifact (explicit and temporal candidate sets, per-commit method lists,
 // walk size, strategy runs) survives the disk cache intact.
 func TestHeadArtifactCache_RoundTripKeepsStrategyFields(t *testing.T) {
-	t.Setenv("BV_ROBOT", "1")
-	t.Setenv("BV_NO_CACHE", "")
-	t.Setenv("BV_CACHE_DIR", t.TempDir())
+	t.Setenv("AGLV_ROBOT", "1")
+	t.Setenv("AGLV_NO_CACHE", "")
+	t.Setenv("AGLV_CACHE_DIR", t.TempDir())
 	const namespace, headSHA, optsHash = "repo:issues", "head-2", "opts-2"
 
 	var runs []StrategyRun
@@ -383,12 +383,12 @@ func TestHeadArtifactCache_RoundTripKeepsStrategyFields(t *testing.T) {
 }
 
 func TestCorrelationDiskCachePermissionsStrict0700And0600(t *testing.T) {
-	t.Setenv("BV_ROBOT", "1")
-	t.Setenv("BV_NO_CACHE", "")
+	t.Setenv("AGLV_ROBOT", "1")
+	t.Setenv("AGLV_NO_CACHE", "")
 
 	parentDir := t.TempDir()
 	cacheDir := filepath.Join(parentDir, "bv-secure-cache")
-	t.Setenv("BV_CACHE_DIR", cacheDir)
+	t.Setenv("AGLV_CACHE_DIR", cacheDir)
 
 	repo, jsonl, _ := multiStrategyRepo(t)
 	beads := []BeadInfo{{ID: "bv-1", Title: "One", Status: "closed"}}
@@ -425,13 +425,13 @@ func TestCorrelationDiskCachePermissionsStrict0700And0600(t *testing.T) {
 		}
 	}
 
-	// Also verify tightening when BV_CACHE_DIR pre-exists with 0755 permissions.
+	// Also verify tightening when AGLV_CACHE_DIR pre-exists with 0755 permissions.
 	preExistingDir := filepath.Join(parentDir, "preexisting-0755")
 	if err := os.MkdirAll(preExistingDir, 0o755); err != nil {
 		t.Fatalf("mkdir preexisting: %v", err)
 	}
 	_ = os.Chmod(preExistingDir, 0o755)
-	t.Setenv("BV_CACHE_DIR", preExistingDir)
+	t.Setenv("AGLV_CACHE_DIR", preExistingDir)
 
 	putCorrelationDiskCachedReport("ns", "head", hashBeads(beads), "opts", &HistoryReport{DataHash: hashBeads(beads)})
 	putHeadArtifactCached("ns", "head", "opts", &historyArtifact{WalkedCommits: 1})
@@ -455,9 +455,9 @@ func TestCorrelationDiskCachePermissionsStrict0700And0600(t *testing.T) {
 }
 
 func TestHeadArtifactCache_IsolatesDifferingBeadIDSlicesWhileReusingOnMetadataEdit(t *testing.T) {
-	t.Setenv("BV_ROBOT", "1")
-	t.Setenv("BV_NO_CACHE", "")
-	t.Setenv("BV_CACHE_DIR", t.TempDir())
+	t.Setenv("AGLV_ROBOT", "1")
+	t.Setenv("AGLV_NO_CACHE", "")
+	t.Setenv("AGLV_CACHE_DIR", t.TempDir())
 
 	repo := initTempGitRepo(t)
 	beadsDir := filepath.Join(repo, ".beads")
@@ -501,7 +501,7 @@ func TestHeadArtifactCache_IsolatesDifferingBeadIDSlicesWhileReusingOnMetadataEd
 	c := NewCorrelator(repo, jsonl)
 	opts := CorrelatorOptions{Limit: 10}
 
-	// 1. Narrow call first (simulating e.g. `bv --label frontend --robot-history`).
+	// 1. Narrow call first (simulating e.g. `aglv --label frontend --robot-history`).
 	narrowBeads := []BeadInfo{{ID: "fe-1", Title: "Frontend button", Status: "open"}}
 	narrowRep, err := c.GenerateReportCached(narrowBeads, opts)
 	if err != nil {
@@ -511,7 +511,7 @@ func TestHeadArtifactCache_IsolatesDifferingBeadIDSlicesWhileReusingOnMetadataEd
 		t.Fatalf("narrow fe-1 commits = %+v, want 1", narrowRep.Histories["fe-1"].Commits)
 	}
 
-	// 2. Broad call next on the exact same BV_CACHE_DIR + HEAD + CorrelatorOptions.
+	// 2. Broad call next on the exact same AGLV_CACHE_DIR + HEAD + CorrelatorOptions.
 	// Layer-2 head_artifact_cache must NOT poison bv-b9c8 or "42" with 0 commits.
 	broadBeads := []BeadInfo{
 		{ID: "fe-1", Title: "Frontend button", Status: "open"},

@@ -1,10 +1,10 @@
 The idea of this app is to make an amazingly slick and polished TUI app for viewing and browsing/exploring beads, a project by Steve Yegge. You should read the entire README here [https://github.com/steveyegge/beads](https://github.com/steveyegge/beads) and clone it to a subfolder in this repo for reference (adding it to `.gitignore`) so you can really understand the format of beads files.
 
-Then I want you to copy the same stack and approach as the sysmoni utility shown in `/data/projects/system_resource_protection_script`: Golang, using the lollipop library and tons of super slick formatting/styling/colors/emojis to make a spectacular UI/UX experience that is the true ultimate in understanding your beads for a project, what has been closed, what's open, what's ready, the dependency structure, seeing the epics, tasks, sub-tasks, comments, all in a super intuitive, user-friendly, attractive, amazing way. The user should be able to go into any project folder that uses beads and simply type `bv` for `beads_viewer` and instantly see all their beads. We also want to have an easy one-liner curl installer just like the `system_resource_protection_script` project — use that project as a model in many ways for this project, including copying over the `AGENTS.md` file and producing a Golang best practices guide for reference within the repo.
+Then I want you to copy the same stack and approach as the sysmoni utility shown in `/data/projects/system_resource_protection_script`: Golang, using the lollipop library and tons of super slick formatting/styling/colors/emojis to make a spectacular UI/UX experience that is the true ultimate in understanding your beads for a project, what has been closed, what's open, what's ready, the dependency structure, seeing the epics, tasks, sub-tasks, comments, all in a super intuitive, user-friendly, attractive, amazing way. The user should be able to go into any project folder that uses beads and simply type `aglv` for `agent-ledger-viewer` and instantly see all their beads. We also want to have an easy one-liner curl installer just like the `system_resource_protection_script` project — use that project as a model in many ways for this project, including copying over the `AGENTS.md` file and producing a Golang best practices guide for reference within the repo.
 
 Ok, that's an amazing start but I know you can make this MUCH MUCH MUCH better across every dimension we discussed. Doing a better job conveying your beads at a glance, making it easier to navigate and view things in a helpful way, making it visually way slicker and more polished, making it better utilize very wide displays to potentially show more columns so that we make great use of screen real estate, making it faster and more robust/reliable, etc. You need to think super hard about how to improve DRAMATICALLY in all of those categories.
 
-Ok, that's an amazing start but I know you can make this MUCH MUCH MUCH better across every dimension we discussed. Doing a better job conveying your beads at a glance, making it easier to navigate and view things in a helpful way, making it visually way slicker and more polished, more user-friendly and intuitive, adding a self-update feature that asks the user if they want to upgrade when a new version is available, setting up GitHub Actions to automatically run the full test suite and build optimized binaries for all platforms and add these to releases (the repo is [https://github.com/Dicklesworthstone/beads_viewer](https://github.com/Dicklesworthstone/beads_viewer), commit everything to that and do all the actions stuff using the `gh` utility which is available to you), further improving our use of screen real estate on high resolution and wide displays, making it faster and more robust/reliable, dramatically improving our README file (but no contributors section, and no "made with love" bs at the end), etc. You need to think super hard about how to improve DRAMATICALLY in all of those categories.
+Ok, that's an amazing start but I know you can make this MUCH MUCH MUCH better across every dimension we discussed. Doing a better job conveying your beads at a glance, making it easier to navigate and view things in a helpful way, making it visually way slicker and more polished, more user-friendly and intuitive, adding a self-update feature that asks the user if they want to upgrade when a new version is available, setting up GitHub Actions to automatically run the full test suite and build optimized binaries for all platforms and add these to releases (the repo is [https://github.com/PermutationResearch/agent-ledger-viewer](https://github.com/PermutationResearch/agent-ledger-viewer), commit everything to that and do all the actions stuff using the `gh` utility which is available to you), further improving our use of screen real estate on high resolution and wide displays, making it faster and more robust/reliable, dramatically improving our README file (but no contributors section, and no "made with love" bs at the end), etc. You need to think super hard about how to improve DRAMATICALLY in all of those categories.
 
 Is there a console library for displaying mermaid diagrams nicely? If so, then we should automatically generate those from the dependency graph and display with a single button press!
 
@@ -14,15 +14,15 @@ Also, what if we store the entire graph structure of all beads in an efficient g
 
 That's a decent start on the graph theory stuff, but I know you can make this MUCH MUCH MUCH better in every way, particularly more in making it directly useful in real world work, not just as a cool exercise in math, and also making the visual presentation of these features and functionality and insights incredibly more polished and creative and basically pushing TUI rendering to the bleeding edge and leveraging every single advanced feature in lollipop (also what's lipgloss, could that be useful?). And also make the graph theory calculations more memory and CPU efficient and performant.
 
-Ok, that's an amazing start but I know you can make this MUCH MUCH MUCH better across every dimension we discussed. Doing a better job conveying your beads at a glance, making it easier to navigate and view things in a helpful way, making it visually way slicker and more polished, more user-friendly and intuitive, adding a self-update feature that asks the user if they want to upgrade when a new version is available, setting up GitHub Actions to automatically run the full test suite and build optimized binaries for all platforms and add these to releases (the repo is [https://github.com/Dicklesworthstone/beads_viewer](https://github.com/Dicklesworthstone/beads_viewer), commit everything to that and do all the actions stuff using the `gh` utility which is available to you), further improving our use of screen real estate on high resolution and wide displays, making it faster and more robust/reliable, dramatically improving our README file (but no contributors section, and no "made with love" bs at the end), etc. You need to think super hard about how to improve DRAMATICALLY in all of those categories. Is there a console library for displaying mermaid diagrams nicely? If so, then we should automatically generate those from the dependency graph and display with a single button press! Also, what if we store the entire graph structure of all beads in an efficient graph structure and then use good libraries (or write our own if there aren't good Golang packages for this) to super efficiently compute the adjacency matrix and weighted adjacency matrix, if possible, and then do all sorts of cool graph theory calculations on tasks to determine the most critical tasks, which tasks are most "central" (using various definitions in different ways), the "cliques" of groups of tasks, the PageRank of tasks, and many other new and compelling/creative/brilliant uses of graph theory to make this super awesome and powerful (I know you love this stuff! So go wild and show me how smart you are!), and use these to make quick sort orderings and display this all in a fun cool way using spectacular world-class terminal rendering. That's a decent start on the graph theory stuff, but I know you can make this MUCH MUCH MUCH better in every way, particularly more in making it directly useful in real world work, not just as a cool exercise in math, and also making the visual presentation of these features and functionality and insights incredibly more polished and creative and basically pushing TUI rendering to the bleeding edge and leveraging every single advanced feature in lollipop (also what's lipgloss, could that be useful?). And also make the graph theory calculations more memory and CPU efficient and performant.
+Ok, that's an amazing start but I know you can make this MUCH MUCH MUCH better across every dimension we discussed. Doing a better job conveying your beads at a glance, making it easier to navigate and view things in a helpful way, making it visually way slicker and more polished, more user-friendly and intuitive, adding a self-update feature that asks the user if they want to upgrade when a new version is available, setting up GitHub Actions to automatically run the full test suite and build optimized binaries for all platforms and add these to releases (the repo is [https://github.com/PermutationResearch/agent-ledger-viewer](https://github.com/PermutationResearch/agent-ledger-viewer), commit everything to that and do all the actions stuff using the `gh` utility which is available to you), further improving our use of screen real estate on high resolution and wide displays, making it faster and more robust/reliable, dramatically improving our README file (but no contributors section, and no "made with love" bs at the end), etc. You need to think super hard about how to improve DRAMATICALLY in all of those categories. Is there a console library for displaying mermaid diagrams nicely? If so, then we should automatically generate those from the dependency graph and display with a single button press! Also, what if we store the entire graph structure of all beads in an efficient graph structure and then use good libraries (or write our own if there aren't good Golang packages for this) to super efficiently compute the adjacency matrix and weighted adjacency matrix, if possible, and then do all sorts of cool graph theory calculations on tasks to determine the most critical tasks, which tasks are most "central" (using various definitions in different ways), the "cliques" of groups of tasks, the PageRank of tasks, and many other new and compelling/creative/brilliant uses of graph theory to make this super awesome and powerful (I know you love this stuff! So go wild and show me how smart you are!), and use these to make quick sort orderings and display this all in a fun cool way using spectacular world-class terminal rendering. That's a decent start on the graph theory stuff, but I know you can make this MUCH MUCH MUCH better in every way, particularly more in making it directly useful in real world work, not just as a cool exercise in math, and also making the visual presentation of these features and functionality and insights incredibly more polished and creative and basically pushing TUI rendering to the bleeding edge and leveraging every single advanced feature in lollipop (also what's lipgloss, could that be useful?). And also make the graph theory calculations more memory and CPU efficient and performant.
 
 Ok, now we need to dramatically improve/enhance the insights dashboard. For one, we need a little blurb next to each metric to explain what it does, what it measures, why it's interesting/useful, and how to use it. Concise as possible (and you should be able to hide that in settings easily). Next, the insights dashboard only shows the NAME of each bead, which is totally useless; it needs to show the CONTENTS of each bead, suitably truncated but beautifully rendered in styled text with bold and colors in a smart way, showing key info in addition to contents. You should be able to highlight any of them and it would show a contextual sidebar with way more info displayed about the highlighted bead. Next, instead of just ORDERING the beads by each metric, we should show the actual numerical output to a couple digits of that calculated metric (it would also be cool to have a mode that shows you HOW it was calculated, the actual numbers and explanation at the bottom, so you can make sense of it, optimally with a graphical depiction of the graph theory aspects of it where possible in that concrete situation for that bead in the context of that project). Use ultrathink and REALLY leverage all the most advanced new features in lollipop, lipgloss, and other libraries.
 
-Ok, you need to carefully look at the two screenshots `2025-11-26--16-46-31-tmpbv-WindowsTerminal-6144-3336.jpg` and `2025-11-26--16-46-59-tmpbv-WindowsTerminal-6144-3336.jpg`; the main dashboard still goes too long and cuts off the top; we need to implement paging so that we always show the top part of the TUI and you need to press the down arrow or Page Down to see the next page of results (we should indicate which page you are looking at at any given time, like "Showing Page 2 of 4, issues 233 through 299"). The column headings for each column must always be visible for UI/UX clarity. The `F1` key should also bring up help, and the `Escape` key should close modals and go back until you're in the main dashboard, where pressing `Escape` again will show a modal confirmation saying to press `Escape` again to quit `bv`. Then on the insights dashboard: in the main section we need to show the first chunk of each main text of the bead, not just the title; and in the details panel showing the full details of the currently highlighted bead, it needs to show the ENTIRE bead content with beautiful formatting. The explanations should be visible by default. The calculation details should ALWAYS be visible in there, too, and in addition to just showing the definition of the calculation, it should actually show the specific numbers and beads that lead to the final output, basically showing the full proof as evidence of the calculation. Use ultrathink.
+Ok, you need to carefully look at the two screenshots `2025-11-26--16-46-31-tmpbv-WindowsTerminal-6144-3336.jpg` and `2025-11-26--16-46-59-tmpbv-WindowsTerminal-6144-3336.jpg`; the main dashboard still goes too long and cuts off the top; we need to implement paging so that we always show the top part of the TUI and you need to press the down arrow or Page Down to see the next page of results (we should indicate which page you are looking at at any given time, like "Showing Page 2 of 4, issues 233 through 299"). The column headings for each column must always be visible for UI/UX clarity. The `F1` key should also bring up help, and the `Escape` key should close modals and go back until you're in the main dashboard, where pressing `Escape` again will show a modal confirmation saying to press `Escape` again to quit `aglv`. Then on the insights dashboard: in the main section we need to show the first chunk of each main text of the bead, not just the title; and in the details panel showing the full details of the currently highlighted bead, it needs to show the ENTIRE bead content with beautiful formatting. The explanations should be visible by default. The calculation details should ALWAYS be visible in there, too, and in addition to just showing the definition of the calculation, it should actually show the specific numbers and beads that lead to the final output, basically showing the full proof as evidence of the calculation. Use ultrathink.
 
 The kanban board is wasting 80% of the horizontal screen real estate, see screenshot `2025-11-26--16-57-29-tmpbv-WindowsTerminal-6144-3336.jpg`. It also seems really pointless now and hard to read/parse visually. You need to rethink that whole system/view to make it actually useful to anyone in real life. Next, I had all this stuff about showing the graph structure by displaying the mermaid diagrams graphically using TUI "drawing". If no such library exists, then we need to make one; obviously it won't be able to produce all the richness of mermaid diagrams, but we should be able to take any mermaid diagram and map it onto a minimal subset to simplify things and then display them using primitives that leverage Unicode lines, borders, glyphs, emojis, etc., to create convex shaded regions (likely rectilinear out of necessity) and "lines" connecting these (they need not be straight lines). This should all be revealed in a new view, the graph view, activated by pressing the `g` button.
 
-So it occurs to me that, even though this `bv` is a tool mostly for humans (despite beads itself being a tool for AI agents), and although `bv` is certainly not an ideal manner for an AI agent to READ or ingest beads, `bv` does compute a lot of interesting and potentially valuable insights/intelligence about the nature and interconnections about the particular beads in a project, and thus could be of a lot of utility to an AI coding agent like yourself. To that end, I want to add two flags to the system so that you can run `bv --robot-help` and see a quick and concise on-screen help explaining what `bv` is and how to use the various commands we will now be developing specifically FOR AI agents rather than people (people will want to use the TUI; these robot modes will instead skip the TUI entirely and let an agent directly see what it wants to purely using the CLI and getting the outputs back in their preferred format, as JSON, markdown tables, etc.); basically the idea is to expose all the same useful information that would be incremental/additive to an AI agent even after it had already ingested and understood the beads; so things like the graph theoretical computations and structure of the beads, along with explanations to the agent about how or why these metrics could be of practical utility for understanding or executing the open beads more effectively or efficiently.
+So it occurs to me that, even though this `aglv` is a tool mostly for humans (despite beads itself being a tool for AI agents), and although `aglv` is certainly not an ideal manner for an AI agent to READ or ingest beads, `aglv` does compute a lot of interesting and potentially valuable insights/intelligence about the nature and interconnections about the particular beads in a project, and thus could be of a lot of utility to an AI coding agent like yourself. To that end, I want to add two flags to the system so that you can run `aglv --robot-help` and see a quick and concise on-screen help explaining what `aglv` is and how to use the various commands we will now be developing specifically FOR AI agents rather than people (people will want to use the TUI; these robot modes will instead skip the TUI entirely and let an agent directly see what it wants to purely using the CLI and getting the outputs back in their preferred format, as JSON, markdown tables, etc.); basically the idea is to expose all the same useful information that would be incremental/additive to an AI agent even after it had already ingested and understood the beads; so things like the graph theoretical computations and structure of the beads, along with explanations to the agent about how or why these metrics could be of practical utility for understanding or executing the open beads more effectively or efficiently.
 
 Ok, there are some serious problems first in the main TUI. The top part of it seems to be cut off, not showing the column headers. Also, the details part in the side panel on the right is mostly EMPTY in the main view, essentially wasting vast amounts of the available screen real estate. And some of the beads erroneously render on wrapped lines. See the screenshot `2025-11-26--18-33-15-tmpbv-WindowsTerminal-6144-3336.jpg` that depicts this. Next, in the insights dashboard view, we are wasting most of the available space (at least on my high resolution screen) showing only the top 10 in each section; we should show precisely as many as would fit perfectly in the allotted space for each section! See screenshot for depiction: `2025-11-26--18-33-35-tmpbv-WindowsTerminal-6144-3456.jpg`.
 
@@ -36,34 +36,34 @@ I asked a competing coding agent (Gemini 3) about this project to "ok now I want
 
 ✦ After rigorously modeling over 100 potential vectors for expansion — ranging from gamification and audio feedback to CRDT-based mesh synchronization — I have distilled the list down to the 10 most transformative ideas.
 
-These ideas focus on bridging the gap between structural graph theory, codebase reality, and Generative AI, turning `bv` from a passive viewer into an active intelligence engine.
+These ideas focus on bridging the gap between structural graph theory, codebase reality, and Generative AI, turning `aglv` from a passive viewer into an active intelligence engine.
 
 1. "Ghost Beads": Ephemeral Codebase Reflection
-   Instead of manually creating issues for every TODO or FIXME in the code, `bv` uses Tree-sitter to scan the codebase in real-time. It projects these code comments as "Ghost Beads" into the graph.
+   Instead of manually creating issues for every TODO or FIXME in the code, `aglv` uses Tree-sitter to scan the codebase in real-time. It projects these code comments as "Ghost Beads" into the graph.
 
    * For Humans: You see a unified view of "documented issues" vs. "actual technical debt" without polluting the database.
    * For AI Agents: When asked to "fix bugs," the agent can see TODOs as first-class graph nodes, allowing it to resolve technical debt that hasn't been formally ticketed yet.
 
 2. The "Bead-to-Byte" LSP Bridge
-   Integrate `bv` with the Language Server Protocol (LSP). When a bead mentions a file or function (e.g., "Fix crash in `User::login`"), `bv` creates a hard link to that symbol.
+   Integrate `aglv` with the Language Server Protocol (LSP). When a bead mentions a file or function (e.g., "Fix crash in `User::login`"), `aglv` creates a hard link to that symbol.
 
    * For Humans: Pressing Enter on an issue opens your editor exactly at the relevant line of code.
-   * For AI Agents: This provides perfect context boundaries. Instead of dumping the whole repo into the context window, the agent requests `bv --robot-context <issue_id>`, and `bv` returns only the specific functions and structs linked to that issue.
+   * For AI Agents: This provides perfect context boundaries. Instead of dumping the whole repo into the context window, the agent requests `aglv --robot-context <issue_id>`, and `aglv` returns only the specific functions and structs linked to that issue.
 
 3. Vector-Augmented "Semantic Beads"
-   Embed a local vector database (like Chroma or a simple FAISS wrapper) directly into `bv`. All issue titles, descriptions, and comments are embedded.
+   Embed a local vector database (like Chroma or a simple FAISS wrapper) directly into `aglv`. All issue titles, descriptions, and comments are embedded.
 
    * For Humans: "Natural Language Search" replaces fuzzy regex. You can search "that thing about memory leaks" and find the relevant issue even if the words don't match.
-   * For AI Agents: Enables RAG (Retrieval-Augmented Generation) over the project management history. An agent can ask, "How did we solve similar database locking issues in the past?" and `bv` returns the specific closed beads containing the solution patterns.
+   * For AI Agents: Enables RAG (Retrieval-Augmented Generation) over the project management history. An agent can ask, "How did we solve similar database locking issues in the past?" and `aglv` returns the specific closed beads containing the solution patterns.
 
 4. Topological "Work-Plan" Generator
    Leverage the DAG (Directed Acyclic Graph) to generate linearized execution plans.
 
    * For Humans: A "Smart To-Do List" mode that hides everything except the leaf nodes of the dependency tree — the things you can actually do right now without being blocked.
-   * For AI Agents: This is critical for autonomous loops. An agent can run `bv --robot-plan`, receiving a strictly ordered JSON list of tasks that respects dependencies, preventing the agent from trying to implement a UI for an API that doesn't exist yet.
+   * For AI Agents: This is critical for autonomous loops. An agent can run `aglv --robot-plan`, receiving a strictly ordered JSON list of tasks that respects dependencies, preventing the agent from trying to implement a UI for an API that doesn't exist yet.
 
 5. "Time-Travel" Graph Diffing
-   Since beads are stored in git, `bv` can compute the "Graph Delta" between commits.
+   Since beads are stored in git, `aglv` can compute the "Graph Delta" between commits.
 
    * For Humans: Visualizing progress. "Show me what changed in the project structure since last week." It highlights new bottlenecks that appeared recently.
    * For AI Agents: Regression Analysis. If the agent attempts a fix and the graph structure degrades (e.g., a cycle is introduced or complexity spikes), the agent can detect this structural regression before committing code.
@@ -77,20 +77,20 @@ These ideas focus on bridging the gap between structural graph theory, codebase 
 7. Bi-Directional "Chat-with-Graph" Interface
    Embed a small LLM (or API client) directly into the TUI.
 
-   * For Humans: You type `@beads create a task for every function in main.go that lacks tests`. `bv` parses the request, queries the graph/code, and proposes JSONL changes.
-   * For AI Agents: It acts as a Meta-Agent. A coding agent can query the `bv` agent to ask questions about project intent, e.g., "Is this refactor aligned with the goals of Epic-123?"
+   * For Humans: You type `@beads create a task for every function in main.go that lacks tests`. `aglv` parses the request, queries the graph/code, and proposes JSONL changes.
+   * For AI Agents: It acts as a Meta-Agent. A coding agent can query the `aglv` agent to ask questions about project intent, e.g., "Is this refactor aligned with the goals of Epic-123?"
 
 8. Automated "Compaction" & Changelog Generation
    Use the graph to generate narrative history.
 
-   * For Humans: Automated status reporting. `bv` can walk the graph of closed issues and generate a coherent, hierarchical markdown changelog grouped by Epic.
-   * For AI Agents: Memory Management. As the project grows, `bv` can "compact" old, resolved sub-graphs into single summary nodes, keeping the context window small and relevant for future agent sessions.
+   * For Humans: Automated status reporting. `aglv` can walk the graph of closed issues and generate a coherent, hierarchical markdown changelog grouped by Epic.
+   * For AI Agents: Memory Management. As the project grows, `aglv` can "compact" old, resolved sub-graphs into single summary nodes, keeping the context window small and relevant for future agent sessions.
 
 9. Sixel/Kitty Graphic Visualizations
    Break out of the grid character limitations. Use terminal graphics protocols to render high-res dependency graphs directly in the terminal.
 
    * For Humans: A gorgeous, zoomable, pan-able visual map of the project (like an Obsidian graph view) directly in the CLI.
-   * For AI Agents: (Indirect benefit) `bv` can export these graphs as SVG/PNG, allowing multimodal models (like Gemini 1.5 Pro) to "see" the project structure visually, which often yields different insights than text-based adjacency lists.
+   * For AI Agents: (Indirect benefit) `aglv` can export these graphs as SVG/PNG, allowing multimodal models (like Gemini 1.5 Pro) to "see" the project structure visually, which often yields different insights than text-based adjacency lists.
 
 10. The "Bus Factor" & Knowledge Map
     Analyze which authors touch which parts of the graph (and linked code).
@@ -104,7 +104,7 @@ These ideas focus on bridging the gap between structural graph theory, codebase 
 
 1. Context Packs & Recipes
 
-   * One-command bundle (`bv --recipe triage`) that preconfigures filters, layouts, and exports (e.g., "Triage", "Release Cut", "Dependency Risk"). Agents can call recipes programmatically; humans get guided flows.
+   * One-command bundle (`aglv --recipe triage`) that preconfigures filters, layouts, and exports (e.g., "Triage", "Release Cut", "Dependency Risk"). Agents can call recipes programmatically; humans get guided flows.
 
 2. Live Pair Panel (Human ↔ Agent)
 
@@ -132,7 +132,7 @@ These ideas focus on bridging the gap between structural graph theory, codebase 
 
 8. Multi-Repo Aggregation View
 
-   * `bv --workspace` to merge multiple `.beads/` trees into one unified board/graph, tagging source repo. Ideal for monorepos or many services; agents can scope queries to a subset.
+   * `aglv --workspace` to merge multiple `.beads/` trees into one unified board/graph, tagging source repo. Ideal for monorepos or many services; agents can scope queries to a subset.
 
 9. Time Travel & What-Changed Replay
 
@@ -204,7 +204,7 @@ Candid Take: I genuinely love the `--robot-context <issue_id>` concept — it wo
 | Feasibility   | Medium - embedding infrastructure is well-understood                 |
 | Debt Ratio    | Medium - significant dependency for larger projects' benefit         |
 
-Candid Take: This is a legitimately good idea that I'd actually use. The question is whether it belongs in `bv` or as a separate tool. For projects with 50+ issues and meaningful descriptions, semantic search beats regex. The implementation could start simple (local embeddings, SQLite with vector extension) before going full FAISS. Main concern: overkill for small projects, which are most projects.
+Candid Take: This is a legitimately good idea that I'd actually use. The question is whether it belongs in `aglv` or as a separate tool. For projects with 50+ issues and meaningful descriptions, semantic search beats regex. The implementation could start simple (local embeddings, SQLite with vector extension) before going full FAISS. Main concern: overkill for small projects, which are most projects.
 
 ---
 
@@ -220,7 +220,7 @@ Candid Take: This is a legitimately good idea that I'd actually use. The questio
 | Feasibility   | Easy - topological sort already exists in the codebase   |
 | Debt Ratio    | Excellent - minimal code for maximum value               |
 
-Candid Take: This is the best idea in either list. It's simple, immediately useful, and plays directly to `bv`'s existing strengths. The core algorithm (topological sort, filter to leaf nodes) already exists. You could implement `--robot-plan` in an afternoon. For AI agents, having a dependency-respecting work queue is transformative — I could actually tackle projects systematically instead of potentially working on blocked items.
+Candid Take: This is the best idea in either list. It's simple, immediately useful, and plays directly to `aglv`'s existing strengths. The core algorithm (topological sort, filter to leaf nodes) already exists. You could implement `--robot-plan` in an afternoon. For AI agents, having a dependency-respecting work queue is transformative — I could actually tackle projects systematically instead of potentially working on blocked items.
 
 ---
 
@@ -264,11 +264,11 @@ Candid Take: This idea suffers from "sounds impressive in a pitch" syndrome. Mon
 | ------------- | ------------------------------------------------------ |
 | Concept       | Redundant - AI agents already compose CLI commands     |
 | Human Utility | Low - adds complexity users don't need                 |
-| AI Utility    | Negative - I can already call `bv` directly            |
+| AI Utility    | Negative - I can already call `aglv` directly            |
 | Feasibility   | Medium-high - LLM integration is understood            |
 | Debt Ratio    | Terrible - massive complexity for redundant capability |
 
-Candid Take: This fundamentally misunderstands how AI agents work. I don't need an embedded LLM in `bv` to query the graph — I can already call `bv --robot-insights` and reason about the output. Embedding an LLM adds API costs or local model requirements, plus a whole prompt engineering surface. The "meta-agent" concept is a solution looking for a problem. If I'm already an AI agent working on the codebase, why would I need another AI inside `bv`?
+Candid Take: This fundamentally misunderstands how AI agents work. I don't need an embedded LLM in `aglv` to query the graph — I can already call `aglv --robot-insights` and reason about the output. Embedding an LLM adds API costs or local model requirements, plus a whole prompt engineering surface. The "meta-agent" concept is a solution looking for a problem. If I'm already an AI agent working on the codebase, why would I need another AI inside `aglv`?
 
 ---
 
@@ -316,7 +316,7 @@ Candid Take: Visually impressive graphs would be neat, but Sixel/Kitty support i
 | Feasibility   | Medium - git blame integration is tractable                      |
 | Debt Ratio    | Medium - adds complexity outside core domain                     |
 
-Candid Take: Bus factor analysis is legitimately useful for engineering management, but it's scope creep for an issue viewer. The "persona routing" for AI agents is unnecessary complexity — I don't need to adopt someone's coding style to fix a bug, I need to understand the code. This belongs in a dedicated team health tool, not bolted onto `bv`.
+Candid Take: Bus factor analysis is legitimately useful for engineering management, but it's scope creep for an issue viewer. The "persona routing" for AI agents is unnecessary complexity — I don't need to adopt someone's coding style to fix a bug, I need to understand the code. This belongs in a dedicated team health tool, not bolted onto `aglv`.
 
 ---
 
@@ -334,7 +334,7 @@ Candid Take: Bus factor analysis is legitimately useful for engineering manageme
 | Feasibility   | Easy - config file + CLI flag                             |
 | Debt Ratio    | Excellent - minimal code, maximum utility                 |
 
-Candid Take: This is the second-best idea across both lists. Simple, immediately useful, low implementation cost. `bv --recipe release-cut` that preconfigures filters, shows relevant metrics, and exports in the right format — that's a real workflow improvement. For AI agents, recipes provide clear entry points without needing to understand every flag. Could be implemented with a simple YAML config in a day.
+Candid Take: This is the second-best idea across both lists. Simple, immediately useful, low implementation cost. `aglv --recipe release-cut` that preconfigures filters, shows relevant metrics, and exports in the right format — that's a real workflow improvement. For AI agents, recipes provide clear entry points without needing to understand every flag. Could be implemented with a simple YAML config in a day.
 
 ---
 
@@ -350,7 +350,7 @@ Candid Take: This is the second-best idea across both lists. Simple, immediately
 | Feasibility   | High complexity - socket API, TUI redesign     |
 | Debt Ratio    | Poor - significant work for questionable value |
 
-Candid Take: This imagines a workflow that doesn't match reality. When I work on a codebase, I'm not sitting inside `bv` waiting to whisper suggestions — I'm called by the user, I invoke tools, I return results. A "pair panel" adds complexity to `bv` for a collaboration model that doesn't exist. Human-AI collaboration happens at the conversation level, not inside individual tools.
+Candid Take: This imagines a workflow that doesn't match reality. When I work on a codebase, I'm not sitting inside `aglv` waiting to whisper suggestions — I'm called by the user, I invoke tools, I return results. A "pair panel" adds complexity to `aglv` for a collaboration model that doesn't exist. Human-AI collaboration happens at the conversation level, not inside individual tools.
 
 ---
 
@@ -382,7 +382,7 @@ Candid Take: Capturing "what did I look at during this triage session?" has valu
 | Feasibility   | Medium-high - requires daemon/watcher       |
 | Debt Ratio    | Medium - daemon adds operational complexity |
 
-Candid Take: The core idea (alert when graph structure degrades) is sound. The challenge is threshold tuning — what change magnitude warrants an alert? Too sensitive = noise, too quiet = missed issues. A daemon watching `.beads/` adds operational complexity. Better: compute drift on-demand (`bv --check-drift`) rather than continuous monitoring. Webhooks for CI integration are genuinely useful.
+Candid Take: The core idea (alert when graph structure degrades) is sound. The challenge is threshold tuning — what change magnitude warrants an alert? Too sensitive = noise, too quiet = missed issues. A daemon watching `.beads/` adds operational complexity. Better: compute drift on-demand (`aglv --check-drift`) rather than continuous monitoring. Webhooks for CI integration are genuinely useful.
 
 ---
 
@@ -392,13 +392,13 @@ Candid Take: The core idea (alert when graph structure degrades) is sound. The c
 
 | Criterion     | Assessment                                        |
 | ------------- | ------------------------------------------------- |
-| Concept       | Wrong tool - `bv` is a viewer, `bd` is the editor |
+| Concept       | Wrong tool - `aglv` is a viewer, `bd` is the editor |
 | Human Utility | High if in the right tool                         |
 | AI Utility    | Medium - structured diffs are useful              |
 | Feasibility   | Medium - TUI modal design                         |
-| Debt Ratio    | Poor in `bv`, good in `bd`                        |
+| Debt Ratio    | Poor in `aglv`, good in `bd`                        |
 
-Candid Take: Real-time cycle detection while editing dependencies is valuable — but this belongs in `bd` (beads), not `bv` (beads viewer). The "viewer" shouldn't mutate data. If this were proposed for `bd`, I'd score it 700+. As a `bv` feature, it violates the tool's architectural boundary.
+Candid Take: Real-time cycle detection while editing dependencies is valuable — but this belongs in `bd` (beads), not `aglv` (Agent Ledger viewer). The "viewer" shouldn't mutate data. If this were proposed for `bd`, I'd score it 700+. As a `aglv` feature, it violates the tool's architectural boundary.
 
 ---
 
@@ -446,7 +446,7 @@ Candid Take: The idea of pressing `K` for a quick summary card is appealing, but
 | Feasibility   | Medium-high - ID namespacing, cross-repo deps |
 | Debt Ratio    | Medium - complexity for subset of users       |
 
-Candid Take: For organizations with multiple services or monorepos, a unified view (`bv --workspace`) is genuinely needed. The implementation challenges are real: ID collisions (two repos both have issue "123"), cross-repo dependencies, performance with many repos. Worth doing but should be opt-in and clearly scoped. Agents benefit from seeing the full picture without manually switching contexts.
+Candid Take: For organizations with multiple services or monorepos, a unified view (`aglv --workspace`) is genuinely needed. The implementation challenges are real: ID collisions (two repos both have issue "123"), cross-repo dependencies, performance with many repos. Worth doing but should be opt-in and clearly scoped. Agents benefit from seeing the full picture without manually switching contexts.
 
 ---
 
@@ -522,7 +522,7 @@ Check over each bead super carefully — are you sure it makes sense? Is it opti
 
 ---
 
-# Beads Viewer Feature Roadmap
+# Agent Ledger Viewer Feature Roadmap
 
 ## Overview
 
@@ -652,7 +652,7 @@ Named workflow presets ("recipes") that bundle filters, layouts, and exports int
 
 ### Value Proposition
 
-* For Humans: `bv --recipe triage` replaces complex flag combinations
+* For Humans: `aglv --recipe triage` replaces complex flag combinations
 * For AI Agents: Semantic entry points — "triage mode" vs "release mode"
 
 ### Built-in Recipes
@@ -921,7 +921,7 @@ hooks:
         SLACK_WEBHOOK: ${SLACK_WEBHOOK}
 ```
 
-Environment Variables: `BV_EXPORT_PATH`, `BV_EXPORT_FORMAT`, `BV_ISSUE_COUNT`, `BV_TIMESTAMP`
+Environment Variables: `AGLV_EXPORT_PATH`, `AGLV_EXPORT_FORMAT`, `AGLV_ISSUE_COUNT`, `AGLV_TIMESTAMP`
 
 ---
 
@@ -1020,7 +1020,7 @@ Consider: Quality, complexity, performance, binary size.
 
 **bv-9gf.3: CLI/TUI Integration**
 
-* `bv --search 'query'` for semantic search
+* `aglv --search 'query'` for semantic search
 * `--robot-search` outputs JSON
 * TUI: `Ctrl+S` toggles semantic/regex mode
 
@@ -1068,10 +1068,10 @@ Detect significant changes in graph metrics and alert when structure degrades.
 **bv-52t.3: CI Integration**
 
 ```bash
-bv --check-drift
+aglv --check-drift
 # Exit codes: 0=OK, 1=critical, 2=warning
 
-bv --robot-drift  # JSON output for automation
+aglv --robot-drift  # JSON output for automation
 ```
 
 ---

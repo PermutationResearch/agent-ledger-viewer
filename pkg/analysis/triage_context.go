@@ -4,8 +4,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/Dicklesworthstone/beads_viewer/pkg/metrics"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/model"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/metrics"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/model"
 )
 
 // TriageContext provides unified caching for triage-related computations.
@@ -259,7 +259,7 @@ func (ctx *TriageContext) getOpenBlockersInternal(id string) []string {
 //  2. Transitive parent-blocked propagation — an open parent-child parent
 //     that is itself transitively blocked.
 //
-// An unblocked open parent does NOT block its child, matching `br ready`
+// An unblocked open parent does NOT block its child, matching `agl ready`
 // semantics. See implementation notes on getOpenBlockersInternal and
 // model.ReadinessIndex (beads_viewer#158).
 //

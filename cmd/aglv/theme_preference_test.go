@@ -31,7 +31,7 @@ func TestCanonicalTheme(t *testing.T) {
 
 // withThemeConfig points HOME at a fresh temp dir containing
 // ~/.config/bv/config.yaml with the given body, isolates XDG_CONFIG_HOME and
-// BV_NO_SAVED_CONFIG from ambient harness variables, and returns that HOME.
+// AGLV_NO_SAVED_CONFIG from ambient harness variables, and returns that HOME.
 func withThemeConfig(t *testing.T, body string) string {
 	t.Helper()
 	home := t.TempDir()
@@ -44,7 +44,7 @@ func withThemeConfig(t *testing.T, body string) string {
 	}
 	t.Setenv("HOME", home)
 	t.Setenv("XDG_CONFIG_HOME", "")
-	t.Setenv("BV_NO_SAVED_CONFIG", "")
+	t.Setenv("AGLV_NO_SAVED_CONFIG", "")
 	return home
 }
 
@@ -82,7 +82,7 @@ func TestLoadThemeFromUserConfig(t *testing.T) {
 	// No config file at all.
 	t.Setenv("HOME", t.TempDir())
 	t.Setenv("XDG_CONFIG_HOME", "")
-	t.Setenv("BV_NO_SAVED_CONFIG", "")
+	t.Setenv("AGLV_NO_SAVED_CONFIG", "")
 	if v, ok := loadThemeFromUserConfig(); ok {
 		t.Errorf("no file: loadThemeFromUserConfig() = (%q, %v), want (_, false)", v, ok)
 	}
@@ -115,7 +115,7 @@ func TestLoadBackgroundModeFromUserConfig(t *testing.T) {
 	t.Run("missing file", func(t *testing.T) {
 		t.Setenv("HOME", t.TempDir())
 		t.Setenv("XDG_CONFIG_HOME", "")
-		t.Setenv("BV_NO_SAVED_CONFIG", "")
+		t.Setenv("AGLV_NO_SAVED_CONFIG", "")
 		if got, found := loadBackgroundModeFromUserConfig(); got || found {
 			t.Fatalf("loadBackgroundModeFromUserConfig() = (%v, %v), want (false, false)", got, found)
 		}
@@ -125,7 +125,7 @@ func TestLoadBackgroundModeFromUserConfig(t *testing.T) {
 func TestEffectiveThemePreference(t *testing.T) {
 	// Explicit flag beats env and config.
 	withThemeConfig(t, "theme: dark\n")
-	t.Setenv("BV_THEME", "dark")
+	t.Setenv("AGLV_THEME", "dark")
 	if got := effectiveThemePreference("light", true, nil); got != "light" {
 		t.Errorf("flag over env+config: got %q, want light", got)
 	}
@@ -141,28 +141,28 @@ func TestEffectiveThemePreference(t *testing.T) {
 
 	// Flag unset: env beats config.
 	withThemeConfig(t, "theme: light\n")
-	t.Setenv("BV_THEME", "dark")
+	t.Setenv("AGLV_THEME", "dark")
 	if got := effectiveThemePreference("", false, nil); got != "dark" {
 		t.Errorf("env over config: got %q, want dark", got)
 	}
 
 	// Flag and env unset: config wins.
 	withThemeConfig(t, "theme: light\n")
-	t.Setenv("BV_THEME", "")
+	t.Setenv("AGLV_THEME", "")
 	if got := effectiveThemePreference("", false, nil); got != "light" {
 		t.Errorf("config: got %q, want light", got)
 	}
 
 	// Invalid env falls through to config.
 	withThemeConfig(t, "theme: dark\n")
-	t.Setenv("BV_THEME", "banana")
+	t.Setenv("AGLV_THEME", "banana")
 	if got := effectiveThemePreference("", false, nil); got != "dark" {
 		t.Errorf("invalid env falls through to config: got %q, want dark", got)
 	}
 
 	// Invalid config value falls through to auto-detect.
 	withThemeConfig(t, "theme: mauve\n")
-	t.Setenv("BV_THEME", "")
+	t.Setenv("AGLV_THEME", "")
 	if got := effectiveThemePreference("", false, nil); got != "" {
 		t.Errorf("invalid config: got %q, want empty (auto-detect)", got)
 	}
@@ -170,8 +170,8 @@ func TestEffectiveThemePreference(t *testing.T) {
 	// Nothing anywhere: empty (auto-detect).
 	t.Setenv("HOME", t.TempDir())
 	t.Setenv("XDG_CONFIG_HOME", "")
-	t.Setenv("BV_NO_SAVED_CONFIG", "")
-	t.Setenv("BV_THEME", "")
+	t.Setenv("AGLV_NO_SAVED_CONFIG", "")
+	t.Setenv("AGLV_THEME", "")
 	if got := effectiveThemePreference("", false, nil); got != "" {
 		t.Errorf("no source: got %q, want empty (auto-detect)", got)
 	}

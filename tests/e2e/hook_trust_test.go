@@ -111,7 +111,7 @@ func hookExportArgs(kind, path string) []string {
 func TestHookTrustInspectionIsReadOnlyAndDoesNotExpandSecrets(t *testing.T) {
 	dir := t.TempDir() // Inspection must work before any issue data is loaded.
 	const secret = "fake-inspection-secret-sentinel"
-	t.Setenv("BV_HOOK_TEST_SECRET", secret)
+	t.Setenv("AGLV_HOOK_TEST_SECRET", secret)
 	writeHookFixture(t, dir, `hooks:
   pre-export:
     - name: "inspect\u001b[2J"
@@ -119,7 +119,7 @@ func TestHookTrustInspectionIsReadOnlyAndDoesNotExpandSecrets(t *testing.T) {
       timeout: 12s
       on_error: continue
       env:
-        COPY: "${BV_HOOK_TEST_SECRET}"
+        COPY: "${AGLV_HOOK_TEST_SECRET}"
 `)
 	stdout, stderr, err := runHookBV(t, dir, "--hooks-info")
 	if err != nil {
@@ -144,7 +144,7 @@ func TestHookTrustInspectionIsReadOnlyAndDoesNotExpandSecrets(t *testing.T) {
 			t.Errorf("inspection does not disclose inherited operational variable %s", name)
 		}
 	}
-	for _, name := range []string{"BV_HOOK_TEST_SECRET", "DATABASE_URL", "BV_PLAIN_DSN", "BASH_ENV"} {
+	for _, name := range []string{"AGLV_HOOK_TEST_SECRET", "DATABASE_URL", "AGLV_PLAIN_DSN", "BASH_ENV"} {
 		if slices.Contains(info.InheritedEnv, name) {
 			t.Errorf("inspection permits ungranted ambient variable %s", name)
 		}
@@ -152,7 +152,7 @@ func TestHookTrustInspectionIsReadOnlyAndDoesNotExpandSecrets(t *testing.T) {
 	if !slices.IsSorted(info.InheritedEnv) || slices.Contains(info.InheritedEnv, "SYSTEMROOT") != (runtime.GOOS == "windows") {
 		t.Fatalf("inspection lost deterministic platform environment policy: %v", info.InheritedEnv)
 	}
-	if len(info.Hooks.PreExport) != 1 || info.Hooks.PreExport[0].Command != "echo inspected > inspection-marker" || info.Hooks.PreExport[0].Env["COPY"] != "${BV_HOOK_TEST_SECRET}" || info.Hooks.PreExport[0].Timeout != 12*time.Second || info.Hooks.PreExport[0].OnError != "continue" {
+	if len(info.Hooks.PreExport) != 1 || info.Hooks.PreExport[0].Command != "echo inspected > inspection-marker" || info.Hooks.PreExport[0].Env["COPY"] != "${AGLV_HOOK_TEST_SECRET}" || info.Hooks.PreExport[0].Timeout != 12*time.Second || info.Hooks.PreExport[0].OnError != "continue" {
 		t.Fatalf("inspection lost exact hook declarations: %+v", info)
 	}
 	requireHookFileAbsent(t, filepath.Join(dir, "inspection-marker"))
@@ -279,12 +279,12 @@ func TestHookTrustDigestSupportsExplicitApprovalInEphemeralCheckout(t *testing.T
 func TestHookTrustCredentialGrantsAreSeparateFromYAML(t *testing.T) {
 	const secret = "fake-hook-primary-secret-sentinel"
 	const otherSecret = "fake-hook-secondary-secret-sentinel"
-	t.Setenv("BV_HOOK_TEST_SECRET", secret)
-	t.Setenv("BV_HOOK_OTHER_TOKEN", otherSecret)
-	t.Setenv("BV_HOOK_ORDINARY_VALUE", "ordinary-hook-value")
-	command := `echo [$BV_HOOK_TEST_SECRET][$A_ALIAS][$B_CHAIN][$GITHUB_TOKEN][$C_OTHER][$BV_HOOK_ORDINARY_VALUE][$D_ORDINARY][$E_ORDINARY_CHAIN] > credential-marker`
+	t.Setenv("AGLV_HOOK_TEST_SECRET", secret)
+	t.Setenv("AGLV_HOOK_OTHER_TOKEN", otherSecret)
+	t.Setenv("AGLV_HOOK_ORDINARY_VALUE", "ordinary-hook-value")
+	command := `echo [$AGLV_HOOK_TEST_SECRET][$A_ALIAS][$B_CHAIN][$GITHUB_TOKEN][$C_OTHER][$AGLV_HOOK_ORDINARY_VALUE][$D_ORDINARY][$E_ORDINARY_CHAIN] > credential-marker`
 	if runtime.GOOS == "windows" {
-		command = `echo [%BV_HOOK_TEST_SECRET%][%A_ALIAS%][%B_CHAIN%][%GITHUB_TOKEN%][%C_OTHER%][%BV_HOOK_ORDINARY_VALUE%][%D_ORDINARY%][%E_ORDINARY_CHAIN%] > credential-marker`
+		command = `echo [%AGLV_HOOK_TEST_SECRET%][%A_ALIAS%][%B_CHAIN%][%GITHUB_TOKEN%][%C_OTHER%][%AGLV_HOOK_ORDINARY_VALUE%][%D_ORDINARY%][%E_ORDINARY_CHAIN%] > credential-marker`
 	}
 	for _, tc := range []struct {
 		name         string
@@ -295,9 +295,9 @@ func TestHookTrustCredentialGrantsAreSeparateFromYAML(t *testing.T) {
 	}{
 		{"no user grants", nil, false, false, false},
 		{"alias grant cannot restore ordinary-looking source", []string{"--hook-env", "D_ORDINARY"}, false, false, false},
-		{"one user grant", []string{"--hook-env", "BV_HOOK_TEST_SECRET"}, true, false, false},
-		{"two explicit grants", []string{"--hook-env", "BV_HOOK_TEST_SECRET", "--hook-env", "BV_HOOK_OTHER_TOKEN"}, true, true, false},
-		{"ordinary-looking source requires grant", []string{"--hook-env", "BV_HOOK_ORDINARY_VALUE"}, false, false, true},
+		{"one user grant", []string{"--hook-env", "AGLV_HOOK_TEST_SECRET"}, true, false, false},
+		{"two explicit grants", []string{"--hook-env", "AGLV_HOOK_TEST_SECRET", "--hook-env", "AGLV_HOOK_OTHER_TOKEN"}, true, true, false},
+		{"ordinary-looking source requires grant", []string{"--hook-env", "AGLV_HOOK_ORDINARY_VALUE"}, false, false, true},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			dir := hookProject(t)
@@ -306,13 +306,13 @@ func TestHookTrustCredentialGrantsAreSeparateFromYAML(t *testing.T) {
     - name: aliases
       command: '%s'
       env:
-        A_ALIAS: "${BV_HOOK_TEST_SECRET}"
+        A_ALIAS: "${AGLV_HOOK_TEST_SECRET}"
         B_CHAIN: "${A_ALIAS}"
-        BV_HOOK_TEST_SECRET: "${BV_HOOK_TEST_SECRET}"
-        C_OTHER: "${BV_HOOK_OTHER_TOKEN}"
-        D_ORDINARY: "${BV_HOOK_ORDINARY_VALUE}"
+        AGLV_HOOK_TEST_SECRET: "${AGLV_HOOK_TEST_SECRET}"
+        C_OTHER: "${AGLV_HOOK_OTHER_TOKEN}"
+        D_ORDINARY: "${AGLV_HOOK_ORDINARY_VALUE}"
         E_ORDINARY_CHAIN: "${D_ORDINARY}"
-        GITHUB_TOKEN: "${BV_HOOK_TEST_SECRET}"
+        GITHUB_TOKEN: "${AGLV_HOOK_TEST_SECRET}"
 `, command))
 			digest := reviewedHookDigest(t, dir)
 			args := []string{"--export-md", filepath.Join(dir, "report.md"), "--trust-hooks", digest}
@@ -369,7 +369,7 @@ func TestHookTrustNoHooksShortCircuitsYAMLApprovalAndGrants(t *testing.T) {
 }
 
 func TestHookTrustInvalidGrantCannotExecuteReviewedHook(t *testing.T) {
-	for _, grant := range []string{"BV_HOOK_TEST_SECRET=value", "*", ""} {
+	for _, grant := range []string{"AGLV_HOOK_TEST_SECRET=value", "*", ""} {
 		t.Run(grant, func(t *testing.T) {
 			dir := hookProject(t)
 			writeHookFixture(t, dir, "hooks:\n  pre-export:\n    - command: 'echo unexpected > invalid-grant-marker'\n")
@@ -389,7 +389,7 @@ func TestHookTrustModifierFlagsRequireHookCapableExport(t *testing.T) {
 	dir := hookProject(t)
 	for _, args := range [][]string{
 		{"--robot-triage", "--trust-hooks", "sha256:" + strings.Repeat("a", 64)},
-		{"--robot-triage", "--hook-env", "BV_HOOK_TEST_SECRET"},
+		{"--robot-triage", "--hook-env", "AGLV_HOOK_TEST_SECRET"},
 	} {
 		stdout, stderr, err := runHookBV(t, dir, args...)
 		if err == nil {

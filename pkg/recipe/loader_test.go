@@ -10,8 +10,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Dicklesworthstone/beads_viewer/pkg/model"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/recipe"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/model"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/recipe"
 	"gopkg.in/yaml.v3"
 )
 
@@ -867,57 +867,57 @@ func TestDefaultUserRecipesPathAndNoSavedConfigIsolation(t *testing.T) {
 	writeFile(t, wantXDGPath, "recipes:\n  xdg-user:\n    description: from-xdg\n")
 	writeFile(t, filepath.Join(projectDir, ".bv", "recipes.yaml"), "recipes:\n  proj-recipe:\n    description: from-project\n")
 
-	// 1. BV_NO_SAVED_CONFIG unset/empty: default NewLoader loads XDG user config (taking precedence over ~/.config).
-	t.Setenv("BV_NO_SAVED_CONFIG", "")
+	// 1. AGLV_NO_SAVED_CONFIG unset/empty: default NewLoader loads XDG user config (taking precedence over ~/.config).
+	t.Setenv("AGLV_NO_SAVED_CONFIG", "")
 	lAllowed := recipe.NewLoader(recipe.WithProjectDir(projectDir))
 	if err := lAllowed.Load(); err != nil {
 		t.Fatalf("Load (saved config allowed): %v", err)
 	}
 	if lAllowed.Get("xdg-user") == nil || lAllowed.Source("xdg-user") != recipe.SourceUser {
-		t.Fatalf("expected xdg-user loaded from XDG_CONFIG_HOME when BV_NO_SAVED_CONFIG is empty")
+		t.Fatalf("expected xdg-user loaded from XDG_CONFIG_HOME when AGLV_NO_SAVED_CONFIG is empty")
 	}
 	if lAllowed.Get("home-only") != nil {
 		t.Fatalf("expected XDG_CONFIG_HOME to shadow HOME/.config/bv/recipes.yaml")
 	}
 
-	// 2. Any non-empty BV_NO_SAVED_CONFIG disables default user config both at NewLoader() and if toggled before Load().
+	// 2. Any non-empty AGLV_NO_SAVED_CONFIG disables default user config both at NewLoader() and if toggled before Load().
 	for _, nonEmpty := range []string{"1", "true", "YES", "on", "anything", "0", "false"} {
 		t.Run("isolated_"+nonEmpty, func(t *testing.T) {
-			t.Setenv("BV_NO_SAVED_CONFIG", nonEmpty)
+			t.Setenv("AGLV_NO_SAVED_CONFIG", nonEmpty)
 			l := recipe.NewLoader(recipe.WithProjectDir(projectDir))
 			if err := l.Load(); err != nil {
 				t.Fatalf("Load: %v", err)
 			}
 			if l.Get("xdg-user") != nil || l.Get("home-only") != nil {
-				t.Fatalf("BV_NO_SAVED_CONFIG=%q leaked user recipe into default loader", nonEmpty)
+				t.Fatalf("AGLV_NO_SAVED_CONFIG=%q leaked user recipe into default loader", nonEmpty)
 			}
 			if l.Get("proj-recipe") == nil || l.Get("default") == nil {
-				t.Fatalf("BV_NO_SAVED_CONFIG=%q suppressed project or builtin recipes", nonEmpty)
+				t.Fatalf("AGLV_NO_SAVED_CONFIG=%q suppressed project or builtin recipes", nonEmpty)
 			}
 		})
 	}
 
-	// Also verify Load()-time check when loader was constructed before BV_NO_SAVED_CONFIG was enabled.
-	t.Setenv("BV_NO_SAVED_CONFIG", "")
+	// Also verify Load()-time check when loader was constructed before AGLV_NO_SAVED_CONFIG was enabled.
+	t.Setenv("AGLV_NO_SAVED_CONFIG", "")
 	lConstructedFirst := recipe.NewLoader(recipe.WithProjectDir(projectDir))
-	t.Setenv("BV_NO_SAVED_CONFIG", "anything")
+	t.Setenv("AGLV_NO_SAVED_CONFIG", "anything")
 	if err := lConstructedFirst.Load(); err != nil {
-		t.Fatalf("Load after setting BV_NO_SAVED_CONFIG=anything: %v", err)
+		t.Fatalf("Load after setting AGLV_NO_SAVED_CONFIG=anything: %v", err)
 	}
 	if lConstructedFirst.Get("xdg-user") != nil {
-		t.Fatal("Load() failed to enforce non-empty BV_NO_SAVED_CONFIG when constructed earlier")
+		t.Fatal("Load() failed to enforce non-empty AGLV_NO_SAVED_CONFIG when constructed earlier")
 	}
 
-	// 3. Explicit WithUserPath(...) must still be honored even when BV_NO_SAVED_CONFIG is non-empty.
+	// 3. Explicit WithUserPath(...) must still be honored even when AGLV_NO_SAVED_CONFIG is non-empty.
 	explicitPath := filepath.Join(t.TempDir(), "explicit-user.yaml")
 	writeFile(t, explicitPath, "recipes:\n  explicit-user:\n    description: explicit\n")
-	t.Setenv("BV_NO_SAVED_CONFIG", "anything")
+	t.Setenv("AGLV_NO_SAVED_CONFIG", "anything")
 	lExplicit := recipe.NewLoader(recipe.WithUserPath(explicitPath), recipe.WithProjectDir(projectDir))
 	if err := lExplicit.Load(); err != nil {
 		t.Fatalf("Load (explicit user path): %v", err)
 	}
 	if lExplicit.Get("explicit-user") == nil || lExplicit.Source("explicit-user") != recipe.SourceUser {
-		t.Fatal("explicit WithUserPath must still load when BV_NO_SAVED_CONFIG is non-empty")
+		t.Fatal("explicit WithUserPath must still load when AGLV_NO_SAVED_CONFIG is non-empty")
 	}
 }
 
@@ -926,7 +926,7 @@ func TestLoadEmbedded_IgnoresHostAndProjectRecipes(t *testing.T) {
 	xdgDir := filepath.Join(tmpHome, "xdg")
 	t.Setenv("HOME", tmpHome)
 	t.Setenv("XDG_CONFIG_HOME", xdgDir)
-	t.Setenv("BV_NO_SAVED_CONFIG", "")
+	t.Setenv("AGLV_NO_SAVED_CONFIG", "")
 
 	writeFile(t, filepath.Join(xdgDir, "bv", "recipes.yaml"), "recipes:\n  actionable: null\n  xdg-user:\n    description: from xdg\n")
 	projDir := t.TempDir()

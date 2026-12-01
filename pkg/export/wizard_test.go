@@ -216,7 +216,7 @@ func TestSaveAndLoadWizardConfig(t *testing.T) {
 	tmpDir := t.TempDir()
 	t.Setenv("HOME", tmpDir)
 	t.Setenv("XDG_CONFIG_HOME", "")
-	t.Setenv("BV_NO_SAVED_CONFIG", "")
+	t.Setenv("AGLV_NO_SAVED_CONFIG", "")
 
 	loaded, err := LoadWizardConfig()
 	if err != nil {
@@ -271,7 +271,7 @@ func TestSaveWizardConfigCleansTempOnReplaceFailure(t *testing.T) {
 	tmpDir := t.TempDir()
 	t.Setenv("HOME", tmpDir)
 	t.Setenv("XDG_CONFIG_HOME", "")
-	t.Setenv("BV_NO_SAVED_CONFIG", "")
+	t.Setenv("AGLV_NO_SAVED_CONFIG", "")
 
 	configPath := WizardConfigPath()
 	if configPath == "" {
@@ -299,7 +299,7 @@ func TestLoadWizardConfig_InvalidJSON(t *testing.T) {
 	tmpDir := t.TempDir()
 	t.Setenv("HOME", tmpDir)
 	t.Setenv("XDG_CONFIG_HOME", "")
-	t.Setenv("BV_NO_SAVED_CONFIG", "")
+	t.Setenv("AGLV_NO_SAVED_CONFIG", "")
 
 	configPath := WizardConfigPath()
 	if configPath == "" {
@@ -480,7 +480,7 @@ func TestWizard_IsolatesSavedConfigByRepo(t *testing.T) {
 	homeDir := t.TempDir()
 	t.Setenv("HOME", homeDir)
 	t.Setenv("XDG_CONFIG_HOME", "")
-	t.Setenv("BV_NO_SAVED_CONFIG", "")
+	t.Setenv("AGLV_NO_SAVED_CONFIG", "")
 
 	parentDir := t.TempDir()
 	repoABeads := filepath.Join(parentDir, "repo-a", ".beads")
@@ -553,28 +553,28 @@ func TestWizardConfig_XDGAndNoSavedConfig(t *testing.T) {
 	xdgDir := filepath.Join(t.TempDir(), "custom-xdg")
 	t.Setenv("HOME", homeDir)
 	t.Setenv("XDG_CONFIG_HOME", xdgDir)
-	t.Setenv("BV_NO_SAVED_CONFIG", "")
+	t.Setenv("AGLV_NO_SAVED_CONFIG", "")
 
 	wantPath := filepath.Join(xdgDir, "bv", "pages-wizard.json")
 	if got := WizardConfigPath(); got != wantPath {
 		t.Fatalf("WizardConfigPath() with XDG_CONFIG_HOME = %q, want %q", got, wantPath)
 	}
 
-	// When BV_NO_SAVED_CONFIG is set, SaveWizardConfig must not write to disk.
-	t.Setenv("BV_NO_SAVED_CONFIG", "1")
+	// When AGLV_NO_SAVED_CONFIG is set, SaveWizardConfig must not write to disk.
+	t.Setenv("AGLV_NO_SAVED_CONFIG", "1")
 	if err := SaveWizardConfig(&WizardConfig{
 		Title:        "Should Not Persist",
 		DeployTarget: "local",
 	}); err != nil {
-		t.Fatalf("SaveWizardConfig under BV_NO_SAVED_CONFIG=1 failed: %v", err)
+		t.Fatalf("SaveWizardConfig under AGLV_NO_SAVED_CONFIG=1 failed: %v", err)
 	}
 	if _, err := os.Stat(wantPath); !os.IsNotExist(err) {
-		t.Fatalf("expected no config file written when BV_NO_SAVED_CONFIG=1, stat err=%v", err)
+		t.Fatalf("expected no config file written when AGLV_NO_SAVED_CONFIG=1, stat err=%v", err)
 	}
 
-	// Write a real config when BV_NO_SAVED_CONFIG is cleared, then verify LoadWizardConfig
-	// and LoadWizardConfigForRepo both return nil without reading when BV_NO_SAVED_CONFIG=1.
-	t.Setenv("BV_NO_SAVED_CONFIG", "")
+	// Write a real config when AGLV_NO_SAVED_CONFIG is cleared, then verify LoadWizardConfig
+	// and LoadWizardConfigForRepo both return nil without reading when AGLV_NO_SAVED_CONFIG=1.
+	t.Setenv("AGLV_NO_SAVED_CONFIG", "")
 	repoBeads := filepath.Join(t.TempDir(), "xdg-repo", ".beads")
 	if err := os.MkdirAll(repoBeads, 0o755); err != nil {
 		t.Fatalf("MkdirAll: %v", err)
@@ -590,12 +590,12 @@ func TestWizardConfig_XDGAndNoSavedConfig(t *testing.T) {
 		t.Fatalf("expected XDG config file at %q: %v", wantPath, err)
 	}
 
-	t.Setenv("BV_NO_SAVED_CONFIG", "1")
+	t.Setenv("AGLV_NO_SAVED_CONFIG", "1")
 	if cfg, err := LoadWizardConfig(); err != nil || cfg != nil {
-		t.Fatalf("LoadWizardConfig under BV_NO_SAVED_CONFIG=1 = (%+v, %v), want (nil, nil)", cfg, err)
+		t.Fatalf("LoadWizardConfig under AGLV_NO_SAVED_CONFIG=1 = (%+v, %v), want (nil, nil)", cfg, err)
 	}
 	if cfg, err := LoadWizardConfigForRepo(repoBeads); err != nil || cfg != nil {
-		t.Fatalf("LoadWizardConfigForRepo under BV_NO_SAVED_CONFIG=1 = (%+v, %v), want (nil, nil)", cfg, err)
+		t.Fatalf("LoadWizardConfigForRepo under AGLV_NO_SAVED_CONFIG=1 = (%+v, %v), want (nil, nil)", cfg, err)
 	}
 }
 
@@ -603,7 +603,7 @@ func TestWizard_MultiRepoSavedConfigPreservation(t *testing.T) {
 	t.Setenv("TERM", "dumb")
 	t.Setenv("HOME", t.TempDir())
 	t.Setenv("XDG_CONFIG_HOME", filepath.Join(t.TempDir(), "xdg"))
-	t.Setenv("BV_NO_SAVED_CONFIG", "")
+	t.Setenv("AGLV_NO_SAVED_CONFIG", "")
 
 	parentDir := t.TempDir()
 	repoABeads := filepath.Join(parentDir, "repo-alpha", ".beads")

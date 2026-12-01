@@ -11,9 +11,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Dicklesworthstone/beads_viewer/pkg/loader"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/metrics"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/model"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/loader"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/metrics"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/model"
 )
 
 // =============================================================================
@@ -35,7 +35,7 @@ func TestIssueOriginsRejectUnknownTrackerBackend(t *testing.T) {
 	loader.AttachIssueOrigins(issues, filepath.Join(dir, "issues.jsonl"), true)
 	actions := issues[0].Actions(true)
 	if actions.Show != nil || actions.Claim != nil || !strings.Contains(actions.UnavailableReason, "unsupported tracker backend") {
-		t.Fatalf("unknown backend borrowed br authority: %+v", actions)
+		t.Fatalf("unknown backend borrowed agl authority: %+v", actions)
 	}
 }
 
@@ -152,7 +152,7 @@ func TestFindJSONLPath_PrefersIssuesJSONL(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Unexpected error: %v", err)
 	}
-	// Current br workspaces export issues.jsonl; beads.jsonl remains a legacy fallback.
+	// Current agl workspaces export issues.jsonl; beads.jsonl remains a legacy fallback.
 	if filepath.Base(path) != "issues.jsonl" {
 		t.Errorf("Expected issues.jsonl to be preferred, got: %s", path)
 	}
@@ -336,7 +336,7 @@ func TestIsBDWorkspace_RegularBR(t *testing.T) {
 	}
 
 	if loader.IsBDWorkspace(beadsDir) {
-		t.Fatal("IsBDWorkspace() = true for regular br workspace, want false")
+		t.Fatal("IsBDWorkspace() = true for regular agl workspace, want false")
 	}
 }
 
@@ -435,7 +435,7 @@ func TestPrepareBeadsDirForReadRejectsFailedBDReplacement(t *testing.T) {
 		{"malformed success", "printf '%s\\n' '{invalid' > \"$3\"\n"},
 		{"missing output success", "exit 0\n"},
 		{"directory success", "mkdir \"$3\"\n"},
-		{"symlink success", "ln -s \"$BV_TEST_EXPORT_LINK_TARGET\" \"$3\"\n"},
+		{"symlink success", "ln -s \"$AGLV_TEST_EXPORT_LINK_TARGET\" \"$3\"\n"},
 		{"non-issue only success", "printf '%s\\n' '{\"_type\":\"memory\",\"id\":\"memory-1\"}' > \"$3\"\n"},
 	} {
 		for _, haveSnapshot := range []bool{true, false} {
@@ -455,7 +455,7 @@ func TestPrepareBeadsDirForReadRejectsFailedBDReplacement(t *testing.T) {
 				if err := os.WriteFile(linkTarget, []byte(original), 0o600); err != nil {
 					t.Fatal(err)
 				}
-				t.Setenv("BV_TEST_EXPORT_LINK_TARGET", linkTarget)
+				t.Setenv("AGLV_TEST_EXPORT_LINK_TARGET", linkTarget)
 				binDir := filepath.Join(root, "bin")
 				if err := os.Mkdir(binDir, 0o700); err != nil {
 					t.Fatal(err)
@@ -532,10 +532,10 @@ func TestPrepareBeadsDirForReadPublishesValidBDExport(t *testing.T) {
 			}
 			script := `#!/bin/sh
 [ "$#" = 3 ] && [ "$1" = export ] && [ "$2" = -o ] || exit 97
-[ "$BEADS_DIR" = "$BV_TEST_EXPECTED_BEADS" ] || exit 96
-[ "$PWD" = "$BV_TEST_EXPECTED_ROOT" ] || exit 95
+[ "$BEADS_DIR" = "$AGLV_TEST_EXPECTED_BEADS" ] || exit 96
+[ "$PWD" = "$AGLV_TEST_EXPECTED_ROOT" ] || exit 95
 [ "${BEADS_DB+x}" != x ] || exit 94
-cat "$BV_TEST_EXPORT_PAYLOAD" > "$3"
+cat "$AGLV_TEST_EXPORT_PAYLOAD" > "$3"
 `
 			if err := os.WriteFile(filepath.Join(binDir, "bd"), []byte(script), 0o700); err != nil {
 				t.Fatal(err)
@@ -545,9 +545,9 @@ cat "$BV_TEST_EXPORT_PAYLOAD" > "$3"
 				expectedRoot = resolved
 			}
 			t.Setenv("PATH", binDir+string(os.PathListSeparator)+os.Getenv("PATH"))
-			t.Setenv("BV_TEST_EXPECTED_BEADS", beadsDir)
-			t.Setenv("BV_TEST_EXPECTED_ROOT", expectedRoot)
-			t.Setenv("BV_TEST_EXPORT_PAYLOAD", payloadPath)
+			t.Setenv("AGLV_TEST_EXPECTED_BEADS", beadsDir)
+			t.Setenv("AGLV_TEST_EXPECTED_ROOT", expectedRoot)
+			t.Setenv("AGLV_TEST_EXPORT_PAYLOAD", payloadPath)
 			t.Setenv("BEADS_DIR", filepath.Join(root, "wrong-beads"))
 			t.Setenv("BEADS_DB", filepath.Join(root, "wrong-database"))
 			var warnings []string
@@ -586,7 +586,7 @@ func TestPrepareWorkspaceForRead_RegularBRFallsThrough(t *testing.T) {
 		t.Fatalf("PrepareWorkspaceForRead() error = %v", err)
 	}
 	if filepath.Base(jsonlPath) != "beads.jsonl" {
-		t.Fatalf("expected beads.jsonl for regular br workspace, got %s", filepath.Base(jsonlPath))
+		t.Fatalf("expected beads.jsonl for regular agl workspace, got %s", filepath.Base(jsonlPath))
 	}
 }
 
@@ -2349,7 +2349,7 @@ func TestResolveProjectRootAndProjectRootFromBeadsDir(t *testing.T) {
 func TestMaxJSONLLineSizeBytes_UniversalEffectiveMaxCapacity(t *testing.T) {
 	dir := t.TempDir()
 
-	// 1.5 MiB line: rejected at BV_MAX_LINE_SIZE_MB=1, accepted at default (10 MiB).
+	// 1.5 MiB line: rejected at AGLV_MAX_LINE_SIZE_MB=1, accepted at default (10 MiB).
 	mediumPath := filepath.Join(dir, "medium.jsonl")
 	mediumDesc := strings.Repeat("m", 1500*1024)
 	mediumLine := fmt.Sprintf(`{"id":"MED-1","title":"Medium","description":%q,"status":"open","priority":1,"issue_type":"task"}`+"\n", mediumDesc)
@@ -2370,11 +2370,11 @@ func TestMaxJSONLLineSizeBytes_UniversalEffectiveMaxCapacity(t *testing.T) {
 		t.Fatalf("LoadIssuesFromFileWithOptions under 1MB cap returned unexpected error: %v", err)
 	}
 	if len(issues1) != 0 || stats1.Errors != 1 {
-		t.Fatalf("expected 1.5 MiB line to be dropped under BV_MAX_LINE_SIZE_MB=1: len=%d stats=%+v", len(issues1), stats1)
+		t.Fatalf("expected 1.5 MiB line to be dropped under AGLV_MAX_LINE_SIZE_MB=1: len=%d stats=%+v", len(issues1), stats1)
 	}
 
 	// 11 MiB line: exceeds DefaultMaxBufferSize (10 MiB), so BufferSize == 0 MUST
-	// consult BV_MAX_LINE_SIZE_MB=16 to succeed.
+	// consult AGLV_MAX_LINE_SIZE_MB=16 to succeed.
 	largePath := filepath.Join(dir, "large11mb.jsonl")
 	largeDesc := strings.Repeat("L", 11*1024*1024)
 	largeLine := fmt.Sprintf(`{"id":"LARGE-11MB","title":"Eleven MB","description":%q,"status":"open","priority":1,"issue_type":"task"}`+"\n", largeDesc)
@@ -2405,10 +2405,10 @@ func TestMaxJSONLLineSizeBytes_UniversalEffectiveMaxCapacity(t *testing.T) {
 		WarningHandler: func(string) {},
 	})
 	if err != nil {
-		t.Fatalf("LoadIssuesFromFileWithOptions under BV_MAX_LINE_SIZE_MB=16 failed: %v", err)
+		t.Fatalf("LoadIssuesFromFileWithOptions under AGLV_MAX_LINE_SIZE_MB=16 failed: %v", err)
 	}
 	if len(issues16) != 1 || issues16[0].ID != "LARGE-11MB" || stats16.Errors != 0 {
-		t.Fatalf("expected 11 MiB line to load cleanly under BV_MAX_LINE_SIZE_MB=16: len=%d stats=%+v", len(issues16), stats16)
+		t.Fatalf("expected 11 MiB line to load cleanly under AGLV_MAX_LINE_SIZE_MB=16: len=%d stats=%+v", len(issues16), stats16)
 	}
 }
 

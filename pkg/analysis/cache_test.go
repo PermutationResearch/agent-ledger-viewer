@@ -13,9 +13,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Dicklesworthstone/beads_viewer/pkg/analysis"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/loader"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/model"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/analysis"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/loader"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/model"
 )
 
 func TestComputeIssueFingerprintFrozenEncoding(t *testing.T) {
@@ -316,7 +316,7 @@ func TestCache_GetSet(t *testing.T) {
 }
 
 func TestCacheRejectsCanceledPhase2AndAllowsLiveRetry(t *testing.T) {
-	t.Setenv("BV_ROBOT", "0")
+	t.Setenv("AGLV_ROBOT", "0")
 
 	cache := analysis.NewCache(5 * time.Minute)
 	issues := []model.Issue{
@@ -827,9 +827,9 @@ func TestGlobalCache(t *testing.T) {
 }
 
 func TestRobotDiskCache_WritesAndHits(t *testing.T) {
-	t.Setenv("BV_ROBOT", "1")
+	t.Setenv("AGLV_ROBOT", "1")
 	cacheDir := t.TempDir()
-	t.Setenv("BV_CACHE_DIR", cacheDir)
+	t.Setenv("AGLV_CACHE_DIR", cacheDir)
 
 	issues := []model.Issue{
 		{ID: "A", Status: model.StatusOpen},
@@ -889,9 +889,9 @@ func TestRobotDiskCache_WritesAndHits(t *testing.T) {
 }
 
 func TestRobotDiskCache_BeadsDBDirectoryUsesChildModTime(t *testing.T) {
-	t.Setenv("BV_ROBOT", "1")
+	t.Setenv("AGLV_ROBOT", "1")
 	cacheDir := t.TempDir()
-	t.Setenv("BV_CACHE_DIR", cacheDir)
+	t.Setenv("AGLV_CACHE_DIR", cacheDir)
 
 	tmpDir := t.TempDir()
 	beadsDir := filepath.Join(tmpDir, ".beads")
@@ -993,9 +993,9 @@ func TestRobotDiskCache_BeadsDBDirectoryUsesChildModTime(t *testing.T) {
 }
 
 func TestRobotDiskCache_ExpiredEntryRecomputes(t *testing.T) {
-	t.Setenv("BV_ROBOT", "1")
+	t.Setenv("AGLV_ROBOT", "1")
 	cacheDir := t.TempDir()
-	t.Setenv("BV_CACHE_DIR", cacheDir)
+	t.Setenv("AGLV_CACHE_DIR", cacheDir)
 
 	issues := []model.Issue{
 		{ID: "A", Status: model.StatusOpen},
@@ -1073,9 +1073,9 @@ func TestRobotDiskCache_ExpiredEntryRecomputes(t *testing.T) {
 }
 
 func TestRobotDiskCache_EvictsToMaxEntries(t *testing.T) {
-	t.Setenv("BV_ROBOT", "1")
+	t.Setenv("AGLV_ROBOT", "1")
 	cacheDir := t.TempDir()
-	t.Setenv("BV_CACHE_DIR", cacheDir)
+	t.Setenv("AGLV_CACHE_DIR", cacheDir)
 
 	config := analysis.ConfigForSize(1, 0)
 	for i := 0; i < 11; i++ {
@@ -1107,9 +1107,9 @@ func TestRobotDiskCache_EvictsToMaxEntries(t *testing.T) {
 // entry read, JSON decode, and GraphStats reconstruction rather than rebuilding
 // and hashing the 4,000-issue analyzer on every iteration.
 func BenchmarkRobotDiskCache_ReadHit(b *testing.B) {
-	b.Setenv("BV_ROBOT", "1")
+	b.Setenv("AGLV_ROBOT", "1")
 	cacheDir := b.TempDir()
-	b.Setenv("BV_CACHE_DIR", cacheDir)
+	b.Setenv("AGLV_CACHE_DIR", cacheDir)
 
 	// A large dependency graph so the cached GraphStats payload (PageRank,
 	// betweenness, etc. maps) is hundreds of KB, like a large real cache entry.
@@ -1218,10 +1218,10 @@ func TestComputeDataHashAndFingerprint_FiveNewIssueFields(t *testing.T) {
 }
 
 func TestRobotDiskCache_IgnoresNonIssueSidecarsAndFollowsRedirectedBeadsDir(t *testing.T) {
-	t.Setenv("BV_ROBOT", "1")
-	t.Setenv("BV_NO_CACHE", "")
+	t.Setenv("AGLV_ROBOT", "1")
+	t.Setenv("AGLV_NO_CACHE", "")
 	cacheDir := t.TempDir()
-	t.Setenv("BV_CACHE_DIR", cacheDir)
+	t.Setenv("AGLV_CACHE_DIR", cacheDir)
 	t.Setenv("BEADS_DB", "")
 	t.Setenv("BEADS_DIR", "")
 
@@ -1388,10 +1388,10 @@ func TestRobotDiskCache_IgnoresNonIssueSidecarsAndFollowsRedirectedBeadsDir(t *t
 }
 
 func TestRobotDiskCache_SymlinkedDBWALEmbeddedDoltAndMetadataTargets(t *testing.T) {
-	t.Setenv("BV_ROBOT", "1")
-	t.Setenv("BV_NO_CACHE", "")
+	t.Setenv("AGLV_ROBOT", "1")
+	t.Setenv("AGLV_NO_CACHE", "")
 	cacheDir := t.TempDir()
-	t.Setenv("BV_CACHE_DIR", cacheDir)
+	t.Setenv("AGLV_CACHE_DIR", cacheDir)
 	t.Setenv("BEADS_DIR", "")
 
 	base := time.Now().Add(-4 * time.Hour).UTC().Truncate(time.Second)
@@ -1583,10 +1583,10 @@ func TestRobotDiskCache_SymlinkedDBWALEmbeddedDoltAndMetadataTargets(t *testing.
 }
 
 func TestRobotDiskCache_MetadataDotDirectoryAndDoltNoms600TableFiles(t *testing.T) {
-	t.Setenv("BV_ROBOT", "1")
-	t.Setenv("BV_NO_CACHE", "")
+	t.Setenv("AGLV_ROBOT", "1")
+	t.Setenv("AGLV_NO_CACHE", "")
 	cacheDir := t.TempDir()
-	t.Setenv("BV_CACHE_DIR", cacheDir)
+	t.Setenv("AGLV_CACHE_DIR", cacheDir)
 	t.Setenv("BEADS_DIR", "")
 
 	base := time.Now().Add(-4 * time.Hour).UTC().Truncate(time.Second)
@@ -1819,10 +1819,10 @@ func TestRobotDiskCache_MetadataDotDirectoryAndDoltNoms600TableFiles(t *testing.
 }
 
 func TestWave22_RobotDiskCacheApproximateBetweennessHitsAndActiveDAGAccessors(t *testing.T) {
-	t.Setenv("BV_ROBOT", "1")
-	t.Setenv("BV_NO_CACHE", "")
+	t.Setenv("AGLV_ROBOT", "1")
+	t.Setenv("AGLV_NO_CACHE", "")
 	cacheDir := t.TempDir()
-	t.Setenv("BV_CACHE_DIR", cacheDir)
+	t.Setenv("AGLV_CACHE_DIR", cacheDir)
 
 	// 60-node chain with TriageConfig() triggers approximate betweenness (>50 nodes).
 	// Previously, mutating stats.Config.BetweennessIsApproximate in Phase 2 caused
@@ -1898,9 +1898,9 @@ func TestWave22_RobotDiskCacheApproximateBetweennessHitsAndActiveDAGAccessors(t 
 }
 
 func TestWave22_Pass2SmallTriageExactFallbackAndAllClosedActiveDAGCacheHit(t *testing.T) {
-	t.Setenv("BV_ROBOT", "1")
-	t.Setenv("BV_NO_CACHE", "")
-	t.Setenv("BV_CACHE_DIR", t.TempDir())
+	t.Setenv("AGLV_ROBOT", "1")
+	t.Setenv("AGLV_NO_CACHE", "")
+	t.Setenv("AGLV_CACHE_DIR", t.TempDir())
 
 	// 1. <=50-node TriageConfig graph falls back to exact Brandes (BetweennessIsApproximate=false)
 	//    on BOTH cold run and warm disk-cache hit.

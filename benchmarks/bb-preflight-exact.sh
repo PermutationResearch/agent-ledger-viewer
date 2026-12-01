@@ -14,31 +14,31 @@ export GOMAXPROCS=8
 test "$(go env GOVERSION)" = go1.26.8
 go version
 
-mkdir -p /data/projects/beads_viewer/benchmarks/bb-exact-preflight-20260918
-mkdir -p /data/projects/beads_viewer/benchmarks/bb-exact-preflight-20260918/cli-exact
+mkdir -p /data/projects/agent-ledger-viewer/benchmarks/bb-exact-preflight-20260918
+mkdir -p /data/projects/agent-ledger-viewer/benchmarks/bb-exact-preflight-20260918/cli-exact
 
-cd /data/projects/beads_viewer
-go build -o /data/projects/beads_viewer/benchmarks/bb-exact-preflight-20260918/current-bv ./cmd/bv
-go test -c -o /data/projects/beads_viewer/benchmarks/bb-exact-preflight-20260918/current-e2e.test ./tests/e2e
+cd /data/projects/agent-ledger-viewer
+go build -o /data/projects/agent-ledger-viewer/benchmarks/bb-exact-preflight-20260918/current-bv ./cmd/aglv
+go test -c -o /data/projects/agent-ledger-viewer/benchmarks/bb-exact-preflight-20260918/current-e2e.test ./tests/e2e
 
 sha256sum \
-  /data/projects/beads_viewer/benchmarks/bb-exact-preflight-20260918/current-bv \
-  /data/projects/beads_viewer/benchmarks/bb-exact-preflight-20260918/current-e2e.test \
-  /data/projects/beads_viewer/benchmarks/bb-baseline-20260918/comparator-bv \
-  > /data/projects/beads_viewer/benchmarks/bb-exact-preflight-20260918/sha256.txt
-cat /data/projects/beads_viewer/benchmarks/bb-exact-preflight-20260918/sha256.txt
+  /data/projects/agent-ledger-viewer/benchmarks/bb-exact-preflight-20260918/current-bv \
+  /data/projects/agent-ledger-viewer/benchmarks/bb-exact-preflight-20260918/current-e2e.test \
+  /data/projects/agent-ledger-viewer/benchmarks/bb-baseline-20260918/comparator-bv \
+  > /data/projects/agent-ledger-viewer/benchmarks/bb-exact-preflight-20260918/sha256.txt
+cat /data/projects/agent-ledger-viewer/benchmarks/bb-exact-preflight-20260918/sha256.txt
 
-cd /data/projects/beads_viewer/tests/e2e
+cd /data/projects/agent-ledger-viewer/tests/e2e
 set +e
-BV_PERF_DIR=/data/projects/beads_viewer/benchmarks/bb-exact-preflight-20260918/cli-exact \
-BV_PERF_BASELINE_BINARY=/data/projects/beads_viewer/benchmarks/bb-baseline-20260918/comparator-bv \
-BV_PERF_CURRENT_BINARY=/data/projects/beads_viewer/benchmarks/bb-exact-preflight-20260918/current-bv \
-  /data/projects/beads_viewer/benchmarks/bb-exact-preflight-20260918/current-e2e.test \
+AGLV_PERF_DIR=/data/projects/agent-ledger-viewer/benchmarks/bb-exact-preflight-20260918/cli-exact \
+AGLV_PERF_BASELINE_BINARY=/data/projects/agent-ledger-viewer/benchmarks/bb-baseline-20260918/comparator-bv \
+AGLV_PERF_CURRENT_BINARY=/data/projects/agent-ledger-viewer/benchmarks/bb-exact-preflight-20260918/current-bv \
+  /data/projects/agent-ledger-viewer/benchmarks/bb-exact-preflight-20260918/current-e2e.test \
   -test.run '^TestPerformanceCLIExactCohorts$' -test.timeout 30m -test.v \
-  > /data/projects/beads_viewer/benchmarks/bb-exact-preflight-20260918/cli-exact/run.log 2>&1
+  > /data/projects/agent-ledger-viewer/benchmarks/bb-exact-preflight-20260918/cli-exact/run.log 2>&1
 rc=$?
 set -e
 echo "EXACT_RC=${rc}"
-grep -cE '^=== RUN   TestPerformanceCLIExactCohorts/' /data/projects/beads_viewer/benchmarks/bb-exact-preflight-20260918/cli-exact/run.log || true
-tail -20 /data/projects/beads_viewer/benchmarks/bb-exact-preflight-20260918/cli-exact/run.log
+grep -cE '^=== RUN   TestPerformanceCLIExactCohorts/' /data/projects/agent-ledger-viewer/benchmarks/bb-exact-preflight-20260918/cli-exact/run.log || true
+tail -20 /data/projects/agent-ledger-viewer/benchmarks/bb-exact-preflight-20260918/cli-exact/run.log
 exit "${rc}"

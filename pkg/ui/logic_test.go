@@ -17,17 +17,17 @@ import (
 	"github.com/charmbracelet/lipgloss"
 	"github.com/charmbracelet/x/ansi"
 
-	"github.com/Dicklesworthstone/beads_viewer/pkg/agents"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/analysis"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/baseline"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/cass"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/correlation"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/drift"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/instance"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/loader"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/model"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/recipe"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/search"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/agents"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/analysis"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/baseline"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/cass"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/correlation"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/drift"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/instance"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/loader"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/model"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/recipe"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/search"
 )
 
 // White-box testing of UI model logic
@@ -87,7 +87,7 @@ func TestFlowMatrixParentRefreshAndDetails(t *testing.T) {
 }
 
 func TestFlowMatrixFileReloadWhileInspectingEndpoint(t *testing.T) {
-	t.Setenv("BV_BACKGROUND_MODE", "0")
+	t.Setenv("AGLV_BACKGROUND_MODE", "0")
 	dir := t.TempDir()
 	t.Chdir(dir)
 	path := filepath.Join(dir, "issues.jsonl")
@@ -753,11 +753,11 @@ func TestFormatTimeRel(t *testing.T) {
 }
 
 // TestModel_InitSkipsUpdateCheckWhenDisabled proves the startup release check
-// honours the updater preference (#197): with BV_NO_UPDATE_CHECK set, Init
+// honours the updater preference (#197): with AGLV_NO_UPDATE_CHECK set, Init
 // schedules exactly one command fewer than with the default preferences.
 func TestModel_InitSkipsUpdateCheckWhenDisabled(t *testing.T) {
 	t.Setenv("XDG_CONFIG_HOME", t.TempDir()) // no saved config: defaults apply
-	t.Setenv("BV_NO_SAVED_CONFIG", "")
+	t.Setenv("AGLV_NO_SAVED_CONFIG", "")
 
 	issues := []model.Issue{{ID: "A", Title: "Issue A", Status: model.StatusOpen, Priority: 1, IssueType: model.TypeTask}}
 	initCmdCount := func() int {
@@ -776,9 +776,9 @@ func TestModel_InitSkipsUpdateCheckWhenDisabled(t *testing.T) {
 		return 1
 	}
 
-	t.Setenv("BV_NO_UPDATE_CHECK", "")
+	t.Setenv("AGLV_NO_UPDATE_CHECK", "")
 	enabled := initCmdCount()
-	t.Setenv("BV_NO_UPDATE_CHECK", "1")
+	t.Setenv("AGLV_NO_UPDATE_CHECK", "1")
 	disabled := initCmdCount()
 
 	if enabled != disabled+1 {
@@ -2143,7 +2143,7 @@ func TestRound1AuditRegressions(t *testing.T) {
 	})
 
 	// 4. FlowMatrix detail modal ('O' resolves flowDetailID instead of viewport swallowing),
-	// explicit non-issue view 'O' errors, BV_TEST_MODE unset-$EDITOR guard, and helpScroll dynamic clamp.
+	// explicit non-issue view 'O' errors, AGLV_TEST_MODE unset-$EDITOR guard, and helpScroll dynamic clamp.
 	t.Run("FlowDetailEditorNonIssueViewsTestModeGuardAndHelpClamp", func(t *testing.T) {
 		trackedIssue, beadsFile, _ := installEditorTracker(t, "br")
 		trackedIssue.Labels = []string{"frontend"}
@@ -2173,7 +2173,7 @@ func TestRound1AuditRegressions(t *testing.T) {
 		t.Setenv("PATH", guiBinDir+string(os.PathListSeparator)+os.Getenv("PATH"))
 		t.Setenv("EDITOR", "")
 		t.Setenv("VISUAL", "")
-		t.Setenv("BV_TEST_MODE", "1")
+		t.Setenv("AGLV_TEST_MODE", "1")
 
 		m := NewModel(copyIssues(issues), nil, beadsFile)
 		t.Cleanup(m.Stop)
@@ -2197,18 +2197,18 @@ func TestRound1AuditRegressions(t *testing.T) {
 		}
 
 		// Pressing 'O' while flowDetailID != "" must invoke openInEditor (not viewport.Update),
-		// AND under BV_TEST_MODE=1 with unset EDITOR/VISUAL must NOT execute xdg-open/code on PATH!
+		// AND under AGLV_TEST_MODE=1 with unset EDITOR/VISUAL must NOT execute xdg-open/code on PATH!
 		m.statusMsg = ""
 		_, edCmd := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune("O")})
 		if edCmd != nil {
-			t.Fatal("expected nil cmd when EDITOR/VISUAL unset under BV_TEST_MODE=1")
+			t.Fatal("expected nil cmd when EDITOR/VISUAL unset under AGLV_TEST_MODE=1")
 		}
 		if !m.statusIsError || !strings.Contains(m.statusMsg, "No GUI editor found") {
-			t.Fatalf("expected 'O' in flowDetailID to hit BV_TEST_MODE GUI guard, got statusIsError=%v msg=%q",
+			t.Fatalf("expected 'O' in flowDetailID to hit AGLV_TEST_MODE GUI guard, got statusIsError=%v msg=%q",
 				m.statusIsError, m.statusMsg)
 		}
 		if _, statErr := os.Stat(sentinelPath); statErr == nil {
-			t.Fatal("BV_TEST_MODE=1 failed to suppress implicit GUI editor execution from PATH!")
+			t.Fatal("AGLV_TEST_MODE=1 failed to suppress implicit GUI editor execution from PATH!")
 		}
 
 		// With terminal EDITOR="vim", pressing 'O' in flowDetailID dispatches terminal editor for trackedIssue.ID!
@@ -2476,7 +2476,7 @@ func TestRound2AuditRegressions(t *testing.T) {
 	})
 
 	// Defect 3.4: Ambient $EDITOR="xdg-open" and $VISUAL="code --wait" (without installTestGUIEditor)
-	// must NOT spawn any external process under BV_TEST_MODE=1.
+	// must NOT spawn any external process under AGLV_TEST_MODE=1.
 	t.Run("Defect3_4_AmbientGUIEditorBlockedUnderTestMode", func(t *testing.T) {
 		trackedIssue, beadsFile, _ := installEditorTracker(t, "br")
 		fakeBin := t.TempDir()
@@ -2499,26 +2499,26 @@ func TestRound2AuditRegressions(t *testing.T) {
 		t.Setenv("VISUAL", "")
 		t.Setenv("EDITOR", "xdg-open")
 		if cmd := m.openInEditor(); cmd != nil {
-			t.Fatalf("expected nil cmd for GUI EDITOR=xdg-open in BV_TEST_MODE, got non-nil")
+			t.Fatalf("expected nil cmd for GUI EDITOR=xdg-open in AGLV_TEST_MODE, got non-nil")
 		}
 		if !m.statusIsError {
-			t.Fatalf("expected error status when EDITOR=xdg-open is blocked in BV_TEST_MODE, got %q", m.statusMsg)
+			t.Fatalf("expected error status when EDITOR=xdg-open is blocked in AGLV_TEST_MODE, got %q", m.statusMsg)
 		}
 		if _, statErr := os.Stat(sentinelPath); statErr == nil {
-			t.Fatal("SECURITY/SAFETY VIOLATION: EDITOR=xdg-open spawned external process under BV_TEST_MODE=1!")
+			t.Fatal("SECURITY/SAFETY VIOLATION: EDITOR=xdg-open spawned external process under AGLV_TEST_MODE=1!")
 		}
 
 		// 2) VISUAL="code --wait"
 		t.Setenv("EDITOR", "")
 		t.Setenv("VISUAL", "code --wait")
 		if cmd := m.openInEditor(); cmd != nil {
-			t.Fatalf("expected nil cmd for GUI VISUAL='code --wait' in BV_TEST_MODE, got non-nil")
+			t.Fatalf("expected nil cmd for GUI VISUAL='code --wait' in AGLV_TEST_MODE, got non-nil")
 		}
 		if !m.statusIsError {
-			t.Fatalf("expected error status when VISUAL='code --wait' is blocked in BV_TEST_MODE, got %q", m.statusMsg)
+			t.Fatalf("expected error status when VISUAL='code --wait' is blocked in AGLV_TEST_MODE, got %q", m.statusMsg)
 		}
 		if _, statErr := os.Stat(sentinelPath); statErr == nil {
-			t.Fatal("SECURITY/SAFETY VIOLATION: VISUAL='code --wait' spawned external process under BV_TEST_MODE=1!")
+			t.Fatal("SECURITY/SAFETY VIOLATION: VISUAL='code --wait' spawned external process under AGLV_TEST_MODE=1!")
 		}
 	})
 
@@ -3997,7 +3997,7 @@ func TestWave10Round2_ExportAuthorityTreeReloadAndBoardQuit(t *testing.T) {
 			t.Fatalf("clean recipe-filtered TUI session should emit --claim:\n%s", md)
 		}
 
-		// 1) ReadinessScope{AuthorityIncomplete: true} (e.g., bv --as-of or degraded startup)
+		// 1) ReadinessScope{AuthorityIncomplete: true} (e.g., aglv --as-of or degraded startup)
 		asOf := NewModel(makeIssues(), nil, "", ReadinessScope{AuthorityIncomplete: true})
 		t.Cleanup(asOf.Stop)
 		asOf.workDir = t.TempDir()
@@ -4964,7 +4964,7 @@ func TestWave12TrackBRegressions(t *testing.T) {
 		cfgHome := t.TempDir()
 		t.Setenv("HOME", cfgHome)
 		t.Setenv("XDG_CONFIG_HOME", cfgHome)
-		t.Setenv("BV_NO_SAVED_CONFIG", "")
+		t.Setenv("AGLV_NO_SAVED_CONFIG", "")
 
 		workDir := t.TempDir()
 		agentsPath := filepath.Join(workDir, "AGENTS.md")
@@ -5180,7 +5180,7 @@ func TestWave13Round1AuditRemediations(t *testing.T) {
 
 	// [A-6] TUI Semantic Search Scope Key
 	t.Run("A6_SemanticSearchScopeKey", func(t *testing.T) {
-		t.Setenv("BV_SEMANTIC_EMBEDDER", "hash")
+		t.Setenv("AGLV_SEMANTIC_EMBEDDER", "hash")
 		workDir := t.TempDir()
 		beadsDir := filepath.Join(workDir, ".beads")
 		if err := os.MkdirAll(beadsDir, 0o755); err != nil {
@@ -5253,7 +5253,7 @@ func TestWave13Round1AuditRemediations(t *testing.T) {
 	// [B-1] SourceReloadResult Path/Degraded/Duration Propagation & Slow-Reload Auto-Background Promotion
 	t.Run("B1_SourceReloadResultPathDegradedDurationAndAutoPromotion", func(t *testing.T) {
 		liveIssue, jsonlPath, _ := installEditorTracker(t, "br")
-		t.Setenv("BV_BACKGROUND_MODE", "")
+		t.Setenv("AGLV_BACKGROUND_MODE", "")
 		t.Setenv("BEADS_DB", "")
 		beadsDir := filepath.Dir(jsonlPath)
 		realProjDir := filepath.Dir(beadsDir)
@@ -5361,8 +5361,8 @@ func TestWave13Round1AuditRemediations(t *testing.T) {
 		if mExplicit.backgroundWorker != nil {
 			t.Fatal("expected ExplicitDB model NOT to auto-promote to JSONL BackgroundWorker")
 		}
-		if !strings.Contains(mExplicit.statusMsg, "consider BV_BACKGROUND_MODE=1") {
-			t.Fatalf("expected ExplicitDB slow reload to suggest BV_BACKGROUND_MODE=1, got %q", mExplicit.statusMsg)
+		if !strings.Contains(mExplicit.statusMsg, "consider AGLV_BACKGROUND_MODE=1") {
+			t.Fatalf("expected ExplicitDB slow reload to suggest AGLV_BACKGROUND_MODE=1, got %q", mExplicit.statusMsg)
 		}
 	})
 
@@ -6030,7 +6030,7 @@ func TestWave14TrackB(t *testing.T) {
 			CreatedAt: time.Now().Add(-10 * 24 * time.Hour),
 			UpdatedAt: time.Now().Add(-10 * 24 * time.Hour),
 		}}
-		t.Setenv("BV_BACKGROUND_MODE", "0")
+		t.Setenv("AGLV_BACKGROUND_MODE", "0")
 		m := NewModel(initIssues, nil, jsonlPath)
 		t.Cleanup(m.Stop)
 		m.analysis.WaitForPhase2()
@@ -6038,7 +6038,7 @@ func TestWave14TrackB(t *testing.T) {
 		m.Update(tea.WindowSizeMsg{Width: 100, Height: 30})
 
 		// Force explicit restoreBackgroundAfterEdit promotion on an already-rendered TUI (sourceReload == nil)
-		t.Setenv("BV_BACKGROUND_MODE", "")
+		t.Setenv("AGLV_BACKGROUND_MODE", "")
 		activeRec := m.recipeLoader.Get("triage")
 		m.setActiveRecipe(activeRec)
 		m.restoreBackgroundAfterEdit = true
@@ -6416,7 +6416,7 @@ func TestWave14TrackB(t *testing.T) {
 		// 3) Duplicate v8 blurb consolidation copy + narrow modal resize (<64 cols)
 		agentDir := t.TempDir()
 		t.Setenv("XDG_CONFIG_HOME", t.TempDir())
-		t.Setenv("BV_NO_SAVED_CONFIG", "")
+		t.Setenv("AGLV_NO_SAVED_CONFIG", "")
 		dupContent := "# Repo\n\n" + agents.AgentBlurb + "\n\n" + agents.AgentBlurb + "\n"
 		agentFile := filepath.Join(agentDir, "AGENTS.md")
 		if err := os.WriteFile(agentFile, []byte(dupContent), 0o644); err != nil {
@@ -6799,7 +6799,7 @@ func TestWave14TrackB(t *testing.T) {
 		if err := os.WriteFile(reloadJSONL, []byte(closedLine), 0o644); err != nil {
 			t.Fatalf("write reloadJSONL: %v", err)
 		}
-		t.Setenv("BV_BACKGROUND_MODE", "0")
+		t.Setenv("AGLV_BACKGROUND_MODE", "0")
 		mReload := NewModel([]model.Issue{{
 			ID: "CLS-1", Title: "Previously open", Status: model.StatusOpen, Priority: 1, IssueType: model.TypeTask,
 			CreatedAt: refNow, UpdatedAt: refNow,
@@ -7338,13 +7338,13 @@ func TestSprintsReloadAsOfGraphSizingClipboardAndExportMetadata(t *testing.T) {
 			if runtime.GOOS == "darwin" {
 				helperName = "pbcopy"
 			}
-			script := "#!/bin/sh\ncat > \"$BV_TEST_CLIP_OUT\"\n"
+			script := "#!/bin/sh\ncat > \"$AGLV_TEST_CLIP_OUT\"\n"
 			if err := os.WriteFile(filepath.Join(clipBinDir, helperName), []byte(script), 0o755); err != nil {
 				t.Fatal(err)
 			}
 			t.Setenv("PATH", clipBinDir+string(os.PathListSeparator)+os.Getenv("PATH"))
 			t.Setenv("WAYLAND_DISPLAY", "wayland-test")
-			t.Setenv("BV_TEST_CLIP_OUT", clipOut)
+			t.Setenv("AGLV_TEST_CLIP_OUT", clipOut)
 
 			commentTime := time.Date(2026, 7, 9, 10, 0, 0, 0, time.UTC)
 			richIssue := model.Issue{
@@ -9005,7 +9005,7 @@ func TestWave26_AlertsSuggestionsCompactFit_LazyRepoScope_RootBlockers_Capacity_
 				Reason:        "Reason line 1\nReason line 2",
 				TargetBead:    "S-1",
 				RelatedBead:   "S-2",
-				ActionCommand: "br dep add S-1 S-2 --note 'multiline\ncmd'",
+				ActionCommand: "agl dep add S-1 S-2 --note 'multiline\ncmd'",
 			},
 			{
 				Type:       analysis.SuggestionPotentialDuplicate,
@@ -9117,7 +9117,7 @@ func TestWave26_AlertsSuggestionsCompactFit_LazyRepoScope_RootBlockers_Capacity_
 	})
 
 	t.Run("W26_5_InteractiveFeedback_PersistsAdaptsAndRespectsGuards", func(t *testing.T) {
-		t.Setenv("BV_NO_SAVED_CONFIG", "") // TestMain disables persistence; opt back in for this test
+		t.Setenv("AGLV_NO_SAVED_CONFIG", "") // TestMain disables persistence; opt back in for this test
 		tmp := t.TempDir()
 		beadsDir := filepath.Join(tmp, ".beads")
 		if err := os.MkdirAll(beadsDir, 0o755); err != nil {
@@ -9197,8 +9197,8 @@ func TestWave26_AlertsSuggestionsCompactFit_LazyRepoScope_RootBlockers_Capacity_
 			t.Fatalf("A10-P2-4 regression: explicit standalone --db wrote feedback.json outside .beads")
 		}
 
-		// Guard 2: BV_NO_SAVED_CONFIG=1 must refuse without writing.
-		t.Setenv("BV_NO_SAVED_CONFIG", "1")
+		// Guard 2: AGLV_NO_SAVED_CONFIG=1 must refuse without writing.
+		t.Setenv("AGLV_NO_SAVED_CONFIG", "1")
 		noSaveDir := filepath.Join(t.TempDir(), ".beads")
 		if err := os.MkdirAll(noSaveDir, 0o755); err != nil {
 			t.Fatal(err)
@@ -9210,7 +9210,7 @@ func TestWave26_AlertsSuggestionsCompactFit_LazyRepoScope_RootBlockers_Capacity_
 		u, _ = mNoSave.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune("+")})
 		mNoSave = u.(*Model)
 		if _, statErr := os.Stat(filepath.Join(noSaveDir, analysis.FeedbackFile)); !os.IsNotExist(statErr) {
-			t.Fatalf("BV_NO_SAVED_CONFIG guard violated: feedback.json was created")
+			t.Fatalf("AGLV_NO_SAVED_CONFIG guard violated: feedback.json was created")
 		}
 	})
 }
@@ -9284,7 +9284,7 @@ func TestWave27_Pass11Fixes_And_BoardActionableHistoryParity(t *testing.T) {
 	})
 
 	t.Run("A11_5_UnscopedSnapshotReadyAppliesDivergedFeedbackWeights", func(t *testing.T) {
-		t.Setenv("BV_NO_SAVED_CONFIG", "")
+		t.Setenv("AGLV_NO_SAVED_CONFIG", "")
 		dir := t.TempDir()
 		beadsDir := filepath.Join(dir, ".beads")
 		if err := os.MkdirAll(beadsDir, 0o755); err != nil {
@@ -9455,7 +9455,7 @@ func TestWave27_Pass11Fixes_And_BoardActionableHistoryParity(t *testing.T) {
 		if err := os.WriteFile(reloadJSONL, []byte(`{"id":"I-1","title":"First","status":"open","priority":1,"issue_type":"task","created_at":"2026-11-20T00:00:00Z","updated_at":"2026-11-20T00:00:00Z"}`+"\n"), 0o644); err != nil {
 			t.Fatal(err)
 		}
-		t.Setenv("BV_BACKGROUND_MODE", "0")
+		t.Setenv("AGLV_BACKGROUND_MODE", "0")
 		mReload := NewModel(copyIssues(issues), nil, reloadJSONL, ReadinessScope{ReferenceNow: refNow})
 		t.Cleanup(mReload.Stop)
 		mReload.analysis.WaitForPhase2()
@@ -9587,9 +9587,9 @@ func TestWave27_Pass11Fixes_And_BoardActionableHistoryParity(t *testing.T) {
 				TrackID: "track-A",
 				Reason:  "Independent long-ID workspace track for narrow width testing",
 				Items: []analysis.PlanItem{
-					{ID: "beads_viewer-very-long-id-alpha-1234", Title: "First very long title that must truncate cleanly", Priority: 1, UnblocksIDs: []string{"U1", "U2"}},
-					{ID: "beads_viewer-very-long-id-beta-5678", Title: "Second very long title", Priority: 2},
-					{ID: "beads_viewer-very-long-id-gamma-9012", Title: "Third very long title", Priority: 2},
+					{ID: "agent-ledger-viewer-very-long-id-alpha-1234", Title: "First very long title that must truncate cleanly", Priority: 1, UnblocksIDs: []string{"U1", "U2"}},
+					{ID: "agent-ledger-viewer-very-long-id-beta-5678", Title: "Second very long title", Priority: 2},
+					{ID: "agent-ledger-viewer-very-long-id-gamma-9012", Title: "Third very long title", Priority: 2},
 				},
 			}},
 		}
@@ -9780,7 +9780,7 @@ func TestWave28_Pass13Fixes_And_W28_TUIParity(t *testing.T) {
 			{Type: drift.AlertPotentialDuplicate, Severity: drift.SeverityInfo, IssueID: "AL-1", Message: "Third info alert"},
 		}
 		m.suggestionsCache = []analysis.Suggestion{
-			{Type: analysis.SuggestionMissingDependency, Confidence: 0.9, TargetBead: "AL-1", Summary: "Very long hygiene suggestion summary", Reason: "Mentioned in description", ActionCommand: "br dep add AL-1 AL-2"},
+			{Type: analysis.SuggestionMissingDependency, Confidence: 0.9, TargetBead: "AL-1", Summary: "Very long hygiene suggestion summary", Reason: "Mentioned in description", ActionCommand: "agl dep add AL-1 AL-2"},
 		}
 		m.suggestionsCacheLoaded = true
 		for _, dims := range [][2]int{{36, 16}, {24, 14}} {
@@ -9884,13 +9884,13 @@ func TestWave28_Pass13Fixes_And_W28_TUIParity(t *testing.T) {
 		m.historyView = hm
 		m.focused = focusHistory
 		m.isHistoryView = true
-		// Guard check 1: BV_NO_SAVED_CONFIG=1 (set by pkg/ui TestMain) disables persistence cleanly.
+		// Guard check 1: AGLV_NO_SAVED_CONFIG=1 (set by pkg/ui TestMain) disables persistence cleanly.
 		_ = m.recordCorrelationFeedback("confirm")
 		if !strings.Contains(m.statusMsg, "disabled") {
-			t.Fatalf("W28-1 regression: expected BV_NO_SAVED_CONFIG to disable correlation feedback, got %q", m.statusMsg)
+			t.Fatalf("W28-1 regression: expected AGLV_NO_SAVED_CONFIG to disable correlation feedback, got %q", m.statusMsg)
 		}
 		// Allow persistence inside temp dir for the remaining checks.
-		t.Setenv("BV_NO_SAVED_CONFIG", "")
+		t.Setenv("AGLV_NO_SAVED_CONFIG", "")
 		// Guard check 2: time-travel disables persistence cleanly.
 		m.timeTravelMode = true
 		_ = m.recordCorrelationFeedback("confirm")
@@ -10037,7 +10037,7 @@ func TestWave28_Pass13Fixes_And_W28_TUIParity(t *testing.T) {
 	})
 
 	t.Run("Pass14_A14_2_A14_3_A14_4_A14_8_A14_9_AuditRemediations", func(t *testing.T) {
-		t.Setenv("BV_NO_SAVED_CONFIG", "")
+		t.Setenv("AGLV_NO_SAVED_CONFIG", "")
 		// A14-2: Multi-repo feedback target resolution (file-path BeadsDir, Prefix!=Name precedence,
 		// pinned-revision read-only guard, workspace empty fallback refusal, single-repo explicit --db isolation).
 		wsRoot := t.TempDir()
@@ -10514,12 +10514,12 @@ func TestWave29_Pass15Fixes_And_W29_TUI(t *testing.T) {
 		defer m.Stop()
 		m.Update(tea.WindowSizeMsg{Width: 140, Height: 42})
 
-		// Guard: BV_NO_SAVED_CONFIG blocks baseline save (default in pkg/ui TestMain).
-		t.Setenv("BV_NO_SAVED_CONFIG", "1")
-		if reason := m.baselineSaveBlockedReason(); !strings.Contains(reason, "BV_NO_SAVED_CONFIG") {
-			t.Fatalf("W29-6 regression: expected BV_NO_SAVED_CONFIG guard, got %q", reason)
+		// Guard: AGLV_NO_SAVED_CONFIG blocks baseline save (default in pkg/ui TestMain).
+		t.Setenv("AGLV_NO_SAVED_CONFIG", "1")
+		if reason := m.baselineSaveBlockedReason(); !strings.Contains(reason, "AGLV_NO_SAVED_CONFIG") {
+			t.Fatalf("W29-6 regression: expected AGLV_NO_SAVED_CONFIG guard, got %q", reason)
 		}
-		t.Setenv("BV_NO_SAVED_CONFIG", "")
+		t.Setenv("AGLV_NO_SAVED_CONFIG", "")
 
 		// Guard: time-travel mode blocks baseline save.
 		m.timeTravelMode = true
@@ -10609,7 +10609,7 @@ func TestWave29_Pass15Fixes_And_W29_TUI(t *testing.T) {
 			t.Fatalf("write issues.jsonl: %v", err)
 		}
 		t.Chdir(tmp)
-		t.Setenv("BV_NO_SAVED_CONFIG", "")
+		t.Setenv("AGLV_NO_SAVED_CONFIG", "")
 
 		m := NewModel(copyIssues(issues), nil, jsonlPath, ReadinessScope{Authority: model.NewReadinessIndex(issues)})
 		defer m.Stop()
@@ -11281,14 +11281,14 @@ func TestWave31_TUIRegressions(t *testing.T) {
 			t.Fatalf("W31-4: Esc exited Graph view instead of only dismissing Check Add Dep")
 		}
 
-		// Safe acyclic check: OTHER -> ROOT emits br dep add command; read-only time-travel suppresses it.
+		// Safe acyclic check: OTHER -> ROOT emits agl dep add command; read-only time-travel suppresses it.
 		m.graphView.SelectByID("OTHER")
 		m.Update(keyRune("D"))
 		m.graphView.SelectByID("ROOT")
 		m.Update(keyRune("D"))
 		safeRes := m.graphView.CheckDepResult()
-		if safeRes == nil || !safeRes.CanAdd || safeRes.WouldCycle || safeRes.Command != "br dep add OTHER ROOT" {
-			t.Fatalf("W31-4: safe OTHER->ROOT expected command 'br dep add OTHER ROOT', got %+v", safeRes)
+		if safeRes == nil || !safeRes.CanAdd || safeRes.WouldCycle || safeRes.Command != "agl dep add OTHER ROOT" {
+			t.Fatalf("W31-4: safe OTHER->ROOT expected command 'agl dep add OTHER ROOT', got %+v", safeRes)
 		}
 		// Time-travel guard must suppress mutation command.
 		m.timeTravelMode = true
@@ -11360,7 +11360,7 @@ func TestWave31_TUIRegressions(t *testing.T) {
 	})
 
 	t.Run("W31-5_TUINotReadyLabelsExcludesFromTopPicks", func(t *testing.T) {
-		t.Setenv("BV_ROBOT_NOT_READY_LABELS", "needs-spec")
+		t.Setenv("AGLV_ROBOT_NOT_READY_LABELS", "needs-spec")
 		issues := []model.Issue{
 			{ID: "NR-1", Title: "Needs spec high priority", Status: model.StatusOpen, Priority: 0, IssueType: model.TypeTask, Labels: []string{"needs-spec"}, CreatedAt: oldTime, UpdatedAt: oldTime},
 			{ID: "OK-1", Title: "Ready lower priority", Status: model.StatusOpen, Priority: 2, IssueType: model.TypeTask, CreatedAt: oldTime, UpdatedAt: oldTime},

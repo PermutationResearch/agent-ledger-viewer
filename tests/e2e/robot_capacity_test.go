@@ -14,7 +14,7 @@ import (
 
 func TestRobotCapacity_DenseDAG(t *testing.T) {
 	bv := buildBvBinary(t)
-	if control := os.Getenv("BV_CAPACITY_TEST_BINARY"); control != "" {
+	if control := os.Getenv("AGLV_CAPACITY_TEST_BINARY"); control != "" {
 		bv = control
 	}
 	t.Setenv("SOURCE_DATE_EPOCH", "1788912000")
@@ -69,7 +69,7 @@ func TestRobotCapacity_DenseDAG(t *testing.T) {
 
 func TestRobotCapacity_ReadinessScope(t *testing.T) {
 	bv := buildBvBinary(t)
-	if control := os.Getenv("BV_CAPACITY_TEST_BINARY"); control != "" {
+	if control := os.Getenv("AGLV_CAPACITY_TEST_BINARY"); control != "" {
 		bv = control
 	}
 	t.Setenv("SOURCE_DATE_EPOCH", "1788912000")

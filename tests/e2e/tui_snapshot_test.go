@@ -33,8 +33,8 @@ func TestTUIReloadUsesLoadedFallbackSource(t *testing.T) {
 			dir := t.TempDir()
 			t.Setenv("BEADS_DIR", "")
 			t.Setenv("BEADS_DB", "")
-			t.Setenv("BV_BACKGROUND_MODE", background)
-			t.Setenv("BV_NO_UPDATE_CHECK", "1")
+			t.Setenv("AGLV_BACKGROUND_MODE", background)
+			t.Setenv("AGLV_NO_UPDATE_CHECK", "1")
 			writeIssuesJSONL(t, dir, `{"id":"before","title":"Before refresh","status":"open","issue_type":"task"}`+"\n")
 			selected := filepath.Join(dir, ".beads", "issues.jsonl")
 			var sourceDB *sql.DB
@@ -82,7 +82,7 @@ func TestTUIReloadUsesLoadedFallbackSource(t *testing.T) {
 				cmd = exec.CommandContext(ctx, "script", append([]string{"-q", "/dev/null", "sh", "-c", "stty columns 110 rows 35 && exec \"$@\"", "sh", bv}, args...)...)
 			}
 			cmd.Dir = dir
-			cmd.Env = append(os.Environ(), "TERM=xterm-256color", "COLUMNS=110", "LINES=35", "BV_TUI_AUTOCLOSE_MS=13000")
+			cmd.Env = append(os.Environ(), "TERM=xterm-256color", "COLUMNS=110", "LINES=35", "AGLV_TUI_AUTOCLOSE_MS=13000")
 			stdin, err := cmd.StdinPipe()
 			if err != nil {
 				t.Fatal(err)
@@ -167,7 +167,7 @@ func TestTUIFlowDependencyJourney(t *testing.T) {
 		cmd = exec.CommandContext(ctx, "script", "-q", "/dev/null", "sh", "-c", "stty columns 110 rows 35 && exec \"$@\"", "sh", bv, "--recipe", "api-only")
 	}
 	cmd.Dir = dir
-	cmd.Env = append(os.Environ(), "TERM=xterm-256color", "COLUMNS=110", "LINES=35", "BV_TUI_AUTOCLOSE_MS=23000")
+	cmd.Env = append(os.Environ(), "TERM=xterm-256color", "COLUMNS=110", "LINES=35", "AGLV_TUI_AUTOCLOSE_MS=23000")
 	stdin, err := cmd.StdinPipe()
 	if err != nil {
 		t.Fatal(err)
@@ -270,7 +270,7 @@ func TestTUIGraphPanAndExpand(t *testing.T) {
 		cmd = exec.CommandContext(ctx, "script", "-q", "/dev/null", "sh", "-c", "stty columns 70 rows 36 && exec \"$@\"", "sh", bv, "--recipe", "graph")
 	}
 	cmd.Dir = dir
-	cmd.Env = append(os.Environ(), "TERM=xterm-256color", "BV_TUI_AUTOCLOSE_MS=18000")
+	cmd.Env = append(os.Environ(), "TERM=xterm-256color", "AGLV_TUI_AUTOCLOSE_MS=18000")
 	stdin, err := cmd.StdinPipe()
 	if err != nil {
 		t.Fatal(err)
@@ -343,7 +343,7 @@ func TestTUIGraphPanAndExpand(t *testing.T) {
 }
 
 // TestTUIPrioritySnapshot launches the TUI briefly to ensure it initializes and exits cleanly.
-// We rely on BV_TUI_AUTOCLOSE_MS to avoid hanging in CI.
+// We rely on AGLV_TUI_AUTOCLOSE_MS to avoid hanging in CI.
 func TestTUIPrioritySnapshot(t *testing.T) {
 	skipIfNoScript(t)
 	bv := buildBvBinary(t)
@@ -367,7 +367,7 @@ func TestTUIPrioritySnapshot(t *testing.T) {
 	cmd.Dir = tempDir
 	cmd.Env = append(os.Environ(),
 		"TERM=xterm-256color",
-		"BV_TUI_AUTOCLOSE_MS=1500",
+		"AGLV_TUI_AUTOCLOSE_MS=1500",
 	)
 
 	ensureCmdStdinCloses(t, ctx, cmd, 3*time.Second)
@@ -415,7 +415,7 @@ func TestTUIBackgroundModeRapidWrites(t *testing.T) {
 	cmd.Dir = tempDir
 	cmd.Env = append(os.Environ(),
 		"TERM=xterm-256color",
-		"BV_TUI_AUTOCLOSE_MS=2000",
+		"AGLV_TUI_AUTOCLOSE_MS=2000",
 	)
 
 	stdinR, stdinW := io.Pipe()

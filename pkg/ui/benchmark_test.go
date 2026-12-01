@@ -23,9 +23,9 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/x/ansi"
 
-	"github.com/Dicklesworthstone/beads_viewer/pkg/analysis"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/model"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/testutil"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/analysis"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/model"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/testutil"
 	json "github.com/goccy/go-json"
 )
 
@@ -548,7 +548,7 @@ func TestPerformanceSnapshotRefreshRendersChangedSelectedBody(t *testing.T) {
 // Normal go test runs retain the fast positive/negative controls above. Results
 // contain every sample; no best-of-N selection or terminal-paint claim is made.
 func TestPerformanceNavigationCohorts(t *testing.T) {
-	outDir := os.Getenv("BV_PERF_DIR")
+	outDir := os.Getenv("AGLV_PERF_DIR")
 	if outDir == "" {
 		t.Skip("opt-in measurement: scripts/benchmark.sh latency")
 	}
@@ -572,11 +572,11 @@ func TestPerformanceNavigationCohorts(t *testing.T) {
 	}
 	executableHash := fmt.Sprintf("%x", binaryHash.Sum(nil))
 	samples := 1000
-	if value := os.Getenv("BV_PERF_UI_SAMPLES"); value != "" {
+	if value := os.Getenv("AGLV_PERF_UI_SAMPLES"); value != "" {
 		var err error
 		samples, err = strconv.Atoi(value)
 		if err != nil || samples < 200 {
-			t.Fatal("BV_PERF_UI_SAMPLES must be at least 200; p99 is descriptive")
+			t.Fatal("AGLV_PERF_UI_SAMPLES must be at least 200; p99 is descriptive")
 		}
 	}
 	for _, kind := range testutil.PerformanceWorkloadNames() {
@@ -822,7 +822,7 @@ func TestPerformanceNavigationCohorts(t *testing.T) {
 						if refresh && len(swaps) == 0 {
 							t.Error("no concurrent snapshot reached the UI; refresh cohort is not valid")
 						}
-						if os.Getenv("BV_PERF_ENFORCE_SLO") == "1" {
+						if os.Getenv("AGLV_PERF_ENFORCE_SLO") == "1" {
 							if err := testutil.CheckInteractionLatency(durations); err != nil {
 								t.Error(err)
 							}

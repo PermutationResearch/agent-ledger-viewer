@@ -9,9 +9,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Dicklesworthstone/beads_viewer/pkg/analysis"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/model"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/version"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/analysis"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/model"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/version"
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/x/ansi"
 )
@@ -267,7 +267,7 @@ func TestUpdateCompleteClearsNoticeOnlyAfterSuccess(t *testing.T) {
 			m := NewModel([]model.Issue{{ID: "1", Title: "One", Status: model.StatusOpen}}, nil, "")
 			m.updateAvailable = true
 			m.updateTag = "v9.9.9"
-			m.updateURL = "https://github.com/Dicklesworthstone/beads_viewer/releases/tag/v9.9.9"
+			m.updateURL = "https://github.com/PermutationResearch/agent-ledger-viewer/releases/tag/v9.9.9"
 
 			updated, _ := m.Update(UpdateCompleteMsg{Success: tt.success, NewVersion: tt.version})
 			m = updated.(*Model)
@@ -297,7 +297,7 @@ func TestUpdateStateRefreshesVisibleDetailNotice(t *testing.T) {
 
 	updated, _ := m.Update(UpdateMsg{
 		TagName: "v9.9.9",
-		URL:     "https://github.com/Dicklesworthstone/beads_viewer/releases/tag/v9.9.9",
+		URL:     "https://github.com/PermutationResearch/agent-ledger-viewer/releases/tag/v9.9.9",
 	})
 	m = updated.(*Model)
 	if view := m.viewport.View(); !strings.Contains(view, "v9.9.9") {

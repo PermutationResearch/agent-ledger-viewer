@@ -6,14 +6,14 @@ import (
 	"sort"
 	"time"
 
-	"github.com/Dicklesworthstone/beads_viewer/internal/env"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/debug"
+	"github.com/PermutationResearch/agent-ledger-viewer/internal/env"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/debug"
 	json "github.com/goccy/go-json"
 )
 
 // Persistent on-disk cache for the HEAD-only historyArtifact (extracted
 // lifecycle events + co-commit correlations). This is the inner of the two
-// correlation cache layers introduced for the `br update X; bv --robot-triage`
+// correlation cache layers introduced for the `agl update X; aglv --robot-triage`
 // agent loop:
 //
 //   - The OUTER layer (disk_cache.go) caches the fully assembled HistoryReport,
@@ -24,7 +24,7 @@ import (
 //   - This INNER layer caches only the expensive, purely-history-derived
 //     artifact, keyed on repository/primary-history namespace + HEAD SHA +
 //     options + schema version — NOT hashBeads.
-//     A working-tree bead edit (`br update`/`br close`, even uncommitted) flips
+//     A working-tree bead edit (`agl update`/`agl close`, even uncommitted) flips
 //     hashBeads and misses the outer report cache, but does NOT touch committed
 //     history, so the artifact is unchanged. On that path we load the cached
 //     artifact here (cheap) and re-run only the cheap report assembly against
@@ -38,7 +38,7 @@ import (
 // on format change.
 //
 // Storage discipline mirrors disk_cache.go exactly: same XDG cache dir
-// convention (BV_CACHE_DIR override, else UserCacheDir under "bv"), goccy JSON
+// convention (AGLV_CACHE_DIR override, else UserCacheDir under "bv"), goccy JSON
 // codec, flock, age/size/LRU bounds, and the pass-1 no-rewrite-on-read-hit rule
 // (a pure read does not rewrite the file just to bump AccessedAt).
 
@@ -70,7 +70,7 @@ type headArtifactCacheEntry struct {
 }
 
 // headArtifactCachePath resolves the cache file location, honoring the same
-// conventions as the report disk cache (BV_CACHE_DIR override, otherwise the
+// conventions as the report disk cache (AGLV_CACHE_DIR override, otherwise the
 // user cache dir which respects XDG_CACHE_HOME, under the shared "bv" subdir).
 func headArtifactCachePath(create bool) (string, error) {
 	base := env.CacheDir.Get()

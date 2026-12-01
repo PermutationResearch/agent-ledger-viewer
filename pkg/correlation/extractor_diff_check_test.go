@@ -17,11 +17,11 @@ import (
 
 // TestSnapshotMatchesLegacyPatch is a differential test: extractViaSnapshots
 // must produce the same BeadEvents as the legacy extractViaGitLogPatch on a real
-// repo. Point it at a beads repo via BV_DIFFCHECK_REPO; skipped otherwise.
+// repo. Point it at a beads repo via AGLV_DIFFCHECK_REPO; skipped otherwise.
 func TestSnapshotMatchesLegacyPatch(t *testing.T) {
-	repo := os.Getenv("BV_DIFFCHECK_REPO")
+	repo := os.Getenv("AGLV_DIFFCHECK_REPO")
 	if repo == "" {
-		t.Skip("set BV_DIFFCHECK_REPO to a beads git repo to run the differential check")
+		t.Skip("set AGLV_DIFFCHECK_REPO to a beads git repo to run the differential check")
 	}
 	e := NewExtractor(repo)
 	opts := ExtractOptions{Limit: 200}
@@ -162,9 +162,9 @@ func TestBlobReaderReusesOnlyRecycledBuffers(t *testing.T) {
 
 func TestSnapshotBufferReusePreservesOverlappingHistory(t *testing.T) {
 	repo := initTempGitRepo(t)
-	t.Setenv("BV_ROBOT", "1")
-	t.Setenv("BV_NO_CACHE", "1")
-	t.Setenv("BV_CACHE_DIR", t.TempDir())
+	t.Setenv("AGLV_ROBOT", "1")
+	t.Setenv("AGLV_NO_CACHE", "1")
+	t.Setenv("AGLV_CACHE_DIR", t.TempDir())
 
 	beadsDir := filepath.Join(repo, ".beads")
 	if err := os.MkdirAll(beadsDir, 0o755); err != nil {
@@ -461,7 +461,7 @@ func runGitMR7(t *testing.T, dir string, args ...string) string {
 }
 
 func TestMR7_FullDeletionParityAcrossPatchSnapshotAndCausal(t *testing.T) {
-	t.Setenv("BV_CACHE_DIR", t.TempDir())
+	t.Setenv("AGLV_CACHE_DIR", t.TempDir())
 	for _, tc := range []struct {
 		name    string
 		padSize int
@@ -577,7 +577,7 @@ func TestMR7_FullDeletionParityAcrossPatchSnapshotAndCausal(t *testing.T) {
 }
 
 func TestRC36_OrphanConfirmFeedbackAndPerPairRejectionAndEdgeFixes(t *testing.T) {
-	t.Setenv("BV_CACHE_DIR", t.TempDir())
+	t.Setenv("AGLV_CACHE_DIR", t.TempDir())
 	repo := t.TempDir()
 	runGitMR7(t, repo, "init", "-q")
 	beadsDir := filepath.Join(repo, ".beads")
@@ -790,9 +790,9 @@ func TestRC36_OrphanConfirmFeedbackAndPerPairRejectionAndEdgeFixes(t *testing.T)
 }
 
 func TestWave22_CorrelationDiskCacheRejectedPairsResolveAndRelatedSibling(t *testing.T) {
-	t.Setenv("BV_ROBOT", "1")
-	t.Setenv("BV_NO_CACHE", "")
-	t.Setenv("BV_CACHE_DIR", t.TempDir())
+	t.Setenv("AGLV_ROBOT", "1")
+	t.Setenv("AGLV_NO_CACHE", "")
+	t.Setenv("AGLV_CACHE_DIR", t.TempDir())
 
 	repo := t.TempDir()
 	runGitMR7(t, repo, "init", "-q")
@@ -931,7 +931,7 @@ func TestWave22_CorrelationDiskCacheRejectedPairsResolveAndRelatedSibling(t *tes
 }
 
 func TestWave22_Pass2ShortSHARejectIncrementalWindowAndMergeRejectedPairs(t *testing.T) {
-	t.Setenv("BV_CACHE_DIR", t.TempDir())
+	t.Setenv("AGLV_CACHE_DIR", t.TempDir())
 	repo := t.TempDir()
 	runGitMR7(t, repo, "init")
 	runGitMR7(t, repo, "config", "user.name", "Test")

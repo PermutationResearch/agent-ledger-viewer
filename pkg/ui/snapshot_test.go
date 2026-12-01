@@ -15,11 +15,11 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/x/ansi"
 
-	"github.com/Dicklesworthstone/beads_viewer/pkg/analysis"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/model"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/recipe"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/search"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/testutil"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/analysis"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/model"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/recipe"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/search"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/testutil"
 )
 
 func newPhase2ListReuseModel(t *testing.T, count int) *Model {
@@ -511,8 +511,8 @@ func TestDataSnapshot_Empty(t *testing.T) {
 }
 
 func TestFreshnessThresholds_FromEnv(t *testing.T) {
-	t.Setenv("BV_FRESHNESS_WARN_S", "15")
-	t.Setenv("BV_FRESHNESS_STALE_S", "90")
+	t.Setenv("AGLV_FRESHNESS_WARN_S", "15")
+	t.Setenv("AGLV_FRESHNESS_STALE_S", "90")
 
 	if got := freshnessWarnThreshold(); got != 15*time.Second {
 		t.Errorf("freshnessWarnThreshold()=%v, want %v", got, 15*time.Second)
@@ -521,8 +521,8 @@ func TestFreshnessThresholds_FromEnv(t *testing.T) {
 		t.Errorf("freshnessStaleThreshold()=%v, want %v", got, 90*time.Second)
 	}
 
-	t.Setenv("BV_FRESHNESS_WARN_S", "-1")
-	t.Setenv("BV_FRESHNESS_STALE_S", "nope")
+	t.Setenv("AGLV_FRESHNESS_WARN_S", "-1")
+	t.Setenv("AGLV_FRESHNESS_STALE_S", "nope")
 
 	if got := freshnessWarnThreshold(); got != 30*time.Second {
 		t.Errorf("freshnessWarnThreshold() invalid env=%v, want %v", got, 30*time.Second)
@@ -3014,8 +3014,8 @@ func TestSnapshotBuilder_AppliesFeedbackWeightsFromBeadsPath(t *testing.T) {
 func TestGitHistoricalBeadsPathIsolationAndQuitCancel(t *testing.T) {
 	cwd := t.TempDir()
 	t.Chdir(cwd)
-	t.Setenv("BV_BACKGROUND_MODE", "1")
-	t.Setenv("BV_NO_SAVED_CONFIG", "")
+	t.Setenv("AGLV_BACKGROUND_MODE", "1")
+	t.Setenv("AGLV_NO_SAVED_CONFIG", "")
 
 	now := time.Date(2026, 6, 15, 12, 0, 0, 0, time.UTC)
 	issues := []model.Issue{
@@ -3180,7 +3180,7 @@ func TestGitHistoricalBeadsPathIsolationAndQuitCancel(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(beadsDir, "sprints.jsonl"), []byte(sprintsRaw), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	t.Setenv("BV_BACKGROUND_MODE", "0")
+	t.Setenv("AGLV_BACKGROUND_MODE", "0")
 	mLiveReload := NewModel(cloneIssuesForAsync(issues), nil, liveBeadsPath, ReadinessScope{ReferenceNow: now})
 	t.Cleanup(mLiveReload.Stop)
 	mLiveReload.reloadSprintsFromDisk(focusList)

@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Dicklesworthstone/beads_viewer/pkg/model"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/model"
 )
 
 func TestComputeTriage_Empty(t *testing.T) {
@@ -622,7 +622,7 @@ func TestComputeTriage_ParentBlockedChildNotTopPickOrClaim(t *testing.T) {
 // TestComputeTriage_ParentChildOpenParentDoesNotBlockChild verifies that
 // when a child has ONLY a parent-child rollup edge to an OPEN, UNBLOCKED
 // parent, the child is treated as ready work — not as "blocked by parent".
-// This matches `br ready`'s semantics (beads_rust's
+// This matches `agl ready`'s semantics (agent_ledger's
 // compute_blocked_issues_map_impl excludes parent-child from direct blocker
 // edges; an open parent only propagates blocking down to its descendants
 // when the parent ITSELF is transitively blocked).
@@ -633,7 +633,7 @@ func TestComputeTriage_ParentBlockedChildNotTopPickOrClaim(t *testing.T) {
 //     parent-child parent as a claim blocker; this test originally asserted
 //     that the child must not appear in top picks while the parent was
 //     open, encoding that aggressive behavior.
-//   - beads_viewer#158 reported this as the inverse of `br ready` — a
+//   - beads_viewer#158 reported this as the inverse of `agl ready` — a
 //     standalone open parent (rollup container) never gates its child's
 //     readiness, and the inverted advice ("Work on parent first to unblock
 //     child") was actively misleading agents.
@@ -1844,7 +1844,7 @@ func TestBuildTopPicks_FiltersBlockedItems(t *testing.T) {
 // actionable work from further down the scored set, not return empty.
 // Pre-fix the buildRecommendations call truncated to opts.TopN before
 // buildTopPicks ran its blocked-filter, so a workload of "8 blocked
-// urgent bugs + 1 ready low-priority task" caused `bv --robot-next`
+// urgent bugs + 1 ready low-priority task" caused `aglv --robot-next`
 // to report no work.
 func TestComputeTriage_TopPicksReachActionableBeyondTopN(t *testing.T) {
 	now := time.Date(2026, 4, 26, 12, 0, 0, 0, time.UTC)
@@ -2210,7 +2210,7 @@ func TestComputeTriageWithOptions_RootIssueID(t *testing.T) {
 // Issue #199: a bead parked in a non-open status (deferred/draft/blocked/...)
 // must never be surfaced as work to start. It is excluded from the actionable
 // set, from quick_wins and from every top pick, and its recommendation keeps
-// the "wait" action instead of the quick-win override — mirroring `br ready`,
+// the "wait" action instead of the quick-win override — mirroring `agl ready`,
 // which only surfaces status=open.
 func TestComputeTriage_ParkedStatusNeverAPick(t *testing.T) {
 	now := time.Date(2026, 9, 2, 12, 0, 0, 0, time.UTC)
@@ -2232,7 +2232,7 @@ func TestComputeTriage_ParkedStatusNeverAPick(t *testing.T) {
 				GroupByLabel:  true,
 			}, now)
 
-			// Counts match `br ready`: exactly one ready bead.
+			// Counts match `agl ready`: exactly one ready bead.
 			if got.QuickRef.ActionableCount != 1 {
 				t.Fatalf("actionable_count = %d, want 1", got.QuickRef.ActionableCount)
 			}

@@ -1,11 +1,11 @@
 > **Status (2026-09-02): historical plan, partially superseded**
-> Shipped: label dashboard (`[`), attention view (`]`), `--robot-label-health/-flow/-attention` with four equal 0.25 health components. Not built: `bv label-velocity`, `--include-graph-metrics`, `DownstreamImpact`, the velocity history chart, the Insights "Label Intelligence" section, and the 30/25/25/20 weights described here.
+> Shipped: label dashboard (`[`), attention view (`]`), `--robot-label-health/-flow/-attention` with four equal 0.25 health components. Not built: `aglv label-velocity`, `--include-graph-metrics`, `DownstreamImpact`, the velocity history chart, the Insights "Label Intelligence" section, and the 30/25/25/20 weights described here.
 
 # Labels View Feature Plan
 
 ## Overview
 
-Labels in bv are not just filters—they're **subgraph selectors** that unlock powerful analysis. This plan designs a Labels View that goes beyond simple filtering to provide label-based graph analysis, health metrics, and cross-label dependency visualization.
+Labels in aglv are not just filters—they're **subgraph selectors** that unlock powerful analysis. This plan designs a Labels View that goes beyond simple filtering to provide label-based graph analysis, health metrics, and cross-label dependency visualization.
 
 ## Core Philosophy
 
@@ -318,23 +318,23 @@ Extend the existing Insights view with label intelligence:
 
 ```bash
 # Label health for all labels
-bv label-health --robot-json
+aglv label-health --robot-json
 # Output: {"labels": [{"name": "frontend", "health": 85, "velocity": 4.2, ...}]}
 
 # Single label deep analysis
-bv label-health database --robot-json
+aglv label-health database --robot-json
 # Output: {"name": "database", "health": 45, "components": {...}, "recommendations": [...]}
 
 # Cross-label flow analysis
-bv label-flow --robot-json
+aglv label-flow --robot-json
 # Output: {"flows": [{"from": "database", "to": "backend", "count": 5}], "insights": [...]}
 
 # Labels needing attention
-bv label-attention --robot-json --limit=3
+aglv label-attention --robot-json --limit=3
 # Output: {"attention": [{"label": "database", "score": 94.2, "reason": "..."}]}
 
 # Velocity trends
-bv label-velocity --robot-json --weeks=4
+aglv label-velocity --robot-json --weeks=4
 # Output: {"labels": [{"name": "frontend", "velocity": [3,5,4,6], "trend": "increasing"}]}
 ```
 
@@ -342,11 +342,11 @@ bv label-velocity --robot-json --weeks=4
 
 ```bash
 # List filtered by label with graph metrics
-bv list --label=frontend --robot-json --include-graph-metrics
+aglv list --label=frontend --robot-json --include-graph-metrics
 # Output: issues with label_pagerank, label_betweenness fields
 
 # List with label health context
-bv list --robot-json --include-label-health
+aglv list --robot-json --include-label-health
 # Output: issues with their label's health score attached
 ```
 

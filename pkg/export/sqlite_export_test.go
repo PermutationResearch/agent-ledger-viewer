@@ -17,8 +17,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Dicklesworthstone/beads_viewer/pkg/analysis"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/model"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/analysis"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/model"
 
 	"modernc.org/sqlite"
 )
@@ -520,8 +520,8 @@ func TestSQLiteExportConfinesFilesAndChunkCleanup(t *testing.T) {
 }
 
 func TestSQLiteExportRespectsUmask(t *testing.T) {
-	const directoryEnv = "BV_TEST_EXPORT_UMASK_DIR"
-	const maskEnv = "BV_TEST_EXPORT_UMASK"
+	const directoryEnv = "AGLV_TEST_EXPORT_UMASK_DIR"
+	const maskEnv = "AGLV_TEST_EXPORT_UMASK"
 	if directory := os.Getenv(directoryEnv); directory != "" {
 		mask := os.Getenv(maskEnv)
 		want := os.FileMode(0644)
@@ -1565,8 +1565,8 @@ func TestSQLiteExport_TriageZeroActionableNoLeakAndProvisionalScrub(t *testing.T
 			Claimable: true,
 			Action:    "Start work on this issue now",
 			Actions: model.IssueActions{
-				Claim: &model.IssueCommand{Shell: "br update prov-1 --status=in_progress"},
-				Show:  &model.IssueCommand{Shell: "br show prov-1"},
+				Claim: &model.IssueCommand{Shell: "agl update prov-1 --status=in_progress"},
+				Show:  &model.IssueCommand{Shell: "agl show prov-1"},
 			},
 		}
 		preGrouped := &analysis.TriageResult{
@@ -1576,17 +1576,17 @@ func TestSQLiteExport_TriageZeroActionableNoLeakAndProvisionalScrub(t *testing.T
 			Recommendations: []analysis.Recommendation{rec},
 			QuickWins:       []analysis.QuickWin{{ID: "prov-1", Title: "Provisional Item", Score: 0.91}},
 			BlockersToClear: []analysis.BlockerItem{{ID: "prov-1", Title: "Provisional Item", Actionable: true}},
-			Commands:        analysis.CommandHelpers{ClaimTop: "br update prov-1 --status=in_progress"},
+			Commands:        analysis.CommandHelpers{ClaimTop: "agl update prov-1 --status=in_progress"},
 			RecommendationsByTrack: []analysis.TrackRecommendationGroup{{
 				TrackID:         "track-A",
 				TopPick:         &analysis.TopPick{ID: "prov-1", Title: "Provisional Item"},
-				ClaimCommand:    "br update prov-1 --status=in_progress",
+				ClaimCommand:    "agl update prov-1 --status=in_progress",
 				Recommendations: []analysis.Recommendation{rec},
 			}},
 			RecommendationsByLabel: []analysis.LabelRecommendationGroup{{
 				Label:           "core",
 				TopPick:         &analysis.TopPick{ID: "prov-1", Title: "Provisional Item"},
-				ClaimCommand:    "br update prov-1 --status=in_progress",
+				ClaimCommand:    "agl update prov-1 --status=in_progress",
 				Recommendations: []analysis.Recommendation{rec},
 			}},
 		}

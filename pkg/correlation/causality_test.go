@@ -253,9 +253,9 @@ func TestCausalityRevisionAnchorClocks(t *testing.T) {
 }
 
 func TestCausalityExtractorAndCacheEvidence(t *testing.T) {
-	t.Setenv("BV_ROBOT", "1")
-	t.Setenv("BV_NO_CACHE", "")
-	t.Setenv("BV_CACHE_DIR", t.TempDir())
+	t.Setenv("AGLV_ROBOT", "1")
+	t.Setenv("AGLV_NO_CACHE", "")
+	t.Setenv("AGLV_CACHE_DIR", t.TempDir())
 	dep := `[{"depends_on_id":"B","type":"blocks"}]`
 	records := func(status, deps, blocker string) string {
 		return causalRecord("A", status, deps) + causalRecord("B", blocker, "")

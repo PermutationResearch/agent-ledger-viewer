@@ -687,7 +687,7 @@ func generateUltimateHTMLWithTime(title, dataHash, graphDataJSON string, nodeCou
 <body>
     <header>
         <div class="logo">
-            <div class="logo-icon">bv</div>
+            <div class="logo-icon">aglv</div>
             <h1><span>%s</span> Graph</h1>
         </div>
         <div class="toolbar">
@@ -988,7 +988,7 @@ func generateUltimateHTMLWithTime(title, dataHash, graphDataJSON string, nodeCou
     </main>
     <footer>
         <div>Generated %s | Hash: %s</div>
-        <div>Project: %s | <a href="https://github.com/Dicklesworthstone/beads_viewer">bv</a></div>
+        <div>Project: %s | <a href="https://github.com/PermutationResearch/agent-ledger-viewer">aglv</a></div>
     </footer>
     <div class="toast" id="toast"></div>
     <div class="context-menu" id="context-menu">
@@ -2602,7 +2602,7 @@ function checkStandaloneDep(fromId, toId) {
         DATA.source_kind !== 'workspace' &&
         !DATA.as_of && !DATA.as_of_commit;
     if (allowCmd && !res.crossRepo) {
-        res.command = 'br dep add ' + quoteStandaloneWord(fromId) + ' ' + quoteStandaloneWord(toId);
+        res.command = 'agl dep add ' + quoteStandaloneWord(fromId) + ' ' + quoteStandaloneWord(toId);
     }
     return res;
 }

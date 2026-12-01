@@ -18,8 +18,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Dicklesworthstone/beads_viewer/internal/env"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/version"
+	"github.com/PermutationResearch/agent-ledger-viewer/internal/env"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/version"
 )
 
 // Note: WriteGitHubActionsWorkflow is defined in github.go
@@ -27,7 +27,7 @@ import (
 // ViewerAssetsFS embeds the tracked production viewer_assets files for static
 // site export without dev-only files (graph-demo.html, hybrid_scorer.test.js)
 // or gitignored local wasm-pack output directories (viewer_assets/wasm/, which
-// is populated opt-in per bundle via BV_BUILD_HYBRID_WASM / .bv/wasm/hybrid).
+// is populated opt-in per bundle via AGLV_BUILD_HYBRID_WASM / .bv/wasm/hybrid).
 //
 //go:embed viewer_assets/index.html viewer_assets/head_init.js viewer_assets/viewer.js viewer_assets/styles.css viewer_assets/graph.js viewer_assets/charts.js viewer_assets/hybrid_scorer.js viewer_assets/wasm_loader.js viewer_assets/coi-serviceworker.js viewer_assets/vendor
 var ViewerAssetsFS embed.FS
@@ -200,7 +200,7 @@ func (b *Bundle) writeFile(name string, perm os.FileMode, write func(io.Writer) 
 }
 
 // EmbedAssets copies all embedded viewer assets to the specified output directory.
-// If title is provided, it replaces "Beads Viewer" in index.html.
+// If title is provided, it replaces "Agent Ledger Viewer" in index.html.
 func EmbedAssets(outputDir, title string) error {
 	return EmbedAssetsWithSubtitle(outputDir, title, "")
 }
@@ -217,7 +217,7 @@ func EmbedAssetsWithSubtitle(outputDir, title, subtitle string) error {
 }
 
 // CopyEmbeddedAssets copies all embedded viewer assets to the specified output directory.
-// If title is provided, it replaces "Beads Viewer" in index.html.
+// If title is provided, it replaces "Agent Ledger Viewer" in index.html.
 func CopyEmbeddedAssets(outputDir, title string) error {
 	return EmbedAssetsWithSubtitle(outputDir, title, "")
 }
@@ -410,7 +410,7 @@ func isDevOnlyAsset(relPath string) bool {
 var (
 	offlineAssetDirectories     = []string{"beads.sqlite3", "beads.sqlite3.config.json", "chunks", "data", "wasm"}
 	cacheBusterVersionSanitizer = regexp.MustCompile(`[^a-zA-Z0-9._-]+`)
-	defaultNavbarH1Pattern      = regexp.MustCompile(`(<h1\b[^>]*>)Beads Viewer(</h1>)`)
+	defaultNavbarH1Pattern      = regexp.MustCompile(`(<h1\b[^>]*>)Agent Ledger Viewer(</h1>)`)
 	firstNavbarH1Pattern        = regexp.MustCompile(`<h1\b[^>]*>[^<]*</h1>`)
 )
 
@@ -426,7 +426,7 @@ func replaceTitle(content, title string) string {
 	safeTitle := html.EscapeString(title)
 
 	// Replace title in <title> tag
-	content = strings.Replace(content, "<title>Beads Viewer</title>", "<title>"+safeTitle+"</title>", 1)
+	content = strings.Replace(content, "<title>Agent Ledger Viewer</title>", "<title>"+safeTitle+"</title>", 1)
 
 	// Replace title in navbar h1 header while preserving existing h1 attributes/classes
 	if loc := defaultNavbarH1Pattern.FindStringSubmatchIndex(content); loc != nil {

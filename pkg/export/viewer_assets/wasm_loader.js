@@ -96,7 +96,7 @@ function resolveHybridReferenceNowMs() {
   if (typeof viewerNow === 'number' && Number.isFinite(viewerNow) && viewerNow > 0) {
     return viewerNow;
   }
-  const winNow = typeof window !== 'undefined' ? window.BV_REFERENCE_NOW_MS : undefined;
+  const winNow = typeof window !== 'undefined' ? window.AGLV_REFERENCE_NOW_MS : undefined;
   if (typeof winNow === 'number' && Number.isFinite(winNow) && winNow > 0) {
     return winNow;
   }
@@ -120,7 +120,7 @@ async function resolveHasHybridWasm(metaOverride) {
   };
 
   const direct = pickFlag(metaOverride)
-    ?? pickFlag(typeof window !== 'undefined' ? window.BV_META : null)
+    ?? pickFlag(typeof window !== 'undefined' ? window.AGLV_META : null)
     ?? pickFlag(typeof window !== 'undefined' ? window.beadsViewer?.getMeta?.() : null);
   if (direct !== undefined) {
     return direct;
@@ -132,7 +132,7 @@ async function resolveHasHybridWasm(metaOverride) {
       if (resp.ok) {
         const json = await resp.json();
         if (typeof window !== 'undefined') {
-          window.BV_META = json;
+          window.AGLV_META = json;
         }
         return json?.has_hybrid_wasm === true || json?.has_hybrid_wasm === 'true';
       }

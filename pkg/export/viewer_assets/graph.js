@@ -798,7 +798,7 @@ function resolveGraphReferenceNowMs() {
     if (Number.isFinite(viewerNow) && viewerNow > 0) {
         return viewerNow;
     }
-    const globalNow = Number(window.BV_REFERENCE_NOW_MS);
+    const globalNow = Number(window.AGLV_REFERENCE_NOW_MS);
     if (Number.isFinite(globalNow) && globalNow > 0) {
         return globalNow;
     }
@@ -1602,7 +1602,7 @@ export async function initGraph(containerId, options = {}) {
 export async function loadPrecomputedLayout(issues, dependencies) {
     try {
         const meta = typeof window !== 'undefined'
-            ? (window.BV_META || window.beadsViewer?.getMeta?.() || null)
+            ? (window.AGLV_META || window.beadsViewer?.getMeta?.() || null)
             : null;
         const generatedRaw = meta?.generated_at ?? meta?.exported_at ?? meta?.created_at ?? meta?.timestamp;
         const parsedTs = generatedRaw ? Date.parse(String(generatedRaw)) : NaN;
@@ -6067,7 +6067,7 @@ export function getTimeTravelState() {
 
 /**
  * Transform robot-history format to timeline format for time-travel
- * @param {Object} robotHistory - Output from bv --robot-history
+ * @param {Object} robotHistory - Output from aglv --robot-history
  * @returns {Object} Timeline format { commits: [...] }
  */
 export function transformHistoryToTimeline(robotHistory) {

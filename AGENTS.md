@@ -4,7 +4,7 @@ GitHub Actions must NEVER be used for ANY purpose in this project. Do not create
 
 Use [DSR (Doodlestein Self-Releaser)](https://github.com/Dicklesworthstone/doodlestein_self_releaser) directly for CI, checks, builds, tests, releases, deployment automation, scheduled jobs, and other automation. DSR is the execution path, not a fallback after trying Actions. Existing workflow YAML may remain as input for local DSR/`act` execution; that does not authorize execution through GitHub Actions. Do not delete those definitions merely to enforce this policy. Keep all existing quality gates and evidence requirements when routing work through DSR.
 
-# AGENTS.md — beads_viewer
+# AGENTS.md — agent-ledger-viewer
 
 > Guidelines for AI coding agents working in this Go codebase.
 
@@ -26,9 +26,9 @@ are load-bearing for perf work and are NOT duplicated below, so they cannot drif
   proof-class inflation, golden regeneration reflex, commit-stream pumping, tautological tests,
   easy-lever cherry-picking, close-pump abuse, scope-splitting, spec-editing as progress,
   conformance metastasis, dependency smuggling, bench-path hardcoding.
-- **`### Work-Graph Discipline`** — JSONL is truth and `beads.db` is disposable, `br sync
+- **`### Work-Graph Discipline`** — JSONL is truth and `beads.db` is disposable, `agl sync
   --import-only` after every pull, single-writer on graph structure, closure on cited evidence
-  with blocker beads gated on their named probe, `br dep cycles` stays empty.
+  with blocker beads gated on their named probe, `agl dep cycles` stays empty.
 
 The three that most often decide whether a number here is real: a **self-speedup is
 MAINTENANCE, not a win** — a win needs the incumbent live in the SAME invocation; **never
@@ -186,7 +186,7 @@ Cross-package integration tests live in the `tests/` directory.
 
 ### Never Open Browsers
 
-**Tests must NEVER automatically open a browser.** All browser-opening functions check `BV_NO_BROWSER` and `BV_TEST_MODE` environment variables. These are set globally via `TestMain` in:
+**Tests must NEVER automatically open a browser.** All browser-opening functions check `AGLV_NO_BROWSER` and `AGLV_TEST_MODE` environment variables. These are set globally via `TestMain` in:
 - `tests/e2e/common_test.go`
 - `pkg/export/main_test.go`
 - `pkg/ui/main_test.go`
@@ -256,9 +256,9 @@ If you aren't 100% sure how to use a third-party library, **SEARCH ONLINE** to f
 
 ---
 
-## beads_viewer — This Project
+## agent-ledger-viewer — This Project
 
-**This is the project you're working on.** beads_viewer (`bv`) is a graph-aware triage engine for Beads projects (`.beads/beads.db` SQLite and `.beads/issues.jsonl` in current `br` and Dolt-backed `bd` workspaces, with `.beads/beads.jsonl` supported for legacy workspaces). It computes PageRank, betweenness, critical path, cycles, HITS, eigenvector, and k-core metrics deterministically. It provides both an interactive TUI and machine-readable `--robot-*` JSON outputs for AI agent consumption.
+**This is the project you're working on.** agent-ledger-viewer (`aglv`) is a graph-aware triage engine for Beads projects (`.beads/beads.db` SQLite and `.beads/issues.jsonl` in current `agl` and Dolt-backed `bd` workspaces, with `.beads/beads.jsonl` supported for legacy workspaces). It computes PageRank, betweenness, critical path, cycles, HITS, eigenvector, and k-core metrics deterministically. It provides both an interactive TUI and machine-readable `--robot-*` JSON outputs for AI agent consumption.
 
 ### What It Does
 
@@ -285,9 +285,9 @@ Analyzes Beads issue graphs to produce actionable triage recommendations, parall
 ### Project Structure
 
 ```
-beads_viewer/
+agent-ledger-viewer/
 ├── go.mod                          # Module root (Go 1.26.11+)
-├── cmd/bv/                         # CLI entry point (Cobra/pflag and robot registry)
+├── cmd/aglv/                         # CLI entry point (Cobra/pflag and robot registry)
 ├── internal/
 │   ├── datasource/                 # Smart source discovery & validation (SQLite WAL, Dolt, JSONL)
 │   ├── docgen/                     # Deterministic CLI/env/schema documentation generator
@@ -332,7 +332,7 @@ beads_viewer/
 - **Division safety** — always guard against division by zero before computing averages/ratios
 - **Nil checks** — always check for nil before dereferencing pointers, especially in graph traversal
 - **Concurrency** — use `sync.RWMutex` for shared state; capture channels before unlock to avoid races
-- **Browser safety** — all browser-opening functions gated by `BV_NO_BROWSER` / `BV_TEST_MODE` env vars (read through `internal/env`)
+- **Browser safety** — all browser-opening functions gated by `AGLV_NO_BROWSER` / `AGLV_TEST_MODE` env vars (read through `internal/env`)
 - **Typed environment registry** — never call raw `os.Getenv("BV_*")` or `os.Getenv("BEADS_*")` in production packages; read through `internal/env` (`TestEnv_NoRawGetenvInProductionCode`)
 - **TUI `Model` pointer receivers** — unexported methods on `ui.Model` (`pkg/ui`) must use `(m *Model)` pointer receivers (`TestModelUnexportedMethodsUsePointerReceivers`)
 
@@ -345,27 +345,27 @@ beads_viewer/
 
 ### Hybrid Semantic Search (CLI)
 
-`bv --search` supports hybrid ranking (text + graph metrics).
+`aglv --search` supports hybrid ranking (text + graph metrics).
 
 ```bash
 # Default (text-only)
-bv --search "login oauth"
+aglv --search "login oauth"
 
 # Hybrid mode with preset
-bv --search "login oauth" --search-mode hybrid --search-preset impact-first
+aglv --search "login oauth" --search-mode hybrid --search-preset impact-first
 
 # Hybrid with custom weights
-bv --search "login oauth" --search-mode hybrid \
+aglv --search "login oauth" --search-mode hybrid \
   --search-weights '{"text":0.4,"pagerank":0.2,"status":0.15,"impact":0.1,"priority":0.1,"recency":0.05}'
 
 # Robot JSON output (adds mode/preset/weights + component_scores for hybrid)
-bv --search "login oauth" --search-mode hybrid --robot-search
+aglv --search "login oauth" --search-mode hybrid --robot-search
 ```
 
 Env defaults:
-- `BV_SEARCH_MODE` (text|hybrid)
-- `BV_SEARCH_PRESET` (default|bug-hunting|sprint-planning|impact-first|text-only)
-- `BV_SEARCH_WEIGHTS` (JSON string, overrides preset)
+- `AGLV_SEARCH_MODE` (text|hybrid)
+- `AGLV_SEARCH_PRESET` (default|bug-hunting|sprint-planning|impact-first|text-only)
+- `AGLV_SEARCH_WEIGHTS` (JSON string, overrides preset)
 
 ### Static Site Export for Stakeholder Reporting
 
@@ -373,10 +373,10 @@ Generate a static dashboard for non-technical stakeholders:
 
 ```bash
 # Interactive wizard (recommended)
-bv --pages
+aglv --pages
 
 # Or export locally
-bv --export-pages ./dashboard --pages-title "Sprint 42 Status"
+aglv --export-pages ./dashboard --pages-title "Sprint 42 Status"
 ```
 
 The output is a self-contained HTML/JS bundle that:
@@ -387,13 +387,13 @@ The output is a self-contained HTML/JS bundle that:
 - Requires no installation to view
 
 **Deployment options:**
-- `bv --pages` → Interactive wizard for GitHub Pages deployment
-- `bv --export-pages ./dir` → Local export for custom hosting
-- `bv --preview-pages ./dir` → Preview bundle locally
+- `aglv --pages` → Interactive wizard for GitHub Pages deployment
+- `aglv --export-pages ./dir` → Local export for custom hosting
+- `aglv --preview-pages ./dir` → Preview bundle locally
 
 **For CI/CD integration:**
 ```bash
-bv --export-pages ./bv-pages --pages-title "Nightly Build"
+aglv --export-pages ./bv-pages --pages-title "Nightly Build"
 # Then deploy ./bv-pages to your hosting of choice
 ```
 
@@ -502,11 +502,11 @@ A mail-like layer that lets coding agents coordinate asynchronously via MCP tool
 
 ---
 
-## Beads (br) — Dependency-Aware Issue Tracking
+## Beads (agl) — Dependency-Aware Issue Tracking
 
-Beads provides a lightweight, dependency-aware issue database and CLI (`br` - beads_rust) for selecting "ready work," setting priorities, and tracking status. It complements MCP Agent Mail's messaging and file reservations.
+Beads provides a lightweight, dependency-aware issue database and CLI (`agl` - agent_ledger) for selecting "ready work," setting priorities, and tracking status. It complements MCP Agent Mail's messaging and file reservations.
 
-**Important:** `br` is non-invasive—it NEVER runs git commands automatically. You must manually commit changes after `br sync --flush-only`.
+**Important:** `agl` is non-invasive—it NEVER runs git commands automatically. You must manually commit changes after `agl sync --flush-only`.
 
 ### Conventions
 
@@ -518,7 +518,7 @@ Beads provides a lightweight, dependency-aware issue database and CLI (`br` - be
 
 1. **Pick ready work (Beads):**
    ```bash
-   br ready --json  # Choose highest priority, no blockers
+   agl ready --json  # Choose highest priority, no blockers
    ```
 
 2. **Reserve edit surface (Mail):**
@@ -535,8 +535,8 @@ Beads provides a lightweight, dependency-aware issue database and CLI (`br` - be
 
 5. **Complete and release:**
    ```bash
-   br close 123 --reason "Completed"
-   br sync --flush-only  # Export to JSONL (no git operations)
+   agl close 123 --reason "Completed"
+   agl sync --flush-only  # Export to JSONL (no git operations)
    ```
    ```
    release_file_reservations(project_key, agent_name, paths=["pkg/**"])
@@ -554,17 +554,17 @@ Beads provides a lightweight, dependency-aware issue database and CLI (`br` - be
 
 ---
 
-## bv — Graph-Aware Triage Engine
+## aglv — Graph-Aware Triage Engine
 
-bv is a graph-aware triage engine for Beads projects (`.beads/beads.db` SQLite and `.beads/issues.jsonl` in current `br` and Dolt-backed `bd` workspaces, with `.beads/beads.jsonl` supported for legacy workspaces). It computes PageRank, betweenness, critical path, cycles, HITS, eigenvector, and k-core metrics deterministically.
+aglv is a graph-aware triage engine for Beads projects (`.beads/beads.db` SQLite and `.beads/issues.jsonl` in current `agl` and Dolt-backed `bd` workspaces, with `.beads/beads.jsonl` supported for legacy workspaces). It computes PageRank, betweenness, critical path, cycles, HITS, eigenvector, and k-core metrics deterministically.
 
-**Scope boundary:** bv handles *what to work on* (triage, priority, planning). For agent-to-agent coordination (messaging, work claiming, file reservations), use MCP Agent Mail.
+**Scope boundary:** aglv handles *what to work on* (triage, priority, planning). For agent-to-agent coordination (messaging, work claiming, file reservations), use MCP Agent Mail.
 
-**CRITICAL: Use ONLY `--robot-*` flags. Bare `bv` launches an interactive TUI that blocks your session.**
+**CRITICAL: Use ONLY `--robot-*` flags. Bare `aglv` launches an interactive TUI that blocks your session.**
 
 ### The Workflow: Start With Triage
 
-**`bv --robot-triage` is your single entry point.** Its `triage` object contains:
+**`aglv --robot-triage` is your single entry point.** Its `triage` object contains:
 - `quick_ref`: at-a-glance counts + top 3 picks
 - `recommendations`: ranked actionable items with scores, reasons, unblock info
 - `quick_wins`: low-effort high-impact items
@@ -573,9 +573,9 @@ bv is a graph-aware triage engine for Beads projects (`.beads/beads.db` SQLite a
 - `commands`: copy-paste shell commands for next steps
 
 ```bash
-bv --robot-triage        # THE MEGA-COMMAND: start here (ready leaf work; pass --robot-include-inactive for diagnostics)
-bv --robot-next          # Minimal: just the single top pick + claim command
-bv --robot-graph --format toon  # Compact tabular TOON output where beneficial
+aglv --robot-triage        # THE MEGA-COMMAND: start here (ready leaf work; pass --robot-include-inactive for diagnostics)
+aglv --robot-next          # Minimal: just the single top pick + claim command
+aglv --robot-graph --format toon  # Compact tabular TOON output where beneficial
 ```
 
 ### Command Reference
@@ -617,12 +617,12 @@ bv --robot-graph --format toon  # Compact tabular TOON output where beneficial
 ### Scoping & Filtering
 
 ```bash
-bv --robot-plan --label backend              # Scope to label's subgraph
-bv --robot-insights --as-of HEAD~30          # Historical point-in-time
-bv --recipe actionable --robot-plan          # Pre-filter: ready to work
-bv --recipe high-impact --robot-triage       # Pre-filter: top PageRank
-bv --robot-triage --robot-triage-by-track    # Group by parallel work streams
-bv --robot-triage --robot-triage-by-label    # Group by domain
+aglv --robot-plan --label backend              # Scope to label's subgraph
+aglv --robot-insights --as-of HEAD~30          # Historical point-in-time
+aglv --recipe actionable --robot-plan          # Pre-filter: ready to work
+aglv --recipe high-impact --robot-triage       # Pre-filter: top PageRank
+aglv --robot-triage --robot-triage-by-track    # Group by parallel work streams
+aglv --robot-triage --robot-triage-by-label    # Group by domain
 ```
 
 ### Understanding Robot Output
@@ -644,11 +644,11 @@ live tracker route; inspect the suggested action's original ID and directory.
 ### jq Quick Reference
 
 ```bash
-bv --robot-triage | jq '.triage.quick_ref'                 # At-a-glance summary
-bv --robot-triage | jq '.triage.recommendations[0]'         # Top recommendation
-bv --robot-plan | jq '.plan.summary.highest_impact'        # Best unblock target
-bv --robot-insights | jq '.status'                                    # Check metric readiness
-bv --robot-insights | jq '{status: .status.Cycles, cycles: .Cycles}'  # Circular deps + status (must fix!)
+aglv --robot-triage | jq '.triage.quick_ref'                 # At-a-glance summary
+aglv --robot-triage | jq '.triage.recommendations[0]'         # Top recommendation
+aglv --robot-plan | jq '.plan.summary.highest_impact'        # Best unblock target
+aglv --robot-insights | jq '.status'                                    # Check metric readiness
+aglv --robot-insights | jq '{status: .status.Cycles, cycles: .Cycles}'  # Circular deps + status (must fix!)
 ```
 
 ---
@@ -791,7 +791,7 @@ rg -l -t go 'sync.Mutex' | xargs ast-grep run -l Go -p 'mu.Lock()'
 
 ```
 mcp__morph-mcp__warp_grep(
-  repoPath: "/dp/beads_viewer",
+  repoPath: "/dp/agent-ledger-viewer",
   query: "How does the correlation package detect orphan commits?"
 )
 ```
@@ -880,7 +880,7 @@ Treat cass as a way to avoid re-solving problems other agents already handled.
 1. **File issues for remaining work** - Create issues for anything that needs follow-up
 2. **Run quality gates** (if code changed) - Tests, linters, builds
 3. **Update issue status** - Close finished work, update in-progress items
-4. **Sync beads** - `br sync --flush-only` to export to JSONL
+4. **Sync beads** - `agl sync --flush-only` to export to JSONL
 5. **Hand off** - Provide context for next session
 
 ---
@@ -909,7 +909,7 @@ NEVER EVER DO THAT AGAIN. The answer is literally ALWAYS the same: those are cha
 
 Also, if I ask you to explicitly use your built-in TODO functionality, don't complain about this and say you need to use beads. You can use built-in TODOs if I tell you specifically to do so. Always comply with such orders.
 
-For any web requests you must make with curl or otherwise, identify yourself honestly: use a User-Agent that names this project, e.g. "beads_viewer-agent (+https://github.com/Dicklesworthstone/beads_viewer)". Never borrow another product's or company's crawler or client User-Agent, and never spoof a client to get past a block.
+For any web requests you must make with curl or otherwise, identify yourself honestly: use a User-Agent that names this project, e.g. "beads_viewer-agent (+https://github.com/PermutationResearch/agent-ledger-viewer)". Never borrow another product's or company's crawler or client User-Agent, and never spoof a client to get past a block.
 
 <!-- bv-agent-instructions-v8 -->
 
@@ -917,21 +917,21 @@ For any web requests you must make with curl or otherwise, identify yourself hon
 
 ## Beads Workflow Integration
 
-This project uses a Beads tracker—either the Go `bd` CLI or the Rust `br` CLI—for issue tracking, plus [beads_viewer](https://github.com/Dicklesworthstone/beads_viewer) (`bv`) for graph-aware triage. Issues are stored in `.beads/`. `bv` auto-discovers supported JSONL exports, including `.beads/issues.jsonl` and legacy `.beads/beads.jsonl`.
+This project uses a Beads tracker—either the Go `bd` CLI or the Rust `agl` CLI—for issue tracking, plus [agent-ledger-viewer](https://github.com/PermutationResearch/agent-ledger-viewer) (`aglv`) for graph-aware triage. Issues are stored in `.beads/`. `aglv` auto-discovers supported JSONL exports, including `.beads/issues.jsonl` and legacy `.beads/beads.jsonl`.
 
-**Choose the tracker CLI from this repository's instructions and configuration.** Use `bd` commands in a Go Beads workspace and `br` commands in a beads_rust workspace. Do not run both trackers against the same workspace or infer the tracker solely from the JSONL filename.
+**Choose the tracker CLI from this repository's instructions and configuration.** Use `bd` commands in a Go Beads workspace and `agl` commands in a agent_ledger workspace. Do not run both trackers against the same workspace or infer the tracker solely from the JSONL filename.
 
 ### Using bv as an AI sidecar
 
-bv is a graph-aware triage engine for Beads projects. Instead of parsing .beads/issues.jsonl / .beads/beads.jsonl directly or hallucinating graph traversal, use robot flags for deterministic, dependency-aware outputs with precomputed metrics (PageRank, betweenness, critical path, cycles, HITS, eigenvector, k-core).
+aglv is a graph-aware triage engine for Beads projects. Instead of parsing .beads/issues.jsonl / .beads/beads.jsonl directly or hallucinating graph traversal, use robot flags for deterministic, dependency-aware outputs with precomputed metrics (PageRank, betweenness, critical path, cycles, HITS, eigenvector, k-core).
 
-**Scope boundary:** bv handles *what to work on* (triage, priority, planning). The selected tracker CLI (`bd` or `br`) handles creating, claiming, modifying, and closing beads.
+**Scope boundary:** aglv handles *what to work on* (triage, priority, planning). The selected tracker CLI (`bd` or `agl`) handles creating, claiming, modifying, and closing beads.
 
-**CRITICAL: Use ONLY --robot-* flags. Bare bv launches an interactive TUI that blocks your session.**
+**CRITICAL: Use ONLY --robot-* flags. Bare aglv launches an interactive TUI that blocks your session.**
 
 #### The Workflow: Start With Triage
 
-**`bv --robot-triage` is your single entry point.** Its `triage` object contains:
+**`aglv --robot-triage` is your single entry point.** Its `triage` object contains:
 - `quick_ref`: at-a-glance counts + top 3 picks
 - `recommendations`: ranked actionable items with scores, reasons, unblock info
 - `quick_wins`: low-effort high-impact items
@@ -940,8 +940,8 @@ bv is a graph-aware triage engine for Beads projects. Instead of parsing .beads/
 - `commands`: copy-paste shell commands for next steps
 
 ```bash
-bv --robot-triage        # THE MEGA-COMMAND: start here
-bv --robot-next          # Minimal: just the single top pick + claim command
+aglv --robot-triage        # THE MEGA-COMMAND: start here
+aglv --robot-next          # Minimal: just the single top pick + claim command
 
 # TOON output (--format toon): a compact tabular encoding. Measured on this
 # repository it is 7% smaller than JSON for --robot-graph but 9-15% LARGER for
@@ -950,13 +950,13 @@ bv --robot-next          # Minimal: just the single top pick + claim command
 # TOON encoding shells out to the tru binary. With no encoder installed,
 # --format toon prints a fallback warning, emits JSON with output_format "json",
 # and --stats prints no sizes at all.
-bv --robot-graph --format toon
-bv --robot-triage --format toon --stats
+aglv --robot-graph --format toon
+aglv --robot-triage --format toon --stats
 ```
 
 By default, `triage.recommendations` and `triage.quick_ref.top_picks` surface ready, actionable leaf work (pass `--robot-include-inactive` to inspect blocked, deferred, parked, or umbrella epic items; assigned `in_progress` items remain marked `claimable=false`). A suggested action records its original local ID, working directory, and tracker route. Use that route rather than a namespaced display ID or an unrelated current directory. Inspect current tracker state before execution: analysis does not reserve work or guarantee that a later claim succeeds.
 
-#### Other bv Commands
+#### Other aglv Commands
 
 | Command | Returns |
 |---------|---------|
@@ -970,37 +970,37 @@ By default, `triage.recommendations` and `triage.quick_ref.top_picks` surface re
 | `--bead-history <id>` | Single-bead lifecycle events and correlated git commits |
 | `--robot-graph [--graph-format=json\|dot\|mermaid]` | Dependency graph export |
 
-Robot analysis commands default to JSON; `--format toon` selects TOON, and `--robot-help` defaults to text. In JSON mode, `--graph-format=dot` or `mermaid` puts diagram text in the `graph` field (`bv --robot-graph --graph-format=dot | jq -r .graph`).
+Robot analysis commands default to JSON; `--format toon` selects TOON, and `--robot-help` defaults to text. In JSON mode, `--graph-format=dot` or `mermaid` puts diagram text in the `graph` field (`aglv --robot-graph --graph-format=dot | jq -r .graph`).
 
 #### Scoping & Filtering
 
 ```bash
-bv --robot-plan --label backend              # Scope to label's subgraph
-bv --robot-insights --as-of HEAD~30          # Historical point-in-time
-bv --recipe actionable --robot-plan          # Pre-filter: ready to work (no blockers)
-bv --recipe high-impact --robot-triage       # Pre-filter: top PageRank scores
+aglv --robot-plan --label backend              # Scope to label's subgraph
+aglv --robot-insights --as-of HEAD~30          # Historical point-in-time
+aglv --recipe actionable --robot-plan          # Pre-filter: ready to work (no blockers)
+aglv --recipe high-impact --robot-triage       # Pre-filter: top PageRank scores
 ```
 
 ### Tracker Commands for Issue Management
 
 Use exactly one command family, matching the tracker configured for the repository.
 
-#### Rust beads_rust (`br`)
+#### Rust agent_ledger (`agl`)
 
-Use `br` 0.6.0 or newer when executing saved claim commands. It rechecks
+Use `agl` 0.6.0 or newer when executing saved claim commands. It rechecks
 deferred status and future `defer_until` values when the claim runs, so a
 recommendation captured before a deferral cannot bypass it. This requirement
 applies to executing tracker claims.
 
 ```bash
-br ready --json                       # Show issues ready to work (no blockers)
-br list --status=open --json          # All open issues
-br show <id> --json                   # Full issue details with dependencies
-br create --title="..." --type=task --priority=2 --json
-br update <id> --claim --json         # Claim for the current actor and start work
-br close <id> --reason="Completed" --json
-br close <id1> <id2> --reason="Completed" --json
-br sync --flush-only                  # Export DB to JSONL after Beads mutations
+agl ready --json                       # Show issues ready to work (no blockers)
+agl list --status=open --json          # All open issues
+agl show <id> --json                   # Full issue details with dependencies
+agl create --title="..." --type=task --priority=2 --json
+agl update <id> --claim --json         # Claim for the current actor and start work
+agl close <id> --reason="Completed" --json
+agl close <id1> <id2> --reason="Completed" --json
+agl sync --flush-only                  # Export DB to JSONL after Beads mutations
 ```
 
 #### Go Beads (`bd`)
@@ -1012,24 +1012,24 @@ bd create "..." -t task -p 2 --json
 bd update <id> --claim --json         # Atomically claim work
 bd close <id> --json
 bd dep add <issue> <depends-on>
-bd export -o .beads/issues.jsonl        # Refresh the compatibility export read by bv
+bd export -o .beads/issues.jsonl        # Refresh the compatibility export read by aglv
 ```
 
 ### Workflow Pattern
 
-1. **Triage**: Run `bv --robot-triage` to find the highest-impact actionable work
+1. **Triage**: Run `aglv --robot-triage` to find the highest-impact actionable work
 2. **Verify**: Check the selected tracker's `show`/`ready` output before claiming
-3. **Claim**: Use `br update <id> --claim --json` or `bd update <id> --claim --json`
+3. **Claim**: Use `agl update <id> --claim --json` or `bd update <id> --claim --json`
 4. **Work**: Implement the task
 5. **Complete**: Use the selected tracker's `close` command
-6. **Refresh for bv**: Run `br sync --flush-only` or the `bd export` command above so the JSONL export is current
+6. **Refresh for aglv**: Run `agl sync --flush-only` or the `bd export` command above so the JSONL export is current
 
 ### Key Concepts
 
-- **Dependencies**: Issues can block other issues. `br ready --json` and `bd ready --json` show unblocked work.
+- **Dependencies**: Issues can block other issues. `agl ready --json` and `bd ready --json` show unblocked work.
 - **Priority**: P0=critical, P1=high, P2=medium, P3=low, P4=backlog (use numbers 0-4, not words)
 - **Types**: task, bug, feature, epic, chore, docs, question
-- **Blocking**: Use `br dep add <issue> <depends-on>` or `bd dep add <issue> <depends-on>` to add dependencies
+- **Blocking**: Use `agl dep add <issue> <depends-on>` or `bd dep add <issue> <depends-on>` to add dependencies
 
 ### Git Policy
 

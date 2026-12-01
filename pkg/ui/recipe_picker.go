@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/Dicklesworthstone/beads_viewer/pkg/recipe"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/recipe"
 
 	"github.com/charmbracelet/lipgloss"
 )

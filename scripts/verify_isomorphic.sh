@@ -23,7 +23,7 @@
 #   SKIP_BUILD=1  Skip building (use existing binaries)
 
 set -euo pipefail
-export BV_NO_BROWSER=1 BV_TEST_MODE=1 BV_NO_SAVED_CONFIG=1 BV_NO_UPDATE_CHECK=1
+export AGLV_NO_BROWSER=1 AGLV_TEST_MODE=1 AGLV_NO_SAVED_CONFIG=1 AGLV_NO_UPDATE_CHECK=1
 export SOURCE_DATE_EPOCH="${SOURCE_DATE_EPOCH:-1788220800}"
 
 # Configuration
@@ -106,7 +106,7 @@ build_baseline() {
     git -C "$PROJECT_ROOT" worktree add --detach -q "$BASELINE_WORKTREE" "$BASELINE_SHA"
 
     log_verbose "Building baseline binary..."
-    (cd "$BASELINE_WORKTREE" && go build -o "$BASELINE_BIN" ./cmd/bv)
+    (cd "$BASELINE_WORKTREE" && go build -o "$BASELINE_BIN" ./cmd/aglv)
 
     log_success "Baseline built: $BASELINE_BIN"
 }
@@ -114,7 +114,7 @@ build_baseline() {
 # Build current version
 build_current() {
     log_info "Building current version..."
-    (cd "$PROJECT_ROOT" && go build -o "$CURRENT_BIN" ./cmd/bv)
+    (cd "$PROJECT_ROOT" && go build -o "$CURRENT_BIN" ./cmd/aglv)
     log_success "Current built: $CURRENT_BIN"
 }
 

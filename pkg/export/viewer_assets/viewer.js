@@ -1,5 +1,5 @@
 /**
- * Beads Viewer - Static SQL.js WASM-based issue viewer
+ * Agent Ledger Viewer - Static SQL.js WASM-based issue viewer
  *
  * Follows mcp_agent_mail's architecture for client-side sql.js querying with:
  * - OPFS caching for offline support
@@ -280,8 +280,8 @@ function statusBadgeClass(status) {
 
 function getReferenceNowMs() {
   if (!DB_STATE.db) {
-    return (typeof window !== 'undefined' && Number.isFinite(window.BV_REFERENCE_NOW_MS) && window.BV_REFERENCE_NOW_MS > 0)
-      ? window.BV_REFERENCE_NOW_MS
+    return (typeof window !== 'undefined' && Number.isFinite(window.AGLV_REFERENCE_NOW_MS) && window.AGLV_REFERENCE_NOW_MS > 0)
+      ? window.AGLV_REFERENCE_NOW_MS
       : Date.now();
   }
   if (DB_STATE.referenceDb === DB_STATE.db && Number.isFinite(DB_STATE.referenceNowMs) && DB_STATE.referenceNowMs > 0) {
@@ -327,7 +327,7 @@ function getReferenceNowMs() {
   DB_STATE.referenceDb = DB_STATE.db;
   DB_STATE.referenceNowMs = finalNow;
   if (typeof window !== 'undefined') {
-    window.BV_REFERENCE_NOW_MS = finalNow;
+    window.AGLV_REFERENCE_NOW_MS = finalNow;
   }
   return finalNow;
 }
@@ -1278,7 +1278,7 @@ function shellQuoteArg(word) {
 }
 
 /**
- * Pure pre-flight dependency addition validator matching `bv --robot-check-dep` (W30-4).
+ * Pure pre-flight dependency addition validator matching `aglv --robot-check-dep` (W30-4).
  * Checks self-dependency, existing blocking edge, directed blocking cycle path,
  * cross-repo endpoints, and actionable work blocking (including open parent-child descendants).
  */
@@ -1460,7 +1460,7 @@ function checkProposedDependency(fromIdRaw, toIdRaw, opts = {}) {
 
   base.canAdd = true;
   if (opts.allowCommand !== false && !base.crossRepo) {
-    base.command = `br dep add ${shellQuoteArg(fromId)} ${shellQuoteArg(toId)}`;
+    base.command = `agl dep add ${shellQuoteArg(fromId)} ${shellQuoteArg(toId)}`;
   }
   return base;
 }
@@ -6002,7 +6002,7 @@ function beadsApp() {
 
         // Load initial data
         this.meta = getMeta();
-        window.BV_META = this.meta;
+        window.AGLV_META = this.meta;
         getReferenceNowMs();
         this.stats = getStats();
         DIAGNOSTICS.issueCount = this.stats.total || 0;

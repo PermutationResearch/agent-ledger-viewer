@@ -11,8 +11,8 @@ import (
 )
 
 var (
-	errAgentFileBusy     = errors.New("agent file is busy with another bv edit")
-	errAgentFileChanged  = errors.New("agent file changed while the bv edit was being prepared")
+	errAgentFileBusy     = errors.New("agent file is busy with another aglv edit")
+	errAgentFileChanged  = errors.New("agent file changed while the aglv edit was being prepared")
 	errAgentFileTooLarge = errors.New("agent file exceeds the safe mutation size limit")
 )
 
@@ -278,7 +278,7 @@ func AppendBlurbToFile(filePath string) (returnErr error) {
 		return fmt.Errorf("validate existing blurb markers: %w", err)
 	}
 	if ContainsAnyBlurb(contentStr) {
-		return fmt.Errorf("agent file already contains bv instructions; update or remove them instead")
+		return fmt.Errorf("agent file already contains aglv instructions; update or remove them instead")
 	}
 
 	// Append blurb using the string function
@@ -656,7 +656,7 @@ func writeVerifiedReplacement(locked *lockedAgentFile, content []byte) error {
 		return fmt.Errorf("verify completed replacement bytes: %w", err)
 	}
 	if !bytes.Equal(content, writtenContent) {
-		return fmt.Errorf("replacement bytes changed while the bv edit was being prepared")
+		return fmt.Errorf("replacement bytes changed while the aglv edit was being prepared")
 	}
 	finalInfo, err := tmp.Stat()
 	if err != nil {
@@ -688,7 +688,7 @@ func verifyAgentReplacementPath(path string, expected os.FileInfo) error {
 		return fmt.Errorf("replacement path changed: %w", err)
 	}
 	if !pathInfo.Mode().IsRegular() || !sameAgentFileSnapshot(expected, pathInfo) {
-		return fmt.Errorf("replacement path changed while the bv edit was being prepared")
+		return fmt.Errorf("replacement path changed while the aglv edit was being prepared")
 	}
 	return nil
 }

@@ -16,11 +16,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Dicklesworthstone/beads_viewer/pkg/analysis"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/loader"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/model"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/recipe"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/watcher"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/analysis"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/loader"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/model"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/recipe"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/watcher"
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/lipgloss"
 )
@@ -35,7 +35,7 @@ type editorTrackerInvocation struct {
 // regressions. It records actual process routing on both Unix and Windows.
 func runEditorTrackerTestProcess() bool {
 	name := strings.TrimSuffix(filepath.Base(os.Args[0]), ".exe")
-	statePath, capture := os.Getenv("BV_TEST_TRACKER_STATE"), os.Getenv("BV_TEST_TRACKER_CAPTURE")
+	statePath, capture := os.Getenv("AGLV_TEST_TRACKER_STATE"), os.Getenv("AGLV_TEST_TRACKER_CAPTURE")
 	if (name != "br" && name != "bd") || statePath == "" || capture == "" {
 		return false
 	}
@@ -90,7 +90,7 @@ func runEditorTrackerTestProcess() bool {
 	if len(args) == 0 {
 		fail(fmt.Errorf("missing tracker operation"))
 	}
-	mode := os.Getenv("BV_TEST_TRACKER_MODE")
+	mode := os.Getenv("AGLV_TEST_TRACKER_MODE")
 	switch args[0] {
 	case "show":
 		switch mode {
@@ -211,10 +211,10 @@ func installEditorTracker(t *testing.T, tracker string) (model.Issue, string, st
 	// deadline after the helper has answered. The parent runtime has already
 	// initialized; its race checks and the helpers' other GORACE settings remain.
 	t.Setenv("GORACE", strings.TrimSpace(os.Getenv("GORACE")+" atexit_sleep_ms=0"))
-	t.Setenv("BV_TEST_TRACKER_STATE", state)
-	t.Setenv("BV_TEST_TRACKER_CAPTURE", capture)
-	t.Setenv("BV_TEST_TRACKER_MODE", "")
-	t.Setenv("BV_BACKGROUND_MODE", "0")
+	t.Setenv("AGLV_TEST_TRACKER_STATE", state)
+	t.Setenv("AGLV_TEST_TRACKER_CAPTURE", capture)
+	t.Setenv("AGLV_TEST_TRACKER_MODE", "")
+	t.Setenv("AGLV_BACKGROUND_MODE", "0")
 	now := time.Date(2026, 11, 2, 0, 0, 0, 0, time.UTC)
 	issue := model.Issue{ID: "local-1", Title: "Original title", Description: "Original body", Status: model.StatusOpen,
 		Priority: 2, IssueType: model.TypeTask, CreatedAt: now, UpdatedAt: now, Labels: []string{"keep-this-label"}}
@@ -366,7 +366,7 @@ func TestEditorNativeBoundRoutesAndRepeatedWorkspaceEdits(t *testing.T) {
 			t.Setenv("bEaDs_DiR", "/wrong/mixed-case")
 			t.Setenv("Bd_Db", "/wrong/mixed-case.db")
 			t.Setenv("BeAdS_JsOnL", "/wrong/alternate-export.jsonl")
-			t.Setenv("BV_TEST_TRACKER_MODE", "no-auto-flush")
+			t.Setenv("AGLV_TEST_TRACKER_MODE", "no-auto-flush")
 			m := NewModel([]model.Issue{issue}, nil, "")
 			defer m.Stop()
 			m.SetSourceReload(func(ctx context.Context) (SourceReloadResult, error) {
@@ -445,7 +445,7 @@ func TestEditorNativeBoundRoutesAndRepeatedWorkspaceEdits(t *testing.T) {
 				}
 				joined := strings.Join(call.Args, "\n")
 				if tracker == "br" && (!strings.Contains(joined, "--no-auto-import") || (strings.Contains(joined, "\nupdate\n") && strings.Contains(joined, "--no-auto-flush"))) {
-					t.Fatalf("br import/autoflush semantics lost: %q", call.Args)
+					t.Fatalf("agl import/autoflush semantics lost: %q", call.Args)
 				}
 			}
 		})
@@ -456,7 +456,7 @@ func TestEditorFailedSavesKeepDraftAndDoNotWrite(t *testing.T) {
 	for _, mode := range []string{"show-invalid", "show-wrong-id", "show-noisy", "update-fail", "live-conflict"} {
 		t.Run(mode, func(t *testing.T) {
 			issue, path, capture := installEditorTracker(t, "br")
-			t.Setenv("BV_TEST_TRACKER_MODE", mode)
+			t.Setenv("AGLV_TEST_TRACKER_MODE", mode)
 			m := NewModel([]model.Issue{issue}, nil, path)
 			defer m.Stop()
 			msg := editorTestExit(t, m, issue, strings.Replace(exportIssueFrontmatter(issue), "Original title", "Edited title", 1))
@@ -468,7 +468,7 @@ func TestEditorFailedSavesKeepDraftAndDoNotWrite(t *testing.T) {
 				other := issue.Clone()
 				other.Title = "New title from another agent"
 				data, _ := json.Marshal(other)
-				if err := os.WriteFile(os.Getenv("BV_TEST_TRACKER_STATE"), data, 0o600); err != nil {
+				if err := os.WriteFile(os.Getenv("AGLV_TEST_TRACKER_STATE"), data, 0o600); err != nil {
 					t.Fatal(err)
 				}
 			}
@@ -493,7 +493,7 @@ func TestEditorFailedSavesKeepDraftAndDoNotWrite(t *testing.T) {
 
 func TestEditorTrackerTimeoutIsBounded(t *testing.T) {
 	issue, _, _ := installEditorTracker(t, "br")
-	t.Setenv("BV_TEST_TRACKER_MODE", "show-hang")
+	t.Setenv("AGLV_TEST_TRACKER_MODE", "show-hang")
 	ctx, cancel := context.WithTimeout(context.Background(), 100*time.Millisecond)
 	start := time.Now()
 	result := runIssueUpdateCmd(ctx, cancel, &editorSession{issue: issue}, map[string]string{"title": "edited"}, "draft.md")().(brUpdateResultMsg)
@@ -563,7 +563,7 @@ func TestEditorExportFailureRequiresRealRetry(t *testing.T) {
 	for _, tracker := range []string{"br", "bd"} {
 		t.Run(tracker, func(t *testing.T) {
 			issue, path, _ := installEditorTracker(t, tracker)
-			t.Setenv("BV_TEST_TRACKER_MODE", "export-fail")
+			t.Setenv("AGLV_TEST_TRACKER_MODE", "export-fail")
 			m := NewModel([]model.Issue{issue}, nil, path)
 			defer m.Stop()
 			msg := editorTestExit(t, m, issue, strings.Replace(exportIssueFrontmatter(issue), "Original title", "Saved title", 1))
@@ -583,7 +583,7 @@ func TestEditorExportFailureRequiresRealRetry(t *testing.T) {
 			if edit := m.launchTerminalEditor([]string{"vim"}); edit != nil {
 				t.Fatal("second edit admitted while compatibility export is stale")
 			}
-			t.Setenv("BV_TEST_TRACKER_MODE", "")
+			t.Setenv("AGLV_TEST_TRACKER_MODE", "")
 			_, retry := m.Update(tea.KeyMsg{Type: tea.KeyCtrlR})
 			if retry == nil {
 				t.Fatal("Ctrl+R did not retry failed export")
@@ -644,7 +644,7 @@ func TestEditorRevalidatesWorkspaceSelectionBeforeWriting(t *testing.T) {
 
 func TestEditorSQLiteViewPreservesConfiguredAutoflush(t *testing.T) {
 	issue, path, capture := installEditorTracker(t, "br")
-	t.Setenv("BV_TEST_TRACKER_MODE", "no-auto-flush")
+	t.Setenv("AGLV_TEST_TRACKER_MODE", "no-auto-flush")
 	before, err := os.ReadFile(path)
 	if err != nil {
 		t.Fatal(err)
@@ -752,7 +752,7 @@ func TestEditorExportRetryRevalidatesWorkspaceRouteWithoutOldFields(t *testing.T
 		}
 		return SourceReloadResult{Issues: issues}, err
 	})
-	t.Setenv("BV_TEST_TRACKER_MODE", "export-fail")
+	t.Setenv("AGLV_TEST_TRACKER_MODE", "export-fail")
 	msg := editorTestExit(t, m, issue, strings.Replace(exportIssueFrontmatter(issue), "Original title", "Saved title", 1))
 	_, save := m.Update(msg)
 	result := save().(brUpdateResultMsg)
@@ -761,7 +761,7 @@ func TestEditorExportRetryRevalidatesWorkspaceRouteWithoutOldFields(t *testing.T
 	}
 	m.Update(result)
 	callsBefore := len(readEditorTrackerCalls(t, capture))
-	t.Setenv("BV_TEST_TRACKER_MODE", "")
+	t.Setenv("AGLV_TEST_TRACKER_MODE", "")
 	retargeted = true
 	m.Update(m.retryEditorExport()())
 	if m.pendingTrackerRefresh == nil || len(readEditorTrackerCalls(t, capture)) != callsBefore {
@@ -770,7 +770,7 @@ func TestEditorExportRetryRevalidatesWorkspaceRouteWithoutOldFields(t *testing.T
 	retargeted = false
 	// Another reader may have published the completed native write between
 	// retries. Its new fields must not be mistaken for a pre-save conflict.
-	saved, err := os.ReadFile(os.Getenv("BV_TEST_TRACKER_STATE"))
+	saved, err := os.ReadFile(os.Getenv("AGLV_TEST_TRACKER_STATE"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -1618,7 +1618,7 @@ func installTestGUIEditor(t *testing.T) string {
 	capture := filepath.Join(binDir, "argv.json")
 	t.Setenv("PATH", binDir)
 	t.Setenv("VISUAL", "")
-	t.Setenv("BV_TEST_EDITOR_CAPTURE", capture)
+	t.Setenv("AGLV_TEST_EDITOR_CAPTURE", capture)
 	allowGUIEditorLaunchInTest.Store(true)
 	t.Cleanup(func() { allowGUIEditorLaunchInTest.Store(false) })
 	return capture
@@ -2168,7 +2168,7 @@ func TestOverlaysAndWorkspaceHelpers(t *testing.T) {
 
 	// Quit confirm overlay
 	m.showQuitConfirm = true
-	if !strings.Contains(m.View(), "Quit bv?") {
+	if !strings.Contains(m.View(), "Quit aglv?") {
 		t.Fatalf("quit overlay should render")
 	}
 	m.showQuitConfirm = false
@@ -2624,7 +2624,7 @@ Description.
 		session:  m.editorSession,
 	})
 	if cmd == nil {
-		t.Fatal("changed editor content should schedule br update asynchronously")
+		t.Fatal("changed editor content should schedule agl update asynchronously")
 	}
 	resultModel := result.(*Model)
 	if resultModel.statusIsError || !strings.Contains(resultModel.statusMsg, "Updating 1 field") {

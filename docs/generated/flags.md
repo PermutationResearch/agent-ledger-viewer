@@ -41,14 +41,14 @@
 | `--check-update` | bool | `false` | Check if a new version is available | General Flags |
 | `--db` | string | (empty) | Path to beads database file or .beads directory (overrides BEADS_DB and BEADS_DIR env vars) | General Flags |
 | `--force-full-analysis` | bool | `false` | Compute all metrics regardless of graph size (may be slow for large graphs) | General Flags |
-| `--format` | string | (empty) | Structured output format for --robot-* commands: json or toon (env: BV_OUTPUT_FORMAT, TOON_DEFAULT_FORMAT) | General Flags |
+| `--format` | string | (empty) | Structured output format for --robot-* commands: json or toon (env: AGLV_OUTPUT_FORMAT, TOON_DEFAULT_FORMAT) | General Flags |
 | `--no-background-mode` | bool | `false` | Disable experimental background snapshot loading (TUI only) | General Flags |
-| `--no-cache` | bool | `false` | Bypass disk cache for robot triage (also: BV_NO_CACHE=1) | General Flags |
+| `--no-cache` | bool | `false` | Bypass disk cache for robot triage (also: AGLV_NO_CACHE=1) | General Flags |
 | `--rollback` | bool | `false` | Rollback to the previous version (from backup) | General Flags |
 | `--stats` | bool | `false` | Show JSON vs TOON token estimates on stderr (env: TOON_STATS=1) | General Flags |
 | `--theme` | string | (empty) | Color theme: light, dark, or auto (default: detect terminal background) | General Flags |
-| `--update` | bool | `false` | Update bv to the latest version | General Flags |
-| `--update-dry-run` | bool | `false` | Show what an update would do without installing (use via 'bv upgrade --dry-run') | General Flags |
+| `--update` | bool | `false` | Update aglv to the latest version | General Flags |
+| `--update-dry-run` | bool | `false` | Show what an update would do without installing (use via 'aglv upgrade --dry-run') | General Flags |
 | `--version` | bool | `false` | Show version | General Flags |
 | `--yes` | bool | `false` | Skip confirmation prompts (use with --update) | General Flags |
 | `--as-of` | string | (empty) | View state at point in time (commit SHA, branch, tag, or date) | History & Drift |
@@ -109,7 +109,7 @@
 | `--robot-graph` | bool | `false` | Output dependency graph as JSON/DOT/Mermaid for AI agents | Robot & Planning Flags |
 | `--robot-help` | bool | `false` | Show AI agent help | Robot & Planning Flags |
 | `--robot-history` | bool | `false` | Output bead-to-commit correlations as JSON | Robot & Planning Flags |
-| `--robot-history-timeout-ms` | int | `-1` | Budget in ms for the git-history prologue of robot triage (0 = unbounded; default 10000, env BV_ROBOT_HISTORY_TIMEOUT_MS) | Robot & Planning Flags |
+| `--robot-history-timeout-ms` | int | `-1` | Budget in ms for the git-history prologue of robot triage (0 = unbounded; default 10000, env AGLV_ROBOT_HISTORY_TIMEOUT_MS) | Robot & Planning Flags |
 | `--robot-ignore-correlation` | string | (empty) | Mark a correlation as ignored without accuracy penalty (format: SHA:beadID) | Robot & Planning Flags |
 | `--robot-impact` | string | (empty) | Analyze impact of modifying files (comma-separated paths) | Robot & Planning Flags |
 | `--robot-impact-network` | string | (empty) | Output bead impact network as JSON (empty for full, or bead ID for subnetwork) | Robot & Planning Flags |
@@ -120,7 +120,7 @@
 | `--robot-label-health` | bool | `false` | Output label health metrics as JSON for AI agents | Robot & Planning Flags |
 | `--robot-metrics` | bool | `false` | Output performance metrics (timing, cache, memory) as JSON | Robot & Planning Flags |
 | `--robot-next` | bool | `false` | Output only the top pick recommendation as JSON (minimal triage) | Robot & Planning Flags |
-| `--robot-not-ready-labels` | string | (empty) | Comma-separated labels marking a bead not-ready: excluded from claimable --robot-next/--robot-triage top picks (env: BV_ROBOT_NOT_READY_LABELS; #173) | Robot & Planning Flags |
+| `--robot-not-ready-labels` | string | (empty) | Comma-separated labels marking a bead not-ready: excluded from claimable --robot-next/--robot-triage top picks (env: AGLV_ROBOT_NOT_READY_LABELS; #173) | Robot & Planning Flags |
 | `--robot-orphans` | bool | `false` | Output orphan commit candidates (commits that should be linked but aren't) as JSON | Robot & Planning Flags |
 | `--robot-plan` | bool | `false` | Output dependency-respecting execution plan as JSON for AI agents | Robot & Planning Flags |
 | `--robot-priority` | bool | `false` | Output priority recommendations as JSON for AI agents | Robot & Planning Flags |
@@ -152,8 +152,8 @@
 | `--search` | string | (empty) | Hashed keyword search query (builds/updates index on first run) | Search & Filters |
 | `--search-limit` | int | `10` | Max results for --search/--robot-search | Search & Filters |
 | `--search-min-score` | string | (empty) | Minimum text similarity before hybrid ranking (-1..1); exact IDs also obey this threshold | Search & Filters |
-| `--search-mode` | string | (empty) | Search ranking mode: text or hybrid (default: BV_SEARCH_MODE or text) | Search & Filters |
-| `--search-preset` | string | (empty) | Hybrid preset name (default: BV_SEARCH_PRESET or default) | Search & Filters |
+| `--search-mode` | string | (empty) | Search ranking mode: text or hybrid (default: AGLV_SEARCH_MODE or text) | Search & Filters |
+| `--search-preset` | string | (empty) | Hybrid preset name (default: AGLV_SEARCH_PRESET or default) | Search & Filters |
 | `--search-weights` | string | (empty) | Hybrid weights JSON (overrides preset; keys: text,pagerank,status,impact,priority,recency) | Search & Filters |
 | `--severity` | string | (empty) | Filter robot alerts by severity (info|warning|critical) | Search & Filters |
 | `--workspace` | string | (empty) | Load issues from workspace config file (.bv/workspace.yaml) | Search & Filters |

@@ -92,7 +92,7 @@ func (c *Config) authorize(digest string) error {
 		return err
 	}
 	if digest == "" || digest != expected {
-		return fmt.Errorf("%w: review bv --hooks-info, then supply --trust-hooks with the reviewed digest, or use --no-hooks to export without running hooks", ErrUntrustedHooks)
+		return fmt.Errorf("%w: review aglv --hooks-info, then supply --trust-hooks with the reviewed digest, or use --no-hooks to export without running hooks", ErrUntrustedHooks)
 	}
 	return nil
 }

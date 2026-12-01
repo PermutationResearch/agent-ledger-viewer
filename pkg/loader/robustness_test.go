@@ -4,7 +4,7 @@ import (
 	"os"
 	"testing"
 
-	"github.com/Dicklesworthstone/beads_viewer/pkg/loader"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/loader"
 )
 
 func TestLoadIssuesRobustness(t *testing.T) {

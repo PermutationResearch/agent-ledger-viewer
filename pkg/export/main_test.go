@@ -7,8 +7,8 @@ import (
 
 func TestMain(m *testing.M) {
 	// Prevent any test from accidentally opening a browser
-	os.Setenv("BV_NO_BROWSER", "1")
-	os.Setenv("BV_TEST_MODE", "1")
+	os.Setenv("AGLV_NO_BROWSER", "1")
+	os.Setenv("AGLV_TEST_MODE", "1")
 
 	// Cloudflare deploy tests rely on simulating an unauthenticated wrangler
 	// via stub binaries. Real CLOUDFLARE_API_TOKEN/ACCOUNT_ID values inherited

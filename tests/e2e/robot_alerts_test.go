@@ -13,8 +13,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Dicklesworthstone/beads_viewer/pkg/drift"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/model"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/drift"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/model"
 )
 
 // These are local JSONL CLI fixtures, not live tracker or mutation proofs.
@@ -110,7 +110,7 @@ func TestRobotAlerts_PreservesReadinessAuthorityScopeAndClock(t *testing.T) {
 			}
 			cmd := exec.Command(bv, args...)
 			cmd.Dir = fixtureDir
-			cmd.Env = append(os.Environ(), "SOURCE_DATE_EPOCH="+strconv.FormatInt(clock.Unix(), 10), "BV_NO_CACHE=1")
+			cmd.Env = append(os.Environ(), "SOURCE_DATE_EPOCH="+strconv.FormatInt(clock.Unix(), 10), "AGLV_NO_CACHE=1")
 			var stdout, stderr bytes.Buffer
 			cmd.Stdout, cmd.Stderr = &stdout, &stderr
 			err := cmd.Run()

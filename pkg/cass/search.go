@@ -52,7 +52,7 @@ type SearchMeta struct {
 	Total     int    `json:"total"`
 	Truncated bool   `json:"truncated"`
 	Error     string `json:"error,omitempty"` // Non-empty if partial failure
-	// TimedOut reports that bv's own deadline stopped the search: the search
+	// TimedOut reports that aglv's own deadline stopped the search: the search
 	// did not finish, which is different from finding no sessions.
 	TimedOut bool `json:"timed_out,omitempty"`
 }

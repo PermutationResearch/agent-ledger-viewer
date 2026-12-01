@@ -20,15 +20,15 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Dicklesworthstone/beads_viewer/internal/datasource"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/agents"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/analysis"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/correlation"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/export"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/loader"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/model"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/recipe"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/ui"
+	"github.com/PermutationResearch/agent-ledger-viewer/internal/datasource"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/agents"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/analysis"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/correlation"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/export"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/loader"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/model"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/recipe"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/ui"
 	flag "github.com/spf13/pflag"
 )
 
@@ -40,7 +40,7 @@ func runCommandWithTimeout(t *testing.T, dir, exe string, args ...string) (strin
 
 	cmd := exec.CommandContext(ctx, exe, args...)
 	cmd.Dir = dir
-	cmd.Env = append(os.Environ(), "BV_NO_BROWSER=1", "BV_TEST_MODE=1")
+	cmd.Env = append(os.Environ(), "AGLV_NO_BROWSER=1", "AGLV_TEST_MODE=1")
 
 	var stdout, stderr bytes.Buffer
 	cmd.Stdout = &stdout
@@ -62,7 +62,7 @@ func runCommandWithEnv(t *testing.T, dir string, extraEnv []string, exe string, 
 
 	cmd := exec.CommandContext(ctx, exe, args...)
 	cmd.Dir = dir
-	cmd.Env = append(append(os.Environ(), "BV_NO_BROWSER=1", "BV_TEST_MODE=1"), extraEnv...)
+	cmd.Env = append(append(os.Environ(), "AGLV_NO_BROWSER=1", "AGLV_TEST_MODE=1"), extraEnv...)
 
 	var stdout, stderr bytes.Buffer
 	cmd.Stdout = &stdout
@@ -84,7 +84,7 @@ func runCommandWithEnv(t *testing.T, dir string, extraEnv []string, exe string, 
 func TestHistoryExportRanksRetainedCommitsAfterMergedSideBranch(t *testing.T) {
 	repo := t.TempDir()
 	t.Chdir(repo)
-	t.Setenv("BV_NO_CACHE", "1")
+	t.Setenv("AGLV_NO_CACHE", "1")
 	t.Setenv("BEADS_DIR", "")
 	t.Setenv("BEADS_DB", "")
 	previousLimit := timeTravelCommitLimit
@@ -177,7 +177,7 @@ func TestHistoryExportRanksRetainedCommitsAfterMergedSideBranch(t *testing.T) {
 func TestHistoryExportRanksRenamedTrackerSideBranch(t *testing.T) {
 	repo := t.TempDir()
 	t.Chdir(repo)
-	t.Setenv("BV_NO_CACHE", "1")
+	t.Setenv("AGLV_NO_CACHE", "1")
 	t.Setenv("BEADS_DIR", "")
 	t.Setenv("BEADS_DB", "")
 	start := time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)
@@ -254,7 +254,7 @@ func TestHistoryExportRanksRenamedTrackerSideBranch(t *testing.T) {
 func TestHistoryExportUsesRecordedLifecycle(t *testing.T) {
 	repo := t.TempDir()
 	t.Chdir(repo)
-	t.Setenv("BV_NO_CACHE", "1")
+	t.Setenv("AGLV_NO_CACHE", "1")
 	t.Setenv("BEADS_DIR", "")
 	t.Setenv("BEADS_DB", "")
 	start := time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)
@@ -425,7 +425,7 @@ func TestRobotFlagsOutputJSON(t *testing.T) {
 
 	// Build a temporary bv binary using the repo module
 	bin := filepath.Join(tmpDir, "bv")
-	build := exec.Command("go", "build", "-C", repoRoot(t), "-o", bin, "./cmd/bv")
+	build := exec.Command("go", "build", "-C", repoRoot(t), "-o", bin, "./cmd/aglv")
 	if out, err := build.CombinedOutput(); err != nil {
 		t.Fatalf("failed to build bv: %v\n%s", err, out)
 	}
@@ -534,7 +534,7 @@ func TestCLIFlagCompatibility(t *testing.T) {
 		t.Helper()
 		cmd := exec.Command(exe, args...)
 		cmd.Dir = tmpDir
-		cmd.Env = append(os.Environ(), "BV_NO_BROWSER=1", "BV_TEST_MODE=1")
+		cmd.Env = append(os.Environ(), "AGLV_NO_BROWSER=1", "AGLV_TEST_MODE=1")
 		out, err := cmd.CombinedOutput()
 		if err != nil {
 			t.Fatalf("command %v failed: %v\n%s", args, err, out)
@@ -584,7 +584,7 @@ func TestCLIFlagCompatibility(t *testing.T) {
 
 	t.Run("version flag", func(t *testing.T) {
 		out := strings.TrimSpace(run("--version"))
-		if !strings.HasPrefix(out, "bv ") {
+		if !strings.HasPrefix(out, "aglv ") {
 			t.Fatalf("expected version output, got %q", out)
 		}
 	})
@@ -603,8 +603,8 @@ func TestUnknownFlagErrorSuggestsNearestFlag(t *testing.T) {
 			args: []string{"--robot-triag", "--json"},
 			want: []string{
 				"unknown flag: --robot-triag",
-				"Did you mean `bv --robot-triage --json`?",
-				"bv --robot-help",
+				"Did you mean `aglv --robot-triage --json`?",
+				"aglv --robot-help",
 			},
 		},
 		{
@@ -612,7 +612,7 @@ func TestUnknownFlagErrorSuggestsNearestFlag(t *testing.T) {
 			args: []string{"--robot-graph", "--graph-rooot=A>B"},
 			want: []string{
 				"unknown flag: --graph-rooot",
-				"Did you mean `bv --robot-graph '--graph-root=A>B'`?",
+				"Did you mean `aglv --robot-graph '--graph-root=A>B'`?",
 			},
 		},
 	}
@@ -734,9 +734,9 @@ func TestUnknownCommandErrorSuggestsNearestCommand(t *testing.T) {
 			args: []string{"robot-triag", "--json"},
 			want: []string{
 				`unknown command "robot-triag" for "bv"`,
-				"Did you mean `bv robot-triage --json`?",
-				"Canonical flag form: `bv --robot-triage --format json`.",
-				"bv robot-capabilities --json",
+				"Did you mean `aglv robot-triage --json`?",
+				"Canonical flag form: `aglv --robot-triage --format json`.",
+				"aglv robot-capabilities --json",
 			},
 		},
 		{
@@ -744,8 +744,8 @@ func TestUnknownCommandErrorSuggestsNearestCommand(t *testing.T) {
 			args: []string{"robot-relatd", "A", "--json"},
 			want: []string{
 				`unknown command "robot-relatd" for "bv"`,
-				"Did you mean `bv robot-related A --json`?",
-				"Canonical flag form: `bv --robot-related A --format json`.",
+				"Did you mean `aglv robot-related A --json`?",
+				"Canonical flag form: `aglv --robot-related A --format json`.",
 			},
 		},
 		{
@@ -753,8 +753,8 @@ func TestUnknownCommandErrorSuggestsNearestCommand(t *testing.T) {
 			args: []string{"robot-relatd", "A>B", "--json"},
 			want: []string{
 				`unknown command "robot-relatd" for "bv"`,
-				"Did you mean `bv robot-related 'A>B' --json`?",
-				"Canonical flag form: `bv --robot-related 'A>B' --format json`.",
+				"Did you mean `aglv robot-related 'A>B' --json`?",
+				"Canonical flag form: `aglv --robot-related 'A>B' --format json`.",
 			},
 		},
 		{
@@ -762,7 +762,7 @@ func TestUnknownCommandErrorSuggestsNearestCommand(t *testing.T) {
 			args: []string{"schem", "triage", "--json"},
 			want: []string{
 				`unknown command "schem" for "bv"`,
-				"Did you mean `bv schema triage --json`?",
+				"Did you mean `aglv schema triage --json`?",
 			},
 		},
 	}
@@ -1129,7 +1129,7 @@ func TestEnumFlagErrorSuggestsNearestValue(t *testing.T) {
 
 func TestRobotCapabilitiesManifest(t *testing.T) {
 	capabilities := generateRobotCapabilities()
-	if capabilities["tool"] != "bv" {
+	if capabilities["tool"] != "aglv" {
 		t.Fatalf("tool = %v, want bv", capabilities["tool"])
 	}
 	if capabilities["contract_version"] != robotContractVersion {
@@ -1149,17 +1149,17 @@ func TestRobotCapabilitiesManifest(t *testing.T) {
 			t.Fatalf("capabilities missing command %q", name)
 		}
 	}
-	requireString(t, seen["robot-help"]["preferred_invocation"].(string), "bv robot-help --json")
-	requireString(t, seen["robot-triage"]["preferred_invocation"].(string), "bv robot-triage --json")
-	requireContainsString(t, seen["robot-triage"]["accepted_invocations"].([]string), "bv --robot-triage --format json")
-	requireContainsString(t, seen["robot-related"]["accepted_invocations"].([]string), "bv robot-related ISSUE_ID --json")
+	requireString(t, seen["robot-help"]["preferred_invocation"].(string), "aglv robot-help --json")
+	requireString(t, seen["robot-triage"]["preferred_invocation"].(string), "aglv robot-triage --json")
+	requireContainsString(t, seen["robot-triage"]["accepted_invocations"].([]string), "aglv --robot-triage --format json")
+	requireContainsString(t, seen["robot-related"]["accepted_invocations"].([]string), "aglv robot-related ISSUE_ID --json")
 	if seen["robot-related"]["needs_git"] != true {
 		t.Fatalf("robot-related needs_git = %v, want true", seen["robot-related"]["needs_git"])
 	}
 	if seen["robot-correlation-stats"]["needs_git"] != false {
 		t.Fatalf("robot-correlation-stats needs_git = %v, want false", seen["robot-correlation-stats"]["needs_git"])
 	}
-	if seen["robot-sprint-show"]["preferred_invocation"] != "bv robot-sprint-show SPRINT_ID --json" {
+	if seen["robot-sprint-show"]["preferred_invocation"] != "aglv robot-sprint-show SPRINT_ID --json" {
 		t.Fatalf("robot-sprint-show preferred_invocation = %v, want SPRINT_ID example", seen["robot-sprint-show"]["preferred_invocation"])
 	}
 	if seen["robot-sprint-show"]["needs_sprint"] != true {
@@ -1181,11 +1181,11 @@ func TestRobotCapabilitiesManifest(t *testing.T) {
 		t.Fatalf("robot-explain-correlation mutates_state = %v, want false", seen["robot-explain-correlation"]["mutates_state"])
 	}
 	requireContainsString(t, seen["robot-forecast"]["params"].([]string), "--forecast-sprint SPRINT_ID")
-	requireString(t, seen["robot-confirm-correlation"]["preferred_invocation"].(string), "bv robot-confirm-correlation deadbeef:ISSUE_ID --correlation-by agent --json")
-	requireString(t, seen["robot-search"]["preferred_invocation"].(string), `bv robot-search "login oauth" --json`)
-	requireContainsString(t, seen["robot-search"]["accepted_invocations"].([]string), `bv --search "login oauth" --robot-search --format json`)
-	requireString(t, seen["robot-diff"]["preferred_invocation"].(string), "bv robot-diff HEAD~1 --json")
-	requireContainsString(t, seen["robot-diff"]["accepted_invocations"].([]string), "bv --robot-diff --diff-since HEAD~1 --format json")
+	requireString(t, seen["robot-confirm-correlation"]["preferred_invocation"].(string), "aglv robot-confirm-correlation deadbeef:ISSUE_ID --correlation-by agent --json")
+	requireString(t, seen["robot-search"]["preferred_invocation"].(string), `aglv robot-search "login oauth" --json`)
+	requireContainsString(t, seen["robot-search"]["accepted_invocations"].([]string), `aglv --search "login oauth" --robot-search --format json`)
+	requireString(t, seen["robot-diff"]["preferred_invocation"].(string), "aglv robot-diff HEAD~1 --json")
+	requireContainsString(t, seen["robot-diff"]["accepted_invocations"].([]string), "aglv --robot-diff --diff-since HEAD~1 --format json")
 	for _, command := range commands {
 		for _, key := range []string{"flag", "preferred_invocation"} {
 			value, _ := command[key].(string)
@@ -1219,7 +1219,7 @@ func TestRobotDocsUnknownTopicSuggestsNearestTopic(t *testing.T) {
 	if docs["did_you_mean"] != "guide" {
 		t.Fatalf("did_you_mean = %v, want guide; docs=%v", docs["did_you_mean"], docs)
 	}
-	if action, _ := docs["suggested_action"].(string); !strings.Contains(action, "bv --robot-docs guide") {
+	if action, _ := docs["suggested_action"].(string); !strings.Contains(action, "aglv --robot-docs guide") {
 		t.Fatalf("suggested_action missing exact command: %v", docs["suggested_action"])
 	}
 }
@@ -1234,8 +1234,8 @@ func TestRobotDocsPreferSafeAgentCommandExamples(t *testing.T) {
 	if !ok {
 		t.Fatalf("quickstart has unexpected type %T", guide["quickstart"])
 	}
-	requireContainsString(t, quickstart, "bv robot-triage --json           # Full triage with recommendations")
-	requireContainsString(t, quickstart, "bv robot-capabilities --json     # Machine-readable command manifest")
+	requireContainsString(t, quickstart, "aglv robot-triage --json           # Full triage with recommendations")
+	requireContainsString(t, quickstart, "aglv robot-capabilities --json     # Machine-readable command manifest")
 	dataSource, ok := guide["data_source"].(string)
 	if !ok {
 		t.Fatalf("data_source has unexpected type %T", guide["data_source"])
@@ -1257,11 +1257,11 @@ func TestRobotDocsPreferSafeAgentCommandExamples(t *testing.T) {
 			t.Fatalf("robot docs example auto-executes shell output: %s", command)
 		}
 	}
-	requireContainsString(t, commands, "bv robot-next --json | jq -r '.claim_command'")
-	requireContainsString(t, commands, `bv robot-search "authentication" --json`)
-	requireContainsString(t, commands, "BV_OUTPUT_FORMAT=toon bv robot-triage")
+	requireContainsString(t, commands, "aglv robot-next --json | jq -r '.claim_command'")
+	requireContainsString(t, commands, `aglv robot-search "authentication" --json`)
+	requireContainsString(t, commands, "AGLV_OUTPUT_FORMAT=toon aglv robot-triage")
 	for _, command := range commands {
-		if strings.Contains(command, "BV_OUTPUT_FORMAT=toon") && strings.Contains(command, "--json") {
+		if strings.Contains(command, "AGLV_OUTPUT_FORMAT=toon") && strings.Contains(command, "--json") {
 			t.Fatalf("env default example is overridden by --json: %s", command)
 		}
 	}
@@ -2793,8 +2793,8 @@ func TestModifierFlagValidation(t *testing.T) {
 			wantMessages: []string{
 				"Error: --robot-diff requires --diff-since",
 				"Try one of:",
-				"`bv robot-diff HEAD~1 --json`",
-				"`bv --robot-diff --diff-since HEAD~1 --format json`",
+				"`aglv robot-diff HEAD~1 --json`",
+				"`aglv --robot-diff --diff-since HEAD~1 --format json`",
 			},
 		},
 		{
@@ -2803,8 +2803,8 @@ func TestModifierFlagValidation(t *testing.T) {
 			wantMessages: []string{
 				"Error: --robot-search requires --search",
 				"Try one of:",
-				"`bv robot-search \"login oauth\" --json`",
-				"`bv --search \"login oauth\" --robot-search --format json`",
+				"`aglv robot-search \"login oauth\" --json`",
+				"`aglv --search \"login oauth\" --robot-search --format json`",
 			},
 		},
 		{
@@ -2812,7 +2812,7 @@ func TestModifierFlagValidation(t *testing.T) {
 			args: []string{"--graph-format", "mermaid"},
 			wantMessages: []string{
 				"Error: --graph-format requires --robot-graph",
-				"Try: `bv robot-graph mermaid --json`.",
+				"Try: `aglv robot-graph mermaid --json`.",
 			},
 		},
 		{
@@ -2820,7 +2820,7 @@ func TestModifierFlagValidation(t *testing.T) {
 			args: []string{"--robot-drift"},
 			wantMessages: []string{
 				"Error: --robot-drift requires --check-drift",
-				"Try: `bv --check-drift --robot-drift --format json`.",
+				"Try: `aglv --check-drift --robot-drift --format json`.",
 			},
 		},
 		{
@@ -2828,7 +2828,7 @@ func TestModifierFlagValidation(t *testing.T) {
 			args: []string{"--schema-command", "robot-triage"},
 			wantMessages: []string{
 				"Error: --schema-command requires --robot-schema",
-				"Try: `bv robot-schema triage --json`.",
+				"Try: `aglv robot-schema triage --json`.",
 			},
 		},
 		{
@@ -2836,7 +2836,7 @@ func TestModifierFlagValidation(t *testing.T) {
 			args: []string{"--watch-export"},
 			wantMessages: []string{
 				"Error: --watch-export requires --export-pages",
-				"Try: `bv --export-pages ./bv-pages --watch-export`.",
+				"Try: `aglv --export-pages ./bv-pages --watch-export`.",
 			},
 		},
 		{
@@ -2844,7 +2844,7 @@ func TestModifierFlagValidation(t *testing.T) {
 			args: []string{"--history-since", "30 days ago"},
 			wantMessages: []string{
 				"Error: --history-since requires one of --robot-history, --bead-history, --robot-causality or --robot-commit",
-				"Try: `bv robot-history --history-since \"30 days ago\" --json`.",
+				"Try: `aglv robot-history --history-since \"30 days ago\" --json`.",
 			},
 		},
 		{
@@ -2852,7 +2852,7 @@ func TestModifierFlagValidation(t *testing.T) {
 			args: []string{"--agents", "3"},
 			wantMessages: []string{
 				"Error: --agents requires --robot-capacity",
-				"Try: `bv robot-capacity --agents 3 --json`.",
+				"Try: `aglv robot-capacity --agents 3 --json`.",
 			},
 		},
 		{
@@ -2862,8 +2862,8 @@ func TestModifierFlagValidation(t *testing.T) {
 			wantMessages: []string{
 				"Error: --robot-by-label requires --robot-priority",
 				"Try one of:",
-				"`bv robot-priority --robot-by-label backend --json`",
-				"`bv robot-triage --label backend --json`",
+				"`aglv robot-priority --robot-by-label backend --json`",
+				"`aglv robot-triage --label backend --json`",
 			},
 		},
 		{
@@ -2872,7 +2872,7 @@ func TestModifierFlagValidation(t *testing.T) {
 			args: []string{"--robot-by-assignee", "alice"},
 			wantMessages: []string{
 				"Error: --robot-by-assignee requires --robot-priority",
-				"Try: `bv robot-priority --robot-by-assignee alice --json`.",
+				"Try: `aglv robot-priority --robot-by-assignee alice --json`.",
 			},
 		},
 	}
@@ -4063,7 +4063,7 @@ func TestAgentsCLIMutatesUnderBVRobotAndSupportsDryRun(t *testing.T) {
 		t.Helper()
 		cmd := exec.Command(exe, args...)
 		cmd.Dir = tmpDir
-		cmd.Env = append(os.Environ(), "BV_ROBOT=1", "BV_NO_BROWSER=1", "BV_TEST_MODE=1")
+		cmd.Env = append(os.Environ(), "AGLV_ROBOT=1", "AGLV_NO_BROWSER=1", "AGLV_TEST_MODE=1")
 		var stdout, stderr bytes.Buffer
 		cmd.Stdout = &stdout
 		cmd.Stderr = &stderr
@@ -4073,7 +4073,7 @@ func TestAgentsCLIMutatesUnderBVRobotAndSupportsDryRun(t *testing.T) {
 
 	dryOut, dryErrStr, err := runRobotEnv("--agents-add", "--agents-dry-run")
 	if err != nil {
-		t.Fatalf("BV_ROBOT=1 --agents-add --agents-dry-run failed: %v\nstdout:\n%s\nstderr:\n%s", err, dryOut, dryErrStr)
+		t.Fatalf("AGLV_ROBOT=1 --agents-add --agents-dry-run failed: %v\nstdout:\n%s\nstderr:\n%s", err, dryOut, dryErrStr)
 	}
 	if _, statErr := os.Stat(filepath.Join(tmpDir, "AGENTS.md")); !os.IsNotExist(statErr) {
 		t.Fatalf("--agents-dry-run unexpectedly created AGENTS.md: %v", statErr)
@@ -4081,18 +4081,18 @@ func TestAgentsCLIMutatesUnderBVRobotAndSupportsDryRun(t *testing.T) {
 
 	addOut, addErrStr, err := runRobotEnv("--agents-add")
 	if err != nil {
-		t.Fatalf("BV_ROBOT=1 --agents-add failed: %v\nstdout:\n%s\nstderr:\n%s", err, addOut, addErrStr)
+		t.Fatalf("AGLV_ROBOT=1 --agents-add failed: %v\nstdout:\n%s\nstderr:\n%s", err, addOut, addErrStr)
 	}
 	content, err := os.ReadFile(filepath.Join(tmpDir, "AGENTS.md"))
 	if err != nil {
-		t.Fatalf("AGENTS.md was not written under BV_ROBOT=1 --agents-add: %v", err)
+		t.Fatalf("AGENTS.md was not written under AGLV_ROBOT=1 --agents-add: %v", err)
 	}
 	if !agents.ContainsBlurb(string(content)) {
 		t.Fatalf("AGENTS.md missing agent blurb after --agents-add:\n%s", string(content))
 	}
 	var receipt map[string]any
 	if err := json.Unmarshal([]byte(addOut), &receipt); err != nil {
-		t.Fatalf("expected JSON receipt from BV_ROBOT=1 --agents-add, got: %v\n%s", err, addOut)
+		t.Fatalf("expected JSON receipt from AGLV_ROBOT=1 --agents-add, got: %v\n%s", err, addOut)
 	}
 	if receipt["action"] != "add" || receipt["modified"] != true {
 		t.Fatalf("unexpected --agents-add receipt: %#v", receipt)
@@ -4100,14 +4100,14 @@ func TestAgentsCLIMutatesUnderBVRobotAndSupportsDryRun(t *testing.T) {
 
 	remOut, remErrStr, err := runRobotEnv("--agents-remove")
 	if err != nil {
-		t.Fatalf("BV_ROBOT=1 --agents-remove failed: %v\nstdout:\n%s\nstderr:\n%s", err, remOut, remErrStr)
+		t.Fatalf("AGLV_ROBOT=1 --agents-remove failed: %v\nstdout:\n%s\nstderr:\n%s", err, remOut, remErrStr)
 	}
 	afterRemove, err := os.ReadFile(filepath.Join(tmpDir, "AGENTS.md"))
 	if err != nil {
 		t.Fatal(err)
 	}
 	if agents.ContainsBlurb(string(afterRemove)) {
-		t.Fatalf("AGENTS.md still contains blurb after BV_ROBOT=1 --agents-remove")
+		t.Fatalf("AGENTS.md still contains blurb after AGLV_ROBOT=1 --agents-remove")
 	}
 }
 
@@ -4378,10 +4378,10 @@ func TestRobotWhatIfAndWave6CLIWiring(t *testing.T) {
 	}
 	headSHA := strings.TrimSpace(string(revOut))
 
-	// 1. --robot-whatif and `bv whatif <id> --json` intent alias
+	// 1. --robot-whatif and `aglv whatif <id> --json` intent alias
 	stdout, stderr, err := runCommandWithTimeout(t, tmpDir, exe, "whatif", "root-1", "--json")
 	if err != nil {
-		t.Fatalf("bv whatif root-1 --json failed: %v\nstderr: %s", err, stderr)
+		t.Fatalf("aglv whatif root-1 --json failed: %v\nstderr: %s", err, stderr)
 	}
 	var whatIfResp struct {
 		Result struct {
@@ -4843,7 +4843,7 @@ func TestWave8CLIRobotHooksWorkspaceAndScopingParity(t *testing.T) {
 	fakeHome := t.TempDir()
 	t.Setenv("HOME", fakeHome)
 	t.Setenv("XDG_CONFIG_HOME", filepath.Join(fakeHome, ".config"))
-	t.Setenv("BV_NO_SAVED_CONFIG", "")
+	t.Setenv("AGLV_NO_SAVED_CONFIG", "")
 	if err := agents.RecordDecline(repoDir, true); err != nil {
 		t.Fatalf("RecordDecline: %v", err)
 	}
@@ -4911,7 +4911,7 @@ func TestWave8CLIRobotHooksWorkspaceAndScopingParity(t *testing.T) {
 			t.Fatal(err)
 		}
 		hookLog := filepath.Join(repoDir, "hook.log")
-		hooksYAML := fmt.Sprintf("hooks:\n  pre-export:\n    - command: \"printf 'pre:%%s\\n' \\\"$BV_EXPORT_FORMAT\\\" >> %s\"\n      on_error: fail\n  post-export:\n    - command: \"printf 'post:%%s\\n' \\\"$BV_EXPORT_PATH\\\" >> %s\"\n", hookLog, hookLog)
+		hooksYAML := fmt.Sprintf("hooks:\n  pre-export:\n    - command: \"printf 'pre:%%s\\n' \\\"$AGLV_EXPORT_FORMAT\\\" >> %s\"\n      on_error: fail\n  post-export:\n    - command: \"printf 'post:%%s\\n' \\\"$AGLV_EXPORT_PATH\\\" >> %s\"\n", hookLog, hookLog)
 		if err := os.WriteFile(filepath.Join(bvCfgDir, "hooks.yaml"), []byte(hooksYAML), 0o644); err != nil {
 			t.Fatal(err)
 		}
@@ -5439,7 +5439,7 @@ func TestWave8CLIRobotHooksWorkspaceAndScopingParity(t *testing.T) {
 		defer cancel()
 		cmd := exec.CommandContext(ctx, exe, args...)
 		cmd.Dir = dir
-		cmd.Env = append(append(os.Environ(), "BV_NO_BROWSER=1", "BV_TEST_MODE=1"), extraEnv...)
+		cmd.Env = append(append(os.Environ(), "AGLV_NO_BROWSER=1", "AGLV_TEST_MODE=1"), extraEnv...)
 		var stdout, stderrBuf bytes.Buffer
 		cmd.Stdout = &stdout
 		cmd.Stderr = &stderrBuf
@@ -5705,7 +5705,7 @@ func TestWave8CLIRobotHooksWorkspaceAndScopingParity(t *testing.T) {
 		t.Fatalf("mono-noroot --export-pages missing data/history.json or api-1: err=%v body=%s", readErr, string(nrPagesHist))
 	}
 
-	// 9d. [BUG R4-2A] BV_CACHE_DIR `--label` -> unscoped `--robot-history` must not poison Layer-2 head_artifact_cache.
+	// 9d. [BUG R4-2A] AGLV_CACHE_DIR `--label` -> unscoped `--robot-history` must not poison Layer-2 head_artifact_cache.
 	cacheIsoRepo := t.TempDir()
 	runGitCacheIso := func(args ...string) {
 		t.Helper()
@@ -5749,7 +5749,7 @@ func TestWave8CLIRobotHooksWorkspaceAndScopingParity(t *testing.T) {
 	runGitCacheIso("add", "num.go")
 	runGitCacheIso("commit", "-q", "-m", "feat [42]: implement numeric bead")
 
-	sharedCacheEnv := []string{"BV_CACHE_DIR=" + t.TempDir()}
+	sharedCacheEnv := []string{"AGLV_CACHE_DIR=" + t.TempDir()}
 	narrowOut, stderr, err := runWithEnv(cacheIsoRepo, sharedCacheEnv, "--label", "frontend", "--history-limit", "5", "--robot-history")
 	if err != nil || !strings.Contains(narrowOut, `"fe-1"`) {
 		t.Fatalf("narrow --label frontend --robot-history failed: err=%v stderr=%s out=%s", err, stderr, narrowOut)
@@ -5768,7 +5768,7 @@ func TestWave8CLIRobotHooksWorkspaceAndScopingParity(t *testing.T) {
 	}
 }
 
-// TestMain isolates HOME and XDG_CONFIG_HOME for every cmd/bv test (and the
+// TestMain isolates HOME and XDG_CONFIG_HOME for every cmd/aglv test (and the
 // bv binaries they exec, which inherit the environment) so nothing can write
 // into the real ~/.config/bv (H3). The teardown fails the package if the real
 // directory changed during the run.
@@ -5782,7 +5782,7 @@ func TestMain(m *testing.M) {
 	}
 	os.Setenv("HOME", tmp)
 	os.Setenv("XDG_CONFIG_HOME", filepath.Join(tmp, ".config"))
-	os.Setenv("BV_NO_BROWSER", "1")
+	os.Setenv("AGLV_NO_BROWSER", "1")
 
 	// RCH can execute as a different uid from the copied checkout's owner.
 	// Trust only this checkout in the disposable HOME so nested builds retain
@@ -5803,7 +5803,7 @@ func TestMain(m *testing.M) {
 	code := m.Run()
 
 	if after := fingerprintConfigDir(realConfig); before != after {
-		fmt.Fprintf(os.Stderr, "cmd/bv tests modified the real config dir %s:\nbefore: %s\nafter:  %s\n", realConfig, before, after)
+		fmt.Fprintf(os.Stderr, "cmd/aglv tests modified the real config dir %s:\nbefore: %s\nafter:  %s\n", realConfig, before, after)
 		if code == 0 {
 			code = 1
 		}
@@ -5878,10 +5878,10 @@ func TestRobotCommitLookupAndScoping(t *testing.T) {
 	runGit("commit", "-m", "feat: implement bv-1 and bv-2 flows")
 	linkedSHA := runGit("rev-parse", "HEAD")
 
-	// 1. Linked commit lookup via agent intent alias `bv commit HEAD --json`
+	// 1. Linked commit lookup via agent intent alias `aglv commit HEAD --json`
 	out, stderr, err := runCommandWithTimeout(t, tmpDir, exe, "commit", "HEAD", "--json")
 	if err != nil {
-		t.Fatalf("bv commit HEAD --json failed: %v\nstdout:\n%s\nstderr:\n%s", err, out, stderr)
+		t.Fatalf("aglv commit HEAD --json failed: %v\nstdout:\n%s\nstderr:\n%s", err, out, stderr)
 	}
 	var linked struct {
 		CommitSHA    string `json:"commit_sha"`
@@ -6038,13 +6038,13 @@ func TestRobotCommitLookupAndScoping(t *testing.T) {
 		t.Fatalf("expected tombstoned bead commit to correlate to bv-tomb with is_orphan=false, got %+v", tombRes)
 	}
 
-	// 4e. Genuine code orphan touching auth.go rescues probable_beads (bv-1) and BV_ROBOT=1 bv commit <sha> works without --json
+	// 4e. Genuine code orphan touching auth.go rescues probable_beads (bv-1) and AGLV_ROBOT=1 bv commit <sha> works without --json
 	rescueCmd := exec.Command(exe, "commit", rescuedOrphanSHA)
 	rescueCmd.Dir = tmpDir
-	rescueCmd.Env = append(os.Environ(), "BV_ROBOT=1", "BV_NO_BROWSER=1", "BV_TEST_MODE=1")
+	rescueCmd.Env = append(os.Environ(), "AGLV_ROBOT=1", "AGLV_NO_BROWSER=1", "AGLV_TEST_MODE=1")
 	rescueBytes, err := rescueCmd.CombinedOutput()
 	if err != nil {
-		t.Fatalf("BV_ROBOT=1 bv commit failed: %v\n%s", err, string(rescueBytes))
+		t.Fatalf("AGLV_ROBOT=1 aglv commit failed: %v\n%s", err, string(rescueBytes))
 	}
 	var rescueRes struct {
 		IsOrphan         bool `json:"is_orphan"`
@@ -6053,7 +6053,7 @@ func TestRobotCommitLookupAndScoping(t *testing.T) {
 		} `json:"orphan_candidates"`
 	}
 	if err := json.Unmarshal(rescueBytes, &rescueRes); err != nil {
-		t.Fatalf("unmarshal BV_ROBOT=1 commit lookup: %v\n%s", err, string(rescueBytes))
+		t.Fatalf("unmarshal AGLV_ROBOT=1 commit lookup: %v\n%s", err, string(rescueBytes))
 	}
 	if !rescueRes.IsOrphan || len(rescueRes.OrphanCandidates) == 0 || rescueRes.OrphanCandidates[0].BeadID != "bv-1" {
 		t.Fatalf("expected orphan rescue to suggest bv-1, got %+v", rescueRes)
@@ -6337,7 +6337,7 @@ func TestRobotAlertsSourceInconsistencyAndScopedLabelReadiness(t *testing.T) {
 	}
 	driftCmd := exec.Command(exe, "--check-drift", "--robot-drift")
 	driftCmd.Dir = driftDir
-	driftCmd.Env = append(os.Environ(), "BV_NO_BROWSER=1", "BV_TEST_MODE=1")
+	driftCmd.Env = append(os.Environ(), "AGLV_NO_BROWSER=1", "AGLV_TEST_MODE=1")
 	driftJSONOut, driftJSONErr := driftCmd.Output()
 	var exitErr *exec.ExitError
 	if !errors.As(driftJSONErr, &exitErr) || exitErr.ExitCode() != 2 {
@@ -6348,7 +6348,7 @@ func TestRobotAlertsSourceInconsistencyAndScopedLabelReadiness(t *testing.T) {
 	}
 	checkDriftCmd := exec.Command(exe, "--check-drift")
 	checkDriftCmd.Dir = driftDir
-	checkDriftCmd.Env = append(os.Environ(), "BV_NO_BROWSER=1", "BV_TEST_MODE=1")
+	checkDriftCmd.Env = append(os.Environ(), "AGLV_NO_BROWSER=1", "AGLV_TEST_MODE=1")
 	checkOut, checkErr := checkDriftCmd.CombinedOutput()
 	if !errors.As(checkErr, &exitErr) || exitErr.ExitCode() != 2 {
 		t.Fatalf("expected --check-drift exit code 2 for warning source_inconsistency, got err=%v\n%s", checkErr, string(checkOut))
@@ -7168,7 +7168,7 @@ func TestWave12RobotContractsAndScoping(t *testing.T) {
 	}
 
 	// 3. --recipe actionable preserves Velocity without leaking excluded closed IDs,
-	//    --robot-metrics populates timing/cache, --brief compacts grouped recs, and BV_THEME=invalid stays silent on robot stderr
+	//    --robot-metrics populates timing/cache, --brief compacts grouped recs, and AGLV_THEME=invalid stays silent on robot stderr
 	now := time.Now().UTC()
 	recentClosed := now.Add(-48 * time.Hour).Format(time.RFC3339)
 	recentCreated := now.Add(-96 * time.Hour).Format(time.RFC3339)
@@ -7184,12 +7184,12 @@ func TestWave12RobotContractsAndScoping(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	recTriageOut, stderr, err := runCommandWithEnv(t, liveDir, []string{"BV_THEME=invalid-theme-xyz"}, exe, "--recipe", "actionable", "--robot-triage")
+	recTriageOut, stderr, err := runCommandWithEnv(t, liveDir, []string{"AGLV_THEME=invalid-theme-xyz"}, exe, "--recipe", "actionable", "--robot-triage")
 	if err != nil {
 		t.Fatalf("--recipe actionable --robot-triage failed: %v\nstderr: %s", err, stderr)
 	}
 	if strings.TrimSpace(stderr) != "" {
-		t.Fatalf("expected zero stderr for BV_THEME=invalid in robot mode, got: %q", stderr)
+		t.Fatalf("expected zero stderr for AGLV_THEME=invalid in robot mode, got: %q", stderr)
 	}
 	if strings.Contains(recTriageOut, "CLOSED-SECRET-99") {
 		t.Fatalf("--recipe actionable leaked excluded closed ID CLOSED-SECRET-99:\n%s", recTriageOut)
@@ -7257,7 +7257,7 @@ func TestWave12RobotContractsAndScoping(t *testing.T) {
 	agentsEnv := []string{
 		"HOME=" + isoHome,
 		"XDG_CONFIG_HOME=" + isoXDG,
-		"BV_NO_SAVED_CONFIG=",
+		"AGLV_NO_SAVED_CONFIG=",
 	}
 	checkFmtOut, stderr, err := runCommandWithEnv(t, agentsDir, agentsEnv, exe, "--agents-check", "--format", "json")
 	if err != nil {
@@ -7276,7 +7276,7 @@ func TestWave12RobotContractsAndScoping(t *testing.T) {
 	}
 	t.Setenv("HOME", isoHome)
 	t.Setenv("XDG_CONFIG_HOME", isoXDG)
-	t.Setenv("BV_NO_SAVED_CONFIG", "")
+	t.Setenv("AGLV_NO_SAVED_CONFIG", "")
 	prefAfterAdd, err := agents.LoadAgentPromptPreference(agentsDir)
 	if err != nil || prefAfterAdd == nil || prefAfterAdd.BlurbVersionAdded != agents.BlurbVersion {
 		t.Fatalf("expected BlurbVersionAdded=%d after --agents-add, got pref=%+v err=%v", agents.BlurbVersion, prefAfterAdd, err)
@@ -7528,7 +7528,7 @@ func TestWave13Round1AuditRemediations_CLI(t *testing.T) {
 		}
 		cleanEnv = append(cleanEnv, kv)
 	}
-	cleanEnv = append(cleanEnv, "BV_NO_SAVED_CONFIG=1", "BV_TEST_MODE=1", "BV_NO_BROWSER=1")
+	cleanEnv = append(cleanEnv, "AGLV_NO_SAVED_CONFIG=1", "AGLV_TEST_MODE=1", "AGLV_NO_BROWSER=1")
 
 	// Invalid --export-group-by rejected before loading
 	badGroupCmd := exec.Command(bin, "--export", filepath.Join(gitDir, "bad.md"), "--export-group-by=bogus")
@@ -7650,15 +7650,15 @@ func TestWave13Round1AuditRemediations_CLI(t *testing.T) {
 	}
 
 	// [R2-D1] All boolean forms of --json=<bool> and --toon=<bool> (1/0/yes/no/on/off) rewrite cleanly
-	// without launching the TUI, --toon=<neg> overrides BV_OUTPUT_FORMAT=toon back to JSON, and
+	// without launching the TUI, --toon=<neg> overrides AGLV_OUTPUT_FORMAT=toon back to JSON, and
 	// value-taking flags (--label --json) never consume --json as a structured-output alias.
 	for _, aliasFlag := range []string{"--json=0", "--json=no", "--toon=0", "--toon=off"} {
 		aliasCmd := exec.Command(bin, aliasFlag)
 		aliasCmd.Dir = gitDir
-		aliasCmd.Env = append(append([]string(nil), cleanEnv...), "BV_OUTPUT_FORMAT=toon")
+		aliasCmd.Env = append(append([]string(nil), cleanEnv...), "AGLV_OUTPUT_FORMAT=toon")
 		aliasOut, err := aliasCmd.Output()
 		if err != nil {
-			t.Fatalf("bv %s failed: %v", aliasFlag, err)
+			t.Fatalf("aglv %s failed: %v", aliasFlag, err)
 		}
 		var aliasObj map[string]any
 		if err := json.Unmarshal(aliasOut, &aliasObj); err != nil || aliasObj["data_hash"] == nil {
@@ -7670,14 +7670,14 @@ func TestWave13Round1AuditRemediations_CLI(t *testing.T) {
 	}
 	toonOverrideCmd := exec.Command(bin, "--robot-next", "--toon=0")
 	toonOverrideCmd.Dir = gitDir
-	toonOverrideCmd.Env = append(append([]string(nil), cleanEnv...), "BV_OUTPUT_FORMAT=toon")
+	toonOverrideCmd.Env = append(append([]string(nil), cleanEnv...), "AGLV_OUTPUT_FORMAT=toon")
 	toonOverrideOut, err := toonOverrideCmd.Output()
 	if err != nil {
-		t.Fatalf("bv --robot-next --toon=0 failed: %v", err)
+		t.Fatalf("aglv --robot-next --toon=0 failed: %v", err)
 	}
 	var nextObj map[string]any
 	if err := json.Unmarshal(toonOverrideOut, &nextObj); err != nil {
-		t.Fatalf("expected --robot-next --toon=0 to override BV_OUTPUT_FORMAT=toon to valid JSON, got: %s", string(toonOverrideOut))
+		t.Fatalf("expected --robot-next --toon=0 to override AGLV_OUTPUT_FORMAT=toon to valid JSON, got: %s", string(toonOverrideOut))
 	}
 }
 
@@ -7738,7 +7738,7 @@ func TestResolvePagesSource_NeverCrawlsHomeOrUnrelatedReposOnEmptyProject(t *tes
 }
 
 func TestWave14TrackD_ScopingCapacityIgnoreAndPrivacyRegressions(t *testing.T) {
-	// 1. User config honors XDG_CONFIG_HOME and BV_NO_SAVED_CONFIG=1.
+	// 1. User config honors XDG_CONFIG_HOME and AGLV_NO_SAVED_CONFIG=1.
 	xdgDir := t.TempDir()
 	bvCfgDir := filepath.Join(xdgDir, "bv")
 	if err := os.MkdirAll(bvCfgDir, 0o755); err != nil {
@@ -7748,21 +7748,21 @@ func TestWave14TrackD_ScopingCapacityIgnoreAndPrivacyRegressions(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Setenv("XDG_CONFIG_HOME", xdgDir)
-	t.Setenv("BV_NO_SAVED_CONFIG", "")
+	t.Setenv("AGLV_NO_SAVED_CONFIG", "")
 	if th, ok := loadThemeFromUserConfig(); !ok || th != "light" {
 		t.Fatalf("expected XDG config theme=light, got (%q, %v)", th, ok)
 	}
 	if bg, ok := loadBackgroundModeFromUserConfig(); !ok || !bg {
 		t.Fatalf("expected XDG config background_mode=true, got (%v, %v)", bg, ok)
 	}
-	t.Setenv("BV_NO_SAVED_CONFIG", "1")
+	t.Setenv("AGLV_NO_SAVED_CONFIG", "1")
 	if th, ok := loadThemeFromUserConfig(); ok || th != "" {
-		t.Fatalf("BV_NO_SAVED_CONFIG=1 must suppress theme config read, got (%q, %v)", th, ok)
+		t.Fatalf("AGLV_NO_SAVED_CONFIG=1 must suppress theme config read, got (%q, %v)", th, ok)
 	}
 	if bg, ok := loadBackgroundModeFromUserConfig(); ok || bg {
-		t.Fatalf("BV_NO_SAVED_CONFIG=1 must suppress background_mode config read, got (%v, %v)", bg, ok)
+		t.Fatalf("AGLV_NO_SAVED_CONFIG=1 must suppress background_mode config read, got (%v, %v)", bg, ok)
 	}
-	t.Setenv("BV_NO_SAVED_CONFIG", "")
+	t.Setenv("AGLV_NO_SAVED_CONFIG", "")
 
 	exe := buildTestBinary(t)
 	repo := t.TempDir()
@@ -7954,14 +7954,14 @@ func TestWave14TrackD_ScopingCapacityIgnoreAndPrivacyRegressions(t *testing.T) {
 	// 8. Agent intent subcommands: version --json, orphans --json, schema bead-history --json.
 	verOut, verErr, err := runCommandWithTimeout(t, repo, exe, "version", "--json")
 	if err != nil {
-		t.Fatalf("bv version --json failed: %v\nstderr=%s", err, verErr)
+		t.Fatalf("aglv version --json failed: %v\nstderr=%s", err, verErr)
 	}
 	var verPayload map[string]any
-	if err := json.Unmarshal([]byte(verOut), &verPayload); err != nil || verPayload["tool"] != "bv" {
-		t.Fatalf("expected JSON from bv version --json, got: %s", verOut)
+	if err := json.Unmarshal([]byte(verOut), &verPayload); err != nil || verPayload["tool"] != "aglv" {
+		t.Fatalf("expected JSON from aglv version --json, got: %s", verOut)
 	}
 	if _, schemaErr, err := runCommandWithTimeout(t, repo, exe, "schema", "bead-history", "--json"); err != nil {
-		t.Fatalf("bv schema bead-history --json failed: %v\nstderr=%s", err, schemaErr)
+		t.Fatalf("aglv schema bead-history --json failed: %v\nstderr=%s", err, schemaErr)
 	}
 
 	// 9. TUI --as-of + --search-mode/--search-preset launch wiring (positive + invalid negative control).
@@ -7982,7 +7982,7 @@ func TestWave14TrackD_ScopingCapacityIgnoreAndPrivacyRegressions(t *testing.T) {
 
 func TestWave15Round1_AuditRemediations(t *testing.T) {
 	t.Setenv("SOURCE_DATE_EPOCH", "")
-	t.Setenv("BV_NO_SAVED_CONFIG", "")
+	t.Setenv("AGLV_NO_SAVED_CONFIG", "")
 	exe := buildTestBinary(t)
 
 	// [D-2]: XDG_CONFIG_HOME strict isolation (never falls through to $HOME/.config/bv/config.yaml).
@@ -8318,7 +8318,7 @@ func TestWave16_TrackD_CLIRobotScopingWorkspaceAsOfAndHooks(t *testing.T) {
 		defer cancel()
 		cmd := exec.CommandContext(ctx, exe, args...)
 		cmd.Dir = dir
-		cmd.Env = append(append(os.Environ(), "BV_NO_BROWSER=1", "BV_TEST_MODE=1"), extraEnv...)
+		cmd.Env = append(append(os.Environ(), "AGLV_NO_BROWSER=1", "AGLV_TEST_MODE=1"), extraEnv...)
 		var stdout, stderr bytes.Buffer
 		cmd.Stdout = &stdout
 		cmd.Stderr = &stderr
@@ -8500,7 +8500,7 @@ func TestWave16_TrackD_CLIRobotScopingWorkspaceAsOfAndHooks(t *testing.T) {
 		t.Fatalf("expected failing pre-export hook to prevent creating %s, statErr=%v", blockedAgentDir, statErr)
 	}
 	hookLogPath := filepath.Join(labelRepo, "hook-env.txt")
-	okHooksYAML := []byte(fmt.Sprintf("hooks:\n  post-export:\n    - command: \"printf '%%s|%%s' \\\"$BV_EXPORT_FORMAT\\\" \\\"$BV_EXPORT_PATH\\\" > %s\"\n      on_error: fail\n", hookLogPath))
+	okHooksYAML := []byte(fmt.Sprintf("hooks:\n  post-export:\n    - command: \"printf '%%s|%%s' \\\"$AGLV_EXPORT_FORMAT\\\" \\\"$AGLV_EXPORT_PATH\\\" > %s\"\n      on_error: fail\n", hookLogPath))
 	if err := os.WriteFile(filepath.Join(labelRepo, ".bv", "hooks.yaml"), okHooksYAML, 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -8545,7 +8545,7 @@ func TestWave16_TrackD_CLIRobotScopingWorkspaceAsOfAndHooks(t *testing.T) {
 		t.Fatalf("expected --export-include-actions=true to populate actions in JSON:\n%s", string(withActionsBytes))
 	}
 
-	// Structured --search --json + BV_ROBOT=1 --version + human --robot-help contract:
+	// Structured --search --json + AGLV_ROBOT=1 --version + human --robot-help contract:
 	srchOut, srchErr, err := runCommandWithTimeout(t, labelRepo, exe, "--search", "auth", "--json", "--label", "core")
 	if err != nil {
 		t.Fatalf("--search --json failed: %v\nstderr=%s", err, srchErr)
@@ -8557,14 +8557,14 @@ func TestWave16_TrackD_CLIRobotScopingWorkspaceAsOfAndHooks(t *testing.T) {
 
 	verCmd := exec.Command(exe, "--version")
 	verCmd.Dir = labelRepo
-	verCmd.Env = append(os.Environ(), "BV_ROBOT=1", "BV_NO_BROWSER=1", "BV_TEST_MODE=1")
+	verCmd.Env = append(os.Environ(), "AGLV_ROBOT=1", "AGLV_NO_BROWSER=1", "AGLV_TEST_MODE=1")
 	verOut, err := verCmd.CombinedOutput()
 	if err != nil {
-		t.Fatalf("BV_ROBOT=1 --version failed: %v\n%s", err, string(verOut))
+		t.Fatalf("AGLV_ROBOT=1 --version failed: %v\n%s", err, string(verOut))
 	}
 	var verPayload map[string]any
-	if err := json.Unmarshal(verOut, &verPayload); err != nil || verPayload["tool"] != "bv" {
-		t.Fatalf("expected structured JSON from BV_ROBOT=1 --version, got err=%v raw=%s", err, string(verOut))
+	if err := json.Unmarshal(verOut, &verPayload); err != nil || verPayload["tool"] != "aglv" {
+		t.Fatalf("expected structured JSON from AGLV_ROBOT=1 --version, got err=%v raw=%s", err, string(verOut))
 	}
 	helpOut, helpErr, err := runCommandWithTimeout(t, labelRepo, exe, "--robot-help")
 	if err != nil || strings.HasPrefix(strings.TrimSpace(helpOut), "{") {
@@ -8615,14 +8615,14 @@ func TestWave16_TrackD_CLIRobotScopingWorkspaceAsOfAndHooks(t *testing.T) {
 	if _, corrAsOfStderr, corrAsOfErr := runCommandWithTimeout(t, gitRepo, exe, "--robot-confirm-correlation", firstCommit+":B-1", "--as-of", firstCommit); corrAsOfErr == nil || strings.Contains(corrAsOfStderr, "panic:") {
 		t.Fatalf("expected --robot-confirm-correlation --as-of to fail closed without panic: err=%v stderr=%s", corrAsOfErr, corrAsOfStderr)
 	}
-	// BV_OUTPUT_FORMAT="" (empty string) must NOT trigger structured JSON mode, whereas BV_OUTPUT_FORMAT=json MUST!
-	emptyFmtOut, emptyFmtErr, emptyExitErr := runCmdWithEnv(gitRepo, []string{"BV_OUTPUT_FORMAT="}, "--check-drift")
+	// AGLV_OUTPUT_FORMAT="" (empty string) must NOT trigger structured JSON mode, whereas AGLV_OUTPUT_FORMAT=json MUST!
+	emptyFmtOut, emptyFmtErr, emptyExitErr := runCmdWithEnv(gitRepo, []string{"AGLV_OUTPUT_FORMAT="}, "--check-drift")
 	if emptyExitErr == nil || strings.HasPrefix(strings.TrimSpace(emptyFmtOut), "{") || !strings.Contains(emptyFmtErr, "No baseline found") {
-		t.Fatalf("expected BV_OUTPUT_FORMAT='' --check-drift without baseline to emit human stderr error (not JSON), out=%q stderr=%q err=%v", emptyFmtOut, emptyFmtErr, emptyExitErr)
+		t.Fatalf("expected AGLV_OUTPUT_FORMAT='' --check-drift without baseline to emit human stderr error (not JSON), out=%q stderr=%q err=%v", emptyFmtOut, emptyFmtErr, emptyExitErr)
 	}
-	jsonFmtOut, jsonFmtErr, err := runCmdWithEnv(gitRepo, []string{"BV_OUTPUT_FORMAT=json"}, "--baseline-info")
+	jsonFmtOut, jsonFmtErr, err := runCmdWithEnv(gitRepo, []string{"AGLV_OUTPUT_FORMAT=json"}, "--baseline-info")
 	if err != nil || !strings.HasPrefix(strings.TrimSpace(jsonFmtOut), "{") {
-		t.Fatalf("expected BV_OUTPUT_FORMAT=json --baseline-info to emit JSON, err=%v stderr=%s out=%s", err, jsonFmtErr, jsonFmtOut)
+		t.Fatalf("expected AGLV_OUTPUT_FORMAT=json --baseline-info to emit JSON, err=%v stderr=%s out=%s", err, jsonFmtErr, jsonFmtOut)
 	}
 	// --baseline-info --json before saving -> exists: false
 	biBeforeOut, biBeforeErr, err := runCommandWithTimeout(t, gitRepo, exe, "--baseline-info", "--json")
@@ -8744,7 +8744,7 @@ func TestWave16_TrackD_CLIRobotScopingWorkspaceAsOfAndHooks(t *testing.T) {
 	}
 	// bv capacity --limit 1 --json & --robot-label-flow --robot-max-results 1
 	if capOut, capErr, err := runCommandWithTimeout(t, gitRepo, exe, "capacity", "--limit", "1", "--json"); err != nil || !strings.Contains(capOut, `"actionable"`) {
-		t.Fatalf("bv capacity --limit 1 --json failed: err=%v stderr=%s out=%s", err, capErr, capOut)
+		t.Fatalf("aglv capacity --limit 1 --json failed: err=%v stderr=%s out=%s", err, capErr, capOut)
 	}
 	if lfOut, lfErr, err := runCommandWithTimeout(t, gitRepo, exe, "--robot-label-flow", "--robot-max-results", "1"); err != nil || !strings.Contains(lfOut, `"flow"`) {
 		t.Fatalf("--robot-label-flow --robot-max-results 1 failed: err=%v stderr=%s out=%s", err, lfErr, lfOut)
@@ -8753,7 +8753,7 @@ func TestWave16_TrackD_CLIRobotScopingWorkspaceAsOfAndHooks(t *testing.T) {
 	// List --limit aliases: recipes, sprints, labels, hotspots, impact
 	recOut, recErr, err := runCommandWithTimeout(t, gitRepo, exe, "recipes", "--limit", "2", "--json")
 	if err != nil {
-		t.Fatalf("bv recipes --limit 2 failed: %v\nstderr=%s", err, recErr)
+		t.Fatalf("aglv recipes --limit 2 failed: %v\nstderr=%s", err, recErr)
 	}
 	var recResp struct {
 		Recipes []any `json:"recipes"`
@@ -8764,7 +8764,7 @@ func TestWave16_TrackD_CLIRobotScopingWorkspaceAsOfAndHooks(t *testing.T) {
 
 	spOut, spErr, err := runCommandWithTimeout(t, gitRepo, exe, "sprints", "--limit", "1", "--json")
 	if err != nil {
-		t.Fatalf("bv sprints --limit 1 failed: %v\nstderr=%s", err, spErr)
+		t.Fatalf("aglv sprints --limit 1 failed: %v\nstderr=%s", err, spErr)
 	}
 	var spResp struct {
 		Sprints []any `json:"sprints"`
@@ -8775,7 +8775,7 @@ func TestWave16_TrackD_CLIRobotScopingWorkspaceAsOfAndHooks(t *testing.T) {
 
 	lblOut, lblErr, err := runCommandWithTimeout(t, gitRepo, exe, "labels", "--limit", "1", "--json")
 	if err != nil {
-		t.Fatalf("bv labels --limit 1 failed: %v\nstderr=%s", err, lblErr)
+		t.Fatalf("aglv labels --limit 1 failed: %v\nstderr=%s", err, lblErr)
 	}
 	var lblResp struct {
 		Results struct {
@@ -8784,18 +8784,18 @@ func TestWave16_TrackD_CLIRobotScopingWorkspaceAsOfAndHooks(t *testing.T) {
 		} `json:"results"`
 	}
 	if err := json.Unmarshal([]byte(lblOut), &lblResp); err != nil || len(lblResp.Results.Labels) != 1 || len(lblResp.Results.AttentionNeeded) > 1 {
-		t.Fatalf("expected 1 label and <=1 attention_needed from bv labels --limit 1, got labels=%d attention=%d err=%v raw=%s", len(lblResp.Results.Labels), len(lblResp.Results.AttentionNeeded), err, lblOut)
+		t.Fatalf("expected 1 label and <=1 attention_needed from aglv labels --limit 1, got labels=%d attention=%d err=%v raw=%s", len(lblResp.Results.Labels), len(lblResp.Results.AttentionNeeded), err, lblOut)
 	}
 
 	impOut, impErr, err := runCommandWithTimeout(t, gitRepo, exe, "impact", "svc.go", "--limit", "1", "--json")
 	if err != nil {
-		t.Fatalf("bv impact svc.go --limit 1 failed: %v\nstderr=%s", err, impErr)
+		t.Fatalf("aglv impact svc.go --limit 1 failed: %v\nstderr=%s", err, impErr)
 	}
 	var impResp struct {
 		AffectedBeads []any `json:"affected_beads"`
 	}
 	if err := json.Unmarshal([]byte(impOut), &impResp); err != nil || len(impResp.AffectedBeads) != 1 {
-		t.Fatalf("expected 1 affected bead from bv impact svc.go --limit 1 (not history truncation to 0!), got len=%d err=%v raw=%s", len(impResp.AffectedBeads), err, impOut)
+		t.Fatalf("expected 1 affected bead from aglv impact svc.go --limit 1 (not history truncation to 0!), got len=%d err=%v raw=%s", len(impResp.AffectedBeads), err, impOut)
 	}
 
 	// 3. --as-of correlation when working-tree .beads/ is absent (renamed away in a later commit)
@@ -8906,7 +8906,7 @@ func TestWave18_TrackD_RobotCassExclusivityDBIsolationGraphRootWorkspaceFeedback
 	t.Setenv("SOURCE_DATE_EPOCH", "")
 	exe := buildTestBinary(t)
 
-	// 1. --robot-cass & `bv cass <id> --json` intent alias with mock cass binary + missing-bead negative control.
+	// 1. --robot-cass & `aglv cass <id> --json` intent alias with mock cass binary + missing-bead negative control.
 	cassProj := t.TempDir()
 	if err := os.MkdirAll(filepath.Join(cassProj, ".beads"), 0o755); err != nil {
 		t.Fatal(err)
@@ -8941,7 +8941,7 @@ exit 1
 	t.Setenv("PATH", fakeBinDir+string(os.PathListSeparator)+origPath)
 	cassOut, cassStderr, err := runCommandWithTimeout(t, cassProj, exe, "cass", "bv-42", "--json")
 	if err != nil {
-		t.Fatalf("bv cass bv-42 --json failed: %v\nstderr=%s", err, cassStderr)
+		t.Fatalf("aglv cass bv-42 --json failed: %v\nstderr=%s", err, cassStderr)
 	}
 	var cassPayload struct {
 		BeadID     string `json:"bead_id"`
@@ -9090,7 +9090,7 @@ exit 1
 		t.Fatalf("expected --graph-root typo-999 to fail with Root issue not found, err=%v stderr=%s", err, missingRootErr)
 	}
 
-	// 6. Monorepo subdirectory --robot-burndown scope_changes + Bare `bv --export-graph` & `bv --export-graph --graph-title ...`!
+	// 6. Monorepo subdirectory --robot-burndown scope_changes + Bare `aglv --export-graph` & `aglv --export-graph --graph-title ...`!
 	monoGit := t.TempDir()
 	monoPkg := filepath.Join(monoGit, "services", "api")
 	if err := os.MkdirAll(filepath.Join(monoPkg, ".beads"), 0o755); err != nil {
@@ -9268,7 +9268,7 @@ exit 1
 
 func TestWave19_TrackD_AuditRemediations(t *testing.T) {
 	t.Setenv("SOURCE_DATE_EPOCH", "")
-	t.Setenv("BV_NO_SAVED_CONFIG", "")
+	t.Setenv("AGLV_NO_SAVED_CONFIG", "")
 	exe := buildTestBinary(t)
 	origPath := os.Getenv("PATH")
 
@@ -9286,19 +9286,19 @@ func TestWave19_TrackD_AuditRemediations(t *testing.T) {
 	if !hasCassIntent || !hasSessionsIntent {
 		t.Fatalf("expected agentIntentCommandNames to contain cass and sessions, got %v", intentNames)
 	}
-	t.Setenv("BV_CASS_SEARCH_TIMEOUT_MS", "0")
+	t.Setenv("AGLV_CASS_SEARCH_TIMEOUT_MS", "0")
 	if got := cassLookupBudget(); got != 3000*time.Millisecond {
 		t.Fatalf("cassLookupBudget(0) = %v, want 3s", got)
 	}
-	t.Setenv("BV_CASS_SEARCH_TIMEOUT_MS", "25")
+	t.Setenv("AGLV_CASS_SEARCH_TIMEOUT_MS", "25")
 	if got := cassLookupBudget(); got != 100*time.Millisecond {
 		t.Fatalf("cassLookupBudget(25) = %v, want 100ms", got)
 	}
-	t.Setenv("BV_CASS_SEARCH_TIMEOUT_MS", "999999999")
+	t.Setenv("AGLV_CASS_SEARCH_TIMEOUT_MS", "999999999")
 	if got := cassLookupBudget(); got != 3600000*time.Millisecond {
 		t.Fatalf("cassLookupBudget(overflow) = %v, want 1h cap", got)
 	}
-	t.Setenv("BV_CASS_SEARCH_TIMEOUT_MS", "")
+	t.Setenv("AGLV_CASS_SEARCH_TIMEOUT_MS", "")
 
 	// Fixture project for CLI validation checks.
 	projDir := t.TempDir()
@@ -9586,7 +9586,7 @@ esac
 	wsRoot := t.TempDir()
 	t.Setenv("HOME", t.TempDir())
 	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
-	t.Setenv("BV_NO_GITIGNORE", "")
+	t.Setenv("AGLV_NO_GITIGNORE", "")
 	wsRepo := filepath.Join(wsRoot, "packages", "svc")
 	if err := os.MkdirAll(filepath.Join(wsRoot, ".git"), 0o755); err != nil {
 		t.Fatal(err)
@@ -9627,7 +9627,7 @@ esac
 		t.Fatalf("expected >=5 workspace feedback samples to activate feedback (applied=true) under --recipe triage:\n%s", wsRecipeTriageOut)
 	}
 
-	// [R1-D13]: --export-pages --no-hooks suppresses .bv/wasm/hybrid; invalid BV_HYBRID_WASM_DIR fails closed; copyWasmAssets strips .d.ts and rejects symlinks.
+	// [R1-D13]: --export-pages --no-hooks suppresses .bv/wasm/hybrid; invalid AGLV_HYBRID_WASM_DIR fails closed; copyWasmAssets strips .d.ts and rejects symlinks.
 	wasmProj := t.TempDir()
 	if err := os.MkdirAll(filepath.Join(wasmProj, ".beads"), 0o755); err != nil {
 		t.Fatal(err)
@@ -9664,17 +9664,17 @@ esac
 	if _, err := os.Stat(filepath.Join(noHooksOut, "wasm")); !os.IsNotExist(err) {
 		t.Fatalf("expected --no-hooks output directory to contain no wasm/ subdir, err=%v", err)
 	}
-	// Explicit missing BV_HYBRID_WASM_DIR fails closed.
-	t.Setenv("BV_HYBRID_WASM_DIR", filepath.Join(wasmProj, "missing-wasm-dir"))
+	// Explicit missing AGLV_HYBRID_WASM_DIR fails closed.
+	t.Setenv("AGLV_HYBRID_WASM_DIR", filepath.Join(wasmProj, "missing-wasm-dir"))
 	_, missingWasmErr, err := runCommandWithTimeout(t, wasmProj, exe, "--export-pages", filepath.Join(wasmProj, "pages-bad-env"))
-	t.Setenv("BV_HYBRID_WASM_DIR", "")
-	if err == nil || !strings.Contains(missingWasmErr, "BV_HYBRID_WASM_DIR") {
-		t.Fatalf("expected missing BV_HYBRID_WASM_DIR to fail closed, err=%v stderr=%s", err, missingWasmErr)
+	t.Setenv("AGLV_HYBRID_WASM_DIR", "")
+	if err == nil || !strings.Contains(missingWasmErr, "AGLV_HYBRID_WASM_DIR") {
+		t.Fatalf("expected missing AGLV_HYBRID_WASM_DIR to fail closed, err=%v stderr=%s", err, missingWasmErr)
 	}
 }
 
 func TestRC36_OrphanConfirmFeedbackLoopAndDriftAlertLabelsE2E(t *testing.T) {
-	t.Setenv("BV_CACHE_DIR", t.TempDir())
+	t.Setenv("AGLV_CACHE_DIR", t.TempDir())
 	exe := buildTestBinary(t)
 	repo := t.TempDir()
 	beadsDir := filepath.Join(repo, ".beads")
@@ -9847,7 +9847,7 @@ func TestRC36_OrphanConfirmFeedbackLoopAndDriftAlertLabelsE2E(t *testing.T) {
 }
 
 func TestRC37_CLIExclusivityOptionalFlagsWasmBoolAndExportInactiveE2E(t *testing.T) {
-	t.Setenv("BV_CACHE_DIR", t.TempDir())
+	t.Setenv("AGLV_CACHE_DIR", t.TempDir())
 	exe := buildTestBinary(t)
 
 	repo := t.TempDir()
@@ -9912,7 +9912,7 @@ func TestRC37_CLIExclusivityOptionalFlagsWasmBoolAndExportInactiveE2E(t *testing
 		t.Fatalf("bare --robot-impact-network failed: %v\nstderr=%s\nout=%s", err, stderr, out)
 	}
 
-	// 4. BV_BUILD_HYBRID_WASM=0 and =false skip wasm-pack cleanly (even when PATH has no wasm-pack).
+	// 4. AGLV_BUILD_HYBRID_WASM=0 and =false skip wasm-pack cleanly (even when PATH has no wasm-pack).
 	for _, falsy := range []string{"0", "false"} {
 		pagesOut := filepath.Join(repo, "pages-wasm-"+falsy)
 		cmd := exec.Command(exe, "--export-pages", pagesOut)
@@ -9920,13 +9920,13 @@ func TestRC37_CLIExclusivityOptionalFlagsWasmBoolAndExportInactiveE2E(t *testing
 		cmd.Env = []string{
 			"HOME=" + t.TempDir(),
 			"PATH=/nonexistent-empty-bin",
-			"BV_NO_BROWSER=1",
-			"BV_TEST_MODE=1",
-			"BV_BUILD_HYBRID_WASM=" + falsy,
-			"BV_CACHE_DIR=" + t.TempDir(),
+			"AGLV_NO_BROWSER=1",
+			"AGLV_TEST_MODE=1",
+			"AGLV_BUILD_HYBRID_WASM=" + falsy,
+			"AGLV_CACHE_DIR=" + t.TempDir(),
 		}
 		if out, err := cmd.CombinedOutput(); err != nil {
-			t.Fatalf("BV_BUILD_HYBRID_WASM=%s should skip wasm-pack cleanly, got err=%v out=%s", falsy, err, string(out))
+			t.Fatalf("AGLV_BUILD_HYBRID_WASM=%s should skip wasm-pack cleanly, got err=%v out=%s", falsy, err, string(out))
 		}
 	}
 
@@ -10015,8 +10015,8 @@ func TestWave23_TUIExternalWatcherSetDynamicSyncAndStatus(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	t.Setenv("BV_FORCE_POLLING", "1")
-	t.Setenv("BV_POLL_INTERVAL", "150ms")
+	t.Setenv("AGLV_FORCE_POLLING", "1")
+	t.Setenv("AGLV_POLL_INTERVAL", "150ms")
 
 	set := newTUIExternalWatcherSet()
 	defer set.Stop()
@@ -11127,7 +11127,7 @@ func TestWave29_Pass15AndGapClosures_CLI(t *testing.T) {
 
 	// 1. W29-5 & P17-8: --robot-check-dep safe edge, direct cycle, sequential compound cycle, self-loop, missing ID, already_exists, cross_repo, Origin writability, and --as-of command suppression.
 	t.Run("W29-5_RobotCheckDep", func(t *testing.T) {
-		// On a bare JSONL-only directory (no metadata.json / live tracker DB), P17-8 withholds br dep add.
+		// On a bare JSONL-only directory (no metadata.json / live tracker DB), P17-8 withholds agl dep add.
 		roOut, stderr, err := runCommandWithTimeout(t, proj, exe, "--robot-check-dep", "W29-C:W29-B")
 		if err != nil {
 			t.Fatalf("--robot-check-dep (JSONL-only) failed: %v\nstderr=%s", err, stderr)
@@ -11145,7 +11145,7 @@ func TestWave29_Pass15AndGapClosures_CLI(t *testing.T) {
 			t.Fatalf("P17-8 regression: expected JSONL-only read-only dir to withhold command, got %+v", roResp.Results)
 		}
 
-		// With a live tracker metadata.json + beads.db + br executable, safe edge emits br dep add.
+		// With a live tracker metadata.json + beads.db + agl executable, safe edge emits agl dep add.
 		liveProj := t.TempDir()
 		liveBeads := filepath.Join(liveProj, ".beads")
 		if err := os.MkdirAll(liveBeads, 0o755); err != nil {
@@ -11209,7 +11209,7 @@ func TestWave29_Pass15AndGapClosures_CLI(t *testing.T) {
 			t.Fatalf("unexpected safeResp summary: %+v", safeResp)
 		}
 		r0 := safeResp.Results[0]
-		if r0.From != "W29-C" || r0.To != "W29-B" || !r0.CanAdd || r0.WouldCycle || !r0.WouldBlockActionable || !r0.CrossRepo || !strings.Contains(r0.Command, "br dep add") {
+		if r0.From != "W29-C" || r0.To != "W29-B" || !r0.CanAdd || r0.WouldCycle || !r0.WouldBlockActionable || !r0.CrossRepo || !strings.Contains(r0.Command, "agl dep add") {
 			t.Fatalf("unexpected safeResp[0]: %+v", r0)
 		}
 
@@ -11307,11 +11307,11 @@ func TestWave29_Pass15AndGapClosures_CLI(t *testing.T) {
 			t.Fatalf("P16A-2 regression: --label auth missed cycle through non-auth intermediate W29-B: %+v", lblResp)
 		}
 
-		// P16A-9: Ergonomic subcommand alias `bv check-dep` is registered in agentIntentCommandNames and rewrites to --robot-check-dep.
+		// P16A-9: Ergonomic subcommand alias `aglv check-dep` is registered in agentIntentCommandNames and rewrites to --robot-check-dep.
 		requireContainsString(t, agentIntentCommandNames(), "check-dep")
 		rewritten := rewriteAgentIntentArgs([]string{"check-dep", "W29-C:W29-B"})
 		if len(rewritten) < 2 || rewritten[0] != "--robot-check-dep" || rewritten[1] != "W29-C:W29-B" {
-			t.Fatalf("P16A-9 regression: `bv check-dep` intent rewrite unexpected: args=%v", rewritten)
+			t.Fatalf("P16A-9 regression: `aglv check-dep` intent rewrite unexpected: args=%v", rewritten)
 		}
 	})
 
@@ -11456,7 +11456,7 @@ func TestWave30_Pass17AndLabelAndExportIntelligence(t *testing.T) {
 		if len(r1.Results) != 1 || !r1.Results[0].CanAdd || !r1.Results[0].WouldBlockActionable {
 			t.Fatalf("P17-4 regression: expected would_block_actionable=true for container with ready child, got %+v", r1.Results)
 		}
-		if !strings.Contains(r1.Results[0].Command, "cd -- /ws/api && br dep add EPIC BLK") {
+		if !strings.Contains(r1.Results[0].Command, "cd -- /ws/api && agl dep add EPIC BLK") {
 			t.Fatalf("P17-8 regression: expected local-ID workspace command, got %q", r1.Results[0].Command)
 		}
 
@@ -11689,7 +11689,7 @@ func TestPass18_CLIRegressions(t *testing.T) {
 		if resp.Results[1].Command != "" || !resp.Results[1].CrossRepo {
 			t.Fatalf("P18A-6 regression: cross-repo workspace edge emitted command or missed cross_repo: %+v", resp.Results[1])
 		}
-		wantPosCmd := "cd -- /tmp/a && br dep add a-1 a-3"
+		wantPosCmd := "cd -- /tmp/a && agl dep add a-1 a-3"
 		if resp.Results[2].Command != wantPosCmd {
 			t.Fatalf("P19-8 positive control failed: expected %q, got %q", wantPosCmd, resp.Results[2].Command)
 		}

@@ -16,10 +16,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Dicklesworthstone/beads_viewer/pkg/model"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/model"
 )
 
-const trackerTestModeEnv = "BV_LOADER_TEST_TRACKER_MODE"
+const trackerTestModeEnv = "AGLV_LOADER_TEST_TRACKER_MODE"
 
 // The test executable doubles as a portable tracker fixture. Require both the
 // private environment gate and the exact command shape before entering it.
@@ -42,7 +42,7 @@ func TestMain(m *testing.M) {
 		}
 		switch mode {
 		case "export":
-			data, err := os.ReadFile(os.Getenv("BV_LOADER_TEST_PAYLOAD"))
+			data, err := os.ReadFile(os.Getenv("AGLV_LOADER_TEST_PAYLOAD"))
 			if !export || err != nil {
 				os.Exit(89)
 			}
@@ -54,7 +54,7 @@ func TestMain(m *testing.M) {
 			_, _ = io.WriteString(os.Stderr, strings.Repeat("E", 256<<10)+"UNRETAINED-STDERR-TAIL")
 			os.Exit(17)
 		case "hang":
-			if ready := os.Getenv("BV_LOADER_TEST_READY"); ready != "" {
+			if ready := os.Getenv("AGLV_LOADER_TEST_READY"); ready != "" {
 				if err := os.WriteFile(ready, []byte("ready"), 0o600); err != nil {
 					os.Exit(94)
 				}
@@ -77,7 +77,7 @@ func TestMain(m *testing.M) {
 			}
 		case "hold-pipe":
 			_, _ = io.Copy(io.Discard, os.Stdin)
-			if err := os.WriteFile(os.Getenv("BV_LOADER_TEST_READY"), []byte("released"), 0o600); err != nil {
+			if err := os.WriteFile(os.Getenv("AGLV_LOADER_TEST_READY"), []byte("released"), 0o600); err != nil {
 				os.Exit(91)
 			}
 		default:
@@ -162,7 +162,7 @@ func TestTrackerCommandBoundsInheritedPipes(t *testing.T) {
 	defer release.Close()
 	donePath := filepath.Join(t.TempDir(), "released")
 	cmd := exec.CommandContext(ctx, trackerFixtureBinary(t), "--loader-tracker-fixture")
-	cmd.Env = append(os.Environ(), trackerTestModeEnv+"=retain-pipe", "BV_LOADER_TEST_READY="+donePath)
+	cmd.Env = append(os.Environ(), trackerTestModeEnv+"=retain-pipe", "AGLV_LOADER_TEST_READY="+donePath)
 	cmd.Stdin = input
 	started := time.Now()
 	_, _, runErr := runTrackerCommand(ctx, cmd, trackerExportOutputLimit)
@@ -210,7 +210,7 @@ func TestBDExportCancellationPreservesPreviousSnapshot(t *testing.T) {
 				want = context.DeadlineExceeded
 			case "cancel running":
 				ready := filepath.Join(beadsDir, "ready")
-				t.Setenv("BV_LOADER_TEST_READY", ready)
+				t.Setenv("AGLV_LOADER_TEST_READY", ready)
 				go func() {
 					deadline := time.Now().Add(5 * time.Second)
 					for time.Now().Before(deadline) {
@@ -274,7 +274,7 @@ func TestBDExportUnchangedPreservesWatchIdentity(t *testing.T) {
 	// Span multiple comparison buffers, with the eventual change near the end.
 	content := `{"id":"bd-1","title":"Current","status":"open","issue_type":"task","notes":"` + strings.Repeat("x", 70<<10) + `"}` + "\n"
 	payload := filepath.Join(t.TempDir(), "payload.jsonl")
-	t.Setenv("BV_LOADER_TEST_PAYLOAD", payload)
+	t.Setenv("AGLV_LOADER_TEST_PAYLOAD", payload)
 	for _, target := range []string{path, payload} {
 		if err := os.WriteFile(target, []byte(content), 0o600); err != nil {
 			t.Fatal(err)
@@ -1029,7 +1029,7 @@ func TestGitLoader_ConcurrentMissesReturnCallerOwnedReports(t *testing.T) {
 }
 
 func TestGitLoaderReportPreservesDroppedRecordEvidenceAcrossCacheHits(t *testing.T) {
-	t.Setenv("BV_ROBOT", "1")
+	t.Setenv("AGLV_ROBOT", "1")
 	repoDir := t.TempDir()
 	runGit(t, repoDir, "init")
 	runGit(t, repoDir, "config", "user.email", "test@example.com")
@@ -1073,7 +1073,7 @@ func TestGitLoaderReportPreservesDroppedRecordEvidenceAcrossCacheHits(t *testing
 }
 
 func TestGitLoaderReportExcludesTombstonesWithoutChangingParseAccounting(t *testing.T) {
-	t.Setenv("BV_ROBOT", "1")
+	t.Setenv("AGLV_ROBOT", "1")
 	repoDir := t.TempDir()
 	runGit(t, repoDir, "init")
 	runGit(t, repoDir, "config", "user.email", "test@example.com")
@@ -1114,7 +1114,7 @@ func TestGitLoaderReportExcludesTombstonesWithoutChangingParseAccounting(t *test
 }
 
 func TestGitLoaderRejectsAllSkippedPreferredSourceWithoutCachingOrFallback(t *testing.T) {
-	t.Setenv("BV_ROBOT", "1")
+	t.Setenv("AGLV_ROBOT", "1")
 	repoDir := t.TempDir()
 	runGit(t, repoDir, "init")
 	runGit(t, repoDir, "config", "user.email", "test@example.com")
@@ -1151,7 +1151,7 @@ func TestGitLoaderRejectsAllSkippedPreferredSourceWithoutCachingOrFallback(t *te
 }
 
 func TestGitLoaderRejectsMalformedPreferredSourceWithoutLegacyFallback(t *testing.T) {
-	t.Setenv("BV_ROBOT", "1")
+	t.Setenv("AGLV_ROBOT", "1")
 	repoDir := initGitLoaderTestRepo(t)
 	beadsDir := filepath.Join(repoDir, ".beads")
 	if err := os.MkdirAll(beadsDir, 0o755); err != nil {
@@ -1462,7 +1462,7 @@ func TestGitLoader_SubdirectoryInvariance(t *testing.T) {
 }
 
 func TestGitLoader_SubdirectoryCwdSubprocess(t *testing.T) {
-	if targetSubdir := os.Getenv("BV_GITLOADER_SUBDIR_CHILD"); targetSubdir != "" {
+	if targetSubdir := os.Getenv("AGLV_GITLOADER_SUBDIR_CHILD"); targetSubdir != "" {
 		gl := NewGitLoader("")
 		has, err := gl.HasBeadsAtRevision("HEAD")
 		if err != nil || !has {
@@ -1481,7 +1481,7 @@ func TestGitLoader_SubdirectoryCwdSubprocess(t *testing.T) {
 
 	subDir := filepath.Join(repoDir, "cmd", "bv")
 	if err := os.MkdirAll(subDir, 0o755); err != nil {
-		t.Fatalf("mkdir cmd/bv: %v", err)
+		t.Fatalf("mkdir cmd/aglv: %v", err)
 	}
 
 	exe, err := os.Executable()
@@ -1490,7 +1490,7 @@ func TestGitLoader_SubdirectoryCwdSubprocess(t *testing.T) {
 	}
 	cmd := exec.Command(exe, "-test.run=^TestGitLoader_SubdirectoryCwdSubprocess$")
 	cmd.Dir = subDir
-	cmd.Env = append(os.Environ(), "BV_GITLOADER_SUBDIR_CHILD="+subDir)
+	cmd.Env = append(os.Environ(), "AGLV_GITLOADER_SUBDIR_CHILD="+subDir)
 	out, err := cmd.CombinedOutput()
 	if err != nil {
 		t.Fatalf("subprocess NewGitLoader(\"\") from %s failed: %v\n%s", subDir, err, string(out))
@@ -1511,16 +1511,16 @@ func TestGitLoader_HonorsMaxLineSizeEnv(t *testing.T) {
 	t.Setenv(MaxLineSizeEnvVar, "1")
 	_, err := NewGitLoader(subDir).LoadAtWithReport("HEAD")
 	if err == nil {
-		t.Fatal("expected BV_MAX_LINE_SIZE_MB=1 to reject 1.5 MiB historical JSONL line")
+		t.Fatal("expected AGLV_MAX_LINE_SIZE_MB=1 to reject 1.5 MiB historical JSONL line")
 	}
 
 	t.Setenv(MaxLineSizeEnvVar, "4")
 	report, err := NewGitLoader(subDir).LoadAtWithReport("HEAD")
 	if err != nil {
-		t.Fatalf("LoadAtWithReport with BV_MAX_LINE_SIZE_MB=4 failed: %v", err)
+		t.Fatalf("LoadAtWithReport with AGLV_MAX_LINE_SIZE_MB=4 failed: %v", err)
 	}
 	if len(report.Issues) != 1 || report.Issues[0].ID != "BIG-GIT-1" || report.ParseStats.Errors != 0 {
-		t.Fatalf("unexpected report under BV_MAX_LINE_SIZE_MB=4: stats=%+v len=%d", report.ParseStats, len(report.Issues))
+		t.Fatalf("unexpected report under AGLV_MAX_LINE_SIZE_MB=4: stats=%+v len=%d", report.ParseStats, len(report.Issues))
 	}
 }
 
@@ -1780,7 +1780,7 @@ func TestSanitizedGitEnvStripsAmbientGitDir(t *testing.T) {
 	for k, v := range poisonVars {
 		t.Setenv(k, v)
 	}
-	t.Setenv("BV_NON_GIT_CUSTOM_VAR", "keep-me")
+	t.Setenv("AGLV_NON_GIT_CUSTOM_VAR", "keep-me")
 
 	env := SanitizedGitEnv()
 	envMap := make(map[string]string, len(env))
@@ -1803,8 +1803,8 @@ func TestSanitizedGitEnvStripsAmbientGitDir(t *testing.T) {
 		}
 	}
 	// Planted negative control: non-git environment variables remain intact.
-	if envMap["BV_NON_GIT_CUSTOM_VAR"] != "keep-me" {
-		t.Fatalf("SanitizedGitEnv() stripped unrelated env var: %q", envMap["BV_NON_GIT_CUSTOM_VAR"])
+	if envMap["AGLV_NON_GIT_CUSTOM_VAR"] != "keep-me" {
+		t.Fatalf("SanitizedGitEnv() stripped unrelated env var: %q", envMap["AGLV_NON_GIT_CUSTOM_VAR"])
 	}
 
 	gitDir, err := GetGitDir(realRepo)

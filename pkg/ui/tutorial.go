@@ -50,7 +50,7 @@ type TutorialModel struct {
 }
 
 // NewTutorialModel creates a new tutorial model with default pages. Unless
-// BV_NO_SAVED_CONFIG is set it restores the persisted progress (viewed pages
+// AGLV_NO_SAVED_CONFIG is set it restores the persisted progress (viewed pages
 // for the TOC check marks) and resumes at the page the user last left.
 func NewTutorialModel(theme Theme) TutorialModel {
 	// Calculate initial content width for markdown renderer
@@ -579,7 +579,7 @@ func (m TutorialModel) renderHeader(page TutorialPage, totalPages int) string {
 			Render(strings.Repeat("░", barWidth-filledWidth))
 
 	// Title
-	title := titleStyle.Render("📚 beads_viewer Tutorial")
+	title := titleStyle.Render("📚 agent-ledger-viewer Tutorial")
 	if m.contextMode && m.context != "" {
 		ctxBadge := r.NewStyle().
 			Foreground(m.theme.Secondary).

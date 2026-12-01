@@ -347,7 +347,7 @@ func TestRelease_Fields(t *testing.T) {
 	// Test that Release struct can be properly instantiated
 	rel := Release{
 		TagName: "v0.9.0",
-		HTMLURL: "https://github.com/Dicklesworthstone/beads_viewer/releases/tag/v0.9.0",
+		HTMLURL: "https://github.com/PermutationResearch/agent-ledger-viewer/releases/tag/v0.9.0",
 	}
 
 	if rel.TagName != "v0.9.0" {
@@ -453,7 +453,7 @@ func installMockUpdaterDownloads(t *testing.T, srv *httptest.Server) {
 			clone := req.Clone(req.Context())
 			clonedURL := *req.URL
 			clone.URL = &clonedURL
-			if req.URL.Hostname() == "github.com" && strings.HasPrefix(req.URL.Path, "/Dicklesworthstone/beads_viewer/releases/download/") {
+			if req.URL.Hostname() == "github.com" && strings.HasPrefix(req.URL.Path, "/PermutationResearch/agent-ledger-viewer/releases/download/") {
 				clone.URL.Scheme = target.Scheme
 				clone.URL.Host = target.Host
 			}
@@ -471,7 +471,7 @@ func buildTestReleaseArchiveBytes(t *testing.T, binaryPayload []byte) []byte {
 	var buf bytes.Buffer
 	if runtime.GOOS == "windows" {
 		zw := zip.NewWriter(&buf)
-		w, err := zw.Create("bv.exe")
+		w, err := zw.Create("aglv.exe")
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -487,7 +487,7 @@ func buildTestReleaseArchiveBytes(t *testing.T, binaryPayload []byte) []byte {
 	gzw := gzip.NewWriter(&buf)
 	tw := tar.NewWriter(gzw)
 	if err := tw.WriteHeader(&tar.Header{
-		Name: "bv",
+		Name: "aglv",
 		Mode: 0o755,
 		Size: int64(len(binaryPayload)),
 	}); err != nil {
@@ -514,18 +514,18 @@ func TestVerifyReleaseAssetChecksumEntry(t *testing.T) {
 		checksumSum := sha256.Sum256([]byte(checksumBody))
 		return &Release{
 			TagName: tag,
-			HTMLURL: "https://github.com/Dicklesworthstone/beads_viewer/releases/tag/" + tag,
+			HTMLURL: "https://github.com/PermutationResearch/agent-ledger-viewer/releases/tag/" + tag,
 			Assets: []Asset{
 				{
 					Name:               assetName,
-					BrowserDownloadURL: "https://github.com/Dicklesworthstone/beads_viewer/releases/download/" + tag + "/" + assetName,
+					BrowserDownloadURL: "https://github.com/PermutationResearch/agent-ledger-viewer/releases/download/" + tag + "/" + assetName,
 					Size:               1024,
 					Digest:             "sha256:" + wantDigest,
 					State:              "uploaded",
 				},
 				{
 					Name:               "checksums.txt",
-					BrowserDownloadURL: "https://github.com/Dicklesworthstone/beads_viewer/releases/download/" + tag + "/checksums.txt",
+					BrowserDownloadURL: "https://github.com/PermutationResearch/agent-ledger-viewer/releases/download/" + tag + "/checksums.txt",
 					Size:               int64(len(checksumBody)),
 					Digest:             "sha256:" + hex.EncodeToString(checksumSum[:]),
 					State:              "uploaded",
@@ -627,7 +627,7 @@ func TestPerformUpdate_StagesInBinaryDirAndCleansUp(t *testing.T) {
 		t.Helper()
 		binaryDir := t.TempDir()
 		execPath := filepath.Join(binaryDir, "bv")
-		originalScript := []byte("#!/bin/sh\necho 'bv v0.26.1'\n")
+		originalScript := []byte("#!/bin/sh\necho 'aglv v0.26.1'\n")
 		if err := os.WriteFile(execPath, originalScript, 0o755); err != nil {
 			t.Fatal(err)
 		}
@@ -657,18 +657,18 @@ func TestPerformUpdate_StagesInBinaryDirAndCleansUp(t *testing.T) {
 
 		rel := &Release{
 			TagName: tag,
-			HTMLURL: "https://github.com/Dicklesworthstone/beads_viewer/releases/tag/" + tag,
+			HTMLURL: "https://github.com/PermutationResearch/agent-ledger-viewer/releases/tag/" + tag,
 			Assets: []Asset{
 				{
 					Name:               assetName,
-					BrowserDownloadURL: "https://github.com/Dicklesworthstone/beads_viewer/releases/download/" + tag + "/" + assetName,
+					BrowserDownloadURL: "https://github.com/PermutationResearch/agent-ledger-viewer/releases/download/" + tag + "/" + assetName,
 					Size:               int64(len(archiveBytes)),
 					Digest:             "sha256:" + archiveDigest,
 					State:              "uploaded",
 				},
 				{
 					Name:               "checksums.txt",
-					BrowserDownloadURL: "https://github.com/Dicklesworthstone/beads_viewer/releases/download/" + tag + "/checksums.txt",
+					BrowserDownloadURL: "https://github.com/PermutationResearch/agent-ledger-viewer/releases/download/" + tag + "/checksums.txt",
 					Size:               int64(len(checksumBody)),
 					Digest:             "sha256:" + hex.EncodeToString(checksumSum[:]),
 					State:              "uploaded",
@@ -717,7 +717,7 @@ func TestPerformUpdate_StagesInBinaryDirAndCleansUp(t *testing.T) {
 
 	t.Run("success_stages_and_replaces_atomically", func(t *testing.T) {
 		// Verify the candidate script ran from inside binaryDir ($0 starts with binaryDir+"/.bv-update-")
-		candidate := "#!/bin/sh\ncase \"$0\" in\n  */.bv-update-*|*/bv) echo 'bv v99.0.0'; exit 0 ;;\n  *) echo 'staged outside binaryDir' >&2; exit 2 ;;\nesac\n"
+		candidate := "#!/bin/sh\ncase \"$0\" in\n  */.bv-update-*|*/aglv) echo 'aglv v99.0.0'; exit 0 ;;\n  *) echo 'staged outside binaryDir' >&2; exit 2 ;;\nesac\n"
 		runScenario(t, candidate, false)
 	})
 
@@ -737,7 +737,7 @@ func TestRollback_ValidatesBackupBeforeReplacingExecutable(t *testing.T) {
 		dir = t.TempDir()
 		execPath = filepath.Join(dir, "bv")
 		backupPath = GetBackupPath(execPath)
-		workingBytes = []byte("#!/bin/sh\necho 'bv v0.26.1'\n")
+		workingBytes = []byte("#!/bin/sh\necho 'aglv v0.26.1'\n")
 		if err := os.WriteFile(execPath, workingBytes, 0o755); err != nil {
 			t.Fatal(err)
 		}
@@ -762,7 +762,7 @@ func TestRollback_ValidatesBackupBeforeReplacingExecutable(t *testing.T) {
 	t.Run("rejects_symlink_backup", func(t *testing.T) {
 		dir, execPath, backupPath, workingBytes := setupExec(t)
 		target := filepath.Join(dir, "elsewhere.bin")
-		if err := os.WriteFile(target, []byte("#!/bin/sh\necho 'bv v0.25.0'\n"), 0o755); err != nil {
+		if err := os.WriteFile(target, []byte("#!/bin/sh\necho 'aglv v0.25.0'\n"), 0o755); err != nil {
 			t.Fatal(err)
 		}
 		if err := os.Symlink(target, backupPath); err != nil {
@@ -789,7 +789,7 @@ func TestRollback_ValidatesBackupBeforeReplacingExecutable(t *testing.T) {
 
 	t.Run("rejects_non_executable_backup", func(t *testing.T) {
 		dir, execPath, backupPath, workingBytes := setupExec(t)
-		if err := os.WriteFile(backupPath, []byte("#!/bin/sh\necho 'bv v0.25.0'\n"), 0o644); err != nil {
+		if err := os.WriteFile(backupPath, []byte("#!/bin/sh\necho 'aglv v0.25.0'\n"), 0o644); err != nil {
 			t.Fatal(err)
 		}
 
@@ -813,7 +813,7 @@ func TestRollback_ValidatesBackupBeforeReplacingExecutable(t *testing.T) {
 
 	t.Run("succeeds_on_valid_executable_backup", func(t *testing.T) {
 		dir, execPath, backupPath, _ := setupExec(t)
-		validBackup := []byte("#!/bin/sh\necho 'bv v0.25.0'\n")
+		validBackup := []byte("#!/bin/sh\necho 'aglv v0.25.0'\n")
 		if err := os.WriteFile(backupPath, validBackup, 0o755); err != nil {
 			t.Fatal(err)
 		}
@@ -854,7 +854,7 @@ func TestCanRollbackAndPerformRollback(t *testing.T) {
 		dir := t.TempDir()
 		execPath = filepath.Join(dir, "bv")
 		backupPath = GetBackupPath(execPath)
-		if err := os.WriteFile(execPath, []byte("#!/bin/sh\necho 'bv v0.26.1'\n"), 0o755); err != nil {
+		if err := os.WriteFile(execPath, []byte("#!/bin/sh\necho 'aglv v0.26.1'\n"), 0o755); err != nil {
 			t.Fatal(err)
 		}
 		origGetBin := getCurrentBinaryPath
@@ -883,7 +883,7 @@ func TestCanRollbackAndPerformRollback(t *testing.T) {
 	t.Run("symlink_backup", func(t *testing.T) {
 		execPath, backupPath := setupCase(t)
 		target := filepath.Join(filepath.Dir(execPath), "other.bin")
-		if err := os.WriteFile(target, []byte("#!/bin/sh\necho 'bv v0.25.0'\n"), 0o755); err != nil {
+		if err := os.WriteFile(target, []byte("#!/bin/sh\necho 'aglv v0.25.0'\n"), 0o755); err != nil {
 			t.Fatal(err)
 		}
 		if err := os.Symlink(target, backupPath); err != nil {
@@ -896,7 +896,7 @@ func TestCanRollbackAndPerformRollback(t *testing.T) {
 
 	t.Run("non_executable_backup", func(t *testing.T) {
 		_, backupPath := setupCase(t)
-		if err := os.WriteFile(backupPath, []byte("#!/bin/sh\necho 'bv v0.25.0'\n"), 0o644); err != nil {
+		if err := os.WriteFile(backupPath, []byte("#!/bin/sh\necho 'aglv v0.25.0'\n"), 0o644); err != nil {
 			t.Fatal(err)
 		}
 		if CanRollback() {
@@ -906,7 +906,7 @@ func TestCanRollbackAndPerformRollback(t *testing.T) {
 
 	t.Run("valid_backup_and_perform_rollback", func(t *testing.T) {
 		execPath, backupPath := setupCase(t)
-		validBackup := []byte("#!/bin/sh\necho 'bv v0.25.0'\n")
+		validBackup := []byte("#!/bin/sh\necho 'aglv v0.25.0'\n")
 		if err := os.WriteFile(backupPath, validBackup, 0o755); err != nil {
 			t.Fatal(err)
 		}
@@ -941,9 +941,9 @@ func TestParseChecksumData_BinaryModeAsteriskPrefix(t *testing.T) {
 	hashC := strings.Repeat("c", 64)
 
 	manifest := strings.Join([]string{
-		hashA + " *bv_linux_amd64.tar.gz",
-		hashB + "  bv_darwin_arm64.tar.gz",
-		hashC + " *bv windows bundle.zip",
+		hashA + " *aglv_linux_amd64.tar.gz",
+		hashB + "  aglv_darwin_arm64.tar.gz",
+		hashC + " *aglv windows bundle.zip",
 		"",
 	}, "\n")
 
@@ -952,34 +952,34 @@ func TestParseChecksumData_BinaryModeAsteriskPrefix(t *testing.T) {
 		t.Fatalf("parseChecksumData failed: %v", err)
 	}
 	want := map[string]string{
-		"bv_linux_amd64.tar.gz":  hashA,
-		"bv_darwin_arm64.tar.gz": hashB,
-		"bv windows bundle.zip":  hashC,
+		"aglv_linux_amd64.tar.gz":  hashA,
+		"aglv_darwin_arm64.tar.gz": hashB,
+		"aglv windows bundle.zip":  hashC,
 	}
 	for name, expectedHash := range want {
 		if got := checksums[name]; got != expectedHash {
 			t.Fatalf("checksums[%q] = %q, want %q (full=%v)", name, got, expectedHash, checksums)
 		}
 	}
-	if _, leaked := checksums["*bv_linux_amd64.tar.gz"]; leaked {
+	if _, leaked := checksums["*aglv_linux_amd64.tar.gz"]; leaked {
 		t.Fatalf("binary-mode '*' prefix leaked into filename key: %v", checksums)
 	}
-	if err := ensureNoMalformedChecksumLineForAsset([]byte(manifest), "bv_linux_amd64.tar.gz"); err != nil {
+	if err := ensureNoMalformedChecksumLineForAsset([]byte(manifest), "aglv_linux_amd64.tar.gz"); err != nil {
 		t.Fatalf("ensureNoMalformedChecksumLineForAsset rejected valid binary-mode entry: %v", err)
 	}
 
 	// Duplicate across text-mode and binary-mode for the same asset must fail closed.
-	dupManifest := hashA + "  bv_linux_amd64.tar.gz\n" + hashB + " *bv_linux_amd64.tar.gz\n"
-	if _, err := parseChecksumData([]byte(dupManifest)); err == nil || !strings.Contains(err.Error(), "duplicate checksum entry for bv_linux_amd64.tar.gz") {
+	dupManifest := hashA + "  aglv_linux_amd64.tar.gz\n" + hashB + " *aglv_linux_amd64.tar.gz\n"
+	if _, err := parseChecksumData([]byte(dupManifest)); err == nil || !strings.Contains(err.Error(), "duplicate checksum entry for aglv_linux_amd64.tar.gz") {
 		t.Fatalf("expected duplicate checksum error across text/binary modes, got %v", err)
 	}
 
 	// Malformed digest or hashless binary-mode line for target asset must fail closed.
 	for _, bad := range []string{
-		"deadbeef *bv_linux_amd64.tar.gz\n",
-		"*bv_linux_amd64.tar.gz\n",
+		"deadbeef *aglv_linux_amd64.tar.gz\n",
+		"*aglv_linux_amd64.tar.gz\n",
 	} {
-		if err := ensureNoMalformedChecksumLineForAsset([]byte(bad), "bv_linux_amd64.tar.gz"); err == nil {
+		if err := ensureNoMalformedChecksumLineForAsset([]byte(bad), "aglv_linux_amd64.tar.gz"); err == nil {
 			t.Fatalf("expected ensureNoMalformedChecksumLineForAsset error for %q", bad)
 		}
 	}

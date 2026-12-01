@@ -22,8 +22,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Dicklesworthstone/beads_viewer/internal/env"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/loader"
+	"github.com/PermutationResearch/agent-ledger-viewer/internal/env"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/loader"
 )
 
 const skipDeploymentIssueCountVerification = -1
@@ -309,7 +309,7 @@ func InitAndPush(bundlePath string, repoFullName string, forceOverwrite bool) er
 	}{
 		{[]string{"init"}, "Initializing git repository"},
 		{[]string{"add", "."}, "Staging files"},
-		{[]string{"commit", "-m", "Deploy static site via bv --pages"}, "Creating commit"},
+		{[]string{"commit", "-m", "Deploy static site via aglv --pages"}, "Creating commit"},
 		{[]string{"branch", "-M", "main"}, "Setting main branch"},
 		{[]string{"remote", "add", "origin", remoteURL}, "Adding remote"},
 	}
@@ -712,7 +712,7 @@ func DeleteRepository(repoFullName string, confirm bool) error {
 }
 
 // OpenInBrowser opens a URL in the default browser.
-// Set BV_NO_BROWSER=1 to suppress browser opening (useful for tests).
+// Set AGLV_NO_BROWSER=1 to suppress browser opening (useful for tests).
 func OpenInBrowser(url string) error {
 	cmd, err := prepareBrowserOpen(url)
 	if err != nil || cmd == nil {
@@ -722,7 +722,7 @@ func OpenInBrowser(url string) error {
 }
 
 // prepareBrowserOpen resolves everything a browser launch depends on — the
-// BV_NO_BROWSER/BV_TEST_MODE gate, the platform command, its PATH lookup, and
+// AGLV_NO_BROWSER/AGLV_TEST_MODE gate, the platform command, its PATH lookup, and
 // the environment — at the moment it is called, and returns a ready command
 // (nil when opening is disabled). Callers that launch later from a goroutine
 // must prepare here first: deferring the lookup let a delayed opener run under
@@ -801,7 +801,7 @@ func SuggestRepoName(bundlePath string) string {
 
 	name := sanitizeGitHubRepoSegment(stripDotGitSuffix(base))
 	if name == "" {
-		return "beads-viewer-pages"
+		return "agent-ledger-viewer-pages"
 	}
 	if appendPages && !strings.HasSuffix(name, "-pages") {
 		name = strings.Trim(name, ".-_") + "-pages"

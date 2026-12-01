@@ -5,7 +5,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"fmt"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/metrics"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/metrics"
 	"os"
 	"path/filepath"
 	"sort"

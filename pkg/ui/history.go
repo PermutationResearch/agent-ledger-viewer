@@ -8,8 +8,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Dicklesworthstone/beads_viewer/pkg/cass"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/correlation"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/cass"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/correlation"
 	"github.com/charmbracelet/bubbles/textinput"
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/lipgloss"

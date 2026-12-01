@@ -18,7 +18,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Dicklesworthstone/beads_viewer/pkg/model"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/model"
 
 	_ "modernc.org/sqlite"
 )
@@ -79,11 +79,11 @@ func TestExportPagesWorkspaceWatchUsesLoadedRoutes(t *testing.T) {
 		t.Run(mode, func(t *testing.T) {
 			t.Setenv("BEADS_DIR", "")
 			t.Setenv("BEADS_DB", "")
-			t.Setenv("BV_FORCE_POLL", "")
-			t.Setenv("BV_FORCE_POLLING", "0")
-			t.Setenv("BV_BUILD_HYBRID_WASM", "")
+			t.Setenv("AGLV_FORCE_POLL", "")
+			t.Setenv("AGLV_FORCE_POLLING", "0")
+			t.Setenv("AGLV_BUILD_HYBRID_WASM", "")
 			if mode == "redirect polling" {
-				t.Setenv("BV_FORCE_POLLING", "1")
+				t.Setenv("AGLV_FORCE_POLLING", "1")
 			}
 			root := t.TempDir()
 			if resolved, err := filepath.EvalSymlinks(root); err == nil {
@@ -407,7 +407,7 @@ func TestExportPagesConfinesWritesAndCleanup(t *testing.T) {
 			defer cancel()
 			cmd := exec.CommandContext(ctx, bv, "--export-pages", outputDir, "--pages-include-history", "--no-hooks")
 			cmd.Dir = repo
-			cmd.Env = append(os.Environ(), "BV_BUILD_HYBRID_WASM=")
+			cmd.Env = append(os.Environ(), "AGLV_BUILD_HYBRID_WASM=")
 			out, runErr := cmd.CombinedOutput()
 			if ctx.Err() != nil {
 				t.Fatalf("export did not terminate: %v\n%s", ctx.Err(), out)
@@ -464,10 +464,10 @@ func TestExportPagesWatchUsesLoadedSource(t *testing.T) {
 			}
 			t.Setenv("BEADS_DIR", "")
 			t.Setenv("BEADS_DB", "")
-			t.Setenv("BV_FORCE_POLL", "")
-			t.Setenv("BV_FORCE_POLLING", "0")
+			t.Setenv("AGLV_FORCE_POLL", "")
+			t.Setenv("AGLV_FORCE_POLLING", "0")
 			if tc.poll {
-				t.Setenv("BV_FORCE_POLLING", "1")
+				t.Setenv("AGLV_FORCE_POLLING", "1")
 			}
 			writeIssuesJSONL(t, root, `{"id":"before","title":"Before refresh","status":"open","issue_type":"task"}`+"\n")
 			selected := filepath.Join(root, ".beads", "issues.jsonl")
@@ -1094,10 +1094,10 @@ func TestExportPages_IncludesHistoryAndRunsHooks(t *testing.T) {
 	hooksYAML := `hooks:
   pre-export:
     - name: pre
-      command: 'mkdir -p "$BV_EXPORT_PATH" && echo pre > "$BV_EXPORT_PATH/pre-hook.txt"'
+      command: 'mkdir -p "$AGLV_EXPORT_PATH" && echo pre > "$AGLV_EXPORT_PATH/pre-hook.txt"'
   post-export:
     - name: post
-      command: 'echo post > "$BV_EXPORT_PATH/post-hook.txt"'
+      command: 'echo post > "$AGLV_EXPORT_PATH/post-hook.txt"'
 `
 	if err := os.WriteFile(filepath.Join(repoDir, ".bv", "hooks.yaml"), []byte(hooksYAML), 0o644); err != nil {
 		t.Fatalf("write hooks.yaml: %v", err)
@@ -3096,7 +3096,7 @@ func TestExportPages_GraphLayoutFetch(t *testing.T) {
 	}
 }
 
-// TestExportPages_HybridWasmHookRunsInBuiltBinary (I4): BV_BUILD_HYBRID_WASM
+// TestExportPages_HybridWasmHookRunsInBuiltBinary (I4): AGLV_BUILD_HYBRID_WASM
 // must be honoured by the released binary, which ships embedded viewer
 // assets. Without wasm-pack on PATH the export has to fail loudly instead of
 // silently skipping the build; with wasm-pack present the hook would build,
@@ -3112,7 +3112,7 @@ func TestExportPages_HybridWasmHookRunsInBuiltBinary(t *testing.T) {
 
 	cmd := exec.Command(bv, "--export-pages", out)
 	cmd.Dir = env
-	cmd.Env = append(os.Environ(), "BV_BUILD_HYBRID_WASM=1")
+	cmd.Env = append(os.Environ(), "AGLV_BUILD_HYBRID_WASM=1")
 	combined, err := cmd.CombinedOutput()
 	if err == nil {
 		t.Fatalf("export should fail when the hybrid build was requested but wasm-pack is missing:\n%s", combined)
@@ -3135,10 +3135,10 @@ func TestExportPages_HybridWasmHookRunsInBuiltBinary(t *testing.T) {
 
 // TestExportPages_RecordsLoadSizes (I4) exports this repository's dashboard
 // and measures what a viewer has to download before first render. With
-// BV_RECORD_PERF=1 it writes tests/artifacts/perf/pages_load.json (the source
+// AGLV_RECORD_PERF=1 it writes tests/artifacts/perf/pages_load.json (the source
 // of the README's bundle-size claims); otherwise it guards that record
 // against a bundle that grew by more than a quarter. Time-to-first-render
-// needs a browser and is only measured when BV_HEADLESS_BROWSER names one;
+// needs a browser and is only measured when AGLV_HEADLESS_BROWSER names one;
 // without it the JSON says so instead of inventing a number.
 func TestExportPages_RecordsLoadSizes(t *testing.T) {
 	repo, err := filepath.Abs(filepath.Join("..", ".."))
@@ -3247,10 +3247,10 @@ func TestExportPages_RecordsLoadSizes(t *testing.T) {
 		"history_status":  historyStatus,
 		"bytes":           members,
 		"first_render_ms": nil,
-		"note":            "first_render_ms is measured only when BV_HEADLESS_BROWSER names a browser; absent here",
+		"note":            "first_render_ms is measured only when AGLV_HEADLESS_BROWSER names a browser; absent here",
 	}
-	if browser := os.Getenv("BV_HEADLESS_BROWSER"); browser != "" {
-		record["note"] = "BV_HEADLESS_BROWSER is set but timing is not implemented yet; sizes only"
+	if browser := os.Getenv("AGLV_HEADLESS_BROWSER"); browser != "" {
+		record["note"] = "AGLV_HEADLESS_BROWSER is set but timing is not implemented yet; sizes only"
 	}
 	data, err := json.MarshalIndent(record, "", "  ")
 	if err != nil {
@@ -3258,7 +3258,7 @@ func TestExportPages_RecordsLoadSizes(t *testing.T) {
 	}
 	t.Logf("pages bundle for %d issues / %d edges: %s", layout.NodeCount, layout.EdgeCount, data)
 	recordPath := filepath.Join(repo, "tests", "artifacts", "perf", "pages_load.json")
-	if os.Getenv("BV_RECORD_PERF") == "1" {
+	if os.Getenv("AGLV_RECORD_PERF") == "1" {
 		// Deliberate re-measurement: rewrite the committed record.
 		if err := os.MkdirAll(filepath.Dir(recordPath), 0o755); err != nil {
 			t.Fatal(err)
@@ -3273,7 +3273,7 @@ func TestExportPages_RecordsLoadSizes(t *testing.T) {
 		// on purpose, not silently.
 		committed, err := os.ReadFile(recordPath)
 		if err != nil {
-			t.Fatalf("%s is missing; run this test with BV_RECORD_PERF=1 to record it: %v", recordPath, err)
+			t.Fatalf("%s is missing; run this test with AGLV_RECORD_PERF=1 to record it: %v", recordPath, err)
 		}
 		var prior struct {
 			Bytes map[string]*int64 `json:"bytes"`
@@ -3282,7 +3282,7 @@ func TestExportPages_RecordsLoadSizes(t *testing.T) {
 			t.Fatalf("decode %s: %v", recordPath, err)
 		}
 		if recorded := prior.Bytes["bundle_total"]; recorded != nil && *recorded > 0 && total > *recorded*5/4 {
-			t.Fatalf("bundle_total grew from %d to %d bytes (more than 25%%); re-record with BV_RECORD_PERF=1 only once the growth is understood and intended. Per member:\n%s",
+			t.Fatalf("bundle_total grew from %d to %d bytes (more than 25%%); re-record with AGLV_RECORD_PERF=1 only once the growth is understood and intended. Per member:\n%s",
 				*recorded, total, bundleGrowthReport(prior.Bytes, members))
 		}
 	}

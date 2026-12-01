@@ -63,9 +63,9 @@ func TestPerCommitCacheDifferential(t *testing.T) {
 
 	// Robot mode + isolated cache dir so the disk cache is exercised but cannot
 	// touch the user's real cache.
-	t.Setenv("BV_ROBOT", "1")
-	t.Setenv("BV_NO_CACHE", "")
-	t.Setenv("BV_CACHE_DIR", t.TempDir())
+	t.Setenv("AGLV_ROBOT", "1")
+	t.Setenv("AGLV_NO_CACHE", "")
+	t.Setenv("AGLV_CACHE_DIR", t.TempDir())
 
 	e := NewExtractor(root)
 	opts := ExtractOptions{}
@@ -73,7 +73,7 @@ func TestPerCommitCacheDifferential(t *testing.T) {
 
 	// Ground truth: a full extraction with the per-commit cache disabled, so it
 	// always reads all blobs and never consults the cache.
-	t.Setenv("BV_NO_CACHE", "1")
+	t.Setenv("AGLV_NO_CACHE", "1")
 	full, err := e.extractViaSnapshots(opts)
 	if err != nil {
 		t.Fatalf("full extraction: %v", err)
@@ -90,7 +90,7 @@ func TestPerCommitCacheDifferential(t *testing.T) {
 	t.Logf("history commits: %d", len(commits))
 
 	// Re-enable the cache for the incremental runs.
-	t.Setenv("BV_NO_CACHE", "")
+	t.Setenv("AGLV_NO_CACHE", "")
 
 	// --- COLD: empty per-commit cache. Must equal full and read all blobs. ---
 	atomic.StoreInt64(&blobsReadCounter, 0)
@@ -197,7 +197,7 @@ func TestPerCommitCacheNamespaceIsolation(t *testing.T) {
 
 func TestPerCommitCacheFilteredReuse(t *testing.T) {
 	repo := initTempGitRepo(t)
-	t.Setenv("BV_ROBOT", "1")
+	t.Setenv("AGLV_ROBOT", "1")
 	beadsDir := filepath.Join(repo, ".beads")
 	if err := os.MkdirAll(beadsDir, 0o755); err != nil {
 		t.Fatal(err)
@@ -223,7 +223,7 @@ func TestPerCommitCacheFilteredReuse(t *testing.T) {
 		runGit(t, repo, "commit", "-m", fmt.Sprintf("lifecycle step %d", i))
 	}
 	e := NewExtractor(repo)
-	t.Setenv("BV_NO_CACHE", "1")
+	t.Setenv("AGLV_NO_CACHE", "1")
 	oracles := make(map[string][]BeadEvent)
 	for _, filter := range []string{"", "target", "absent"} {
 		var err error
@@ -265,8 +265,8 @@ func TestPerCommitCacheFilteredReuse(t *testing.T) {
 		{"empty full cache", "", "", "empty", false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			t.Setenv("BV_CACHE_DIR", t.TempDir())
-			t.Setenv("BV_NO_CACHE", "")
+			t.Setenv("AGLV_CACHE_DIR", t.TempDir())
+			t.Setenv("AGLV_NO_CACHE", "")
 			if _, err := e.Extract(ExtractOptions{BeadID: tc.warmFilter}); err != nil {
 				t.Fatalf("populate actual cache: %v", err)
 			}
@@ -484,9 +484,9 @@ func TestPruneAndBoundPerCommitEntriesRejectsInvalidFreshness(t *testing.T) {
 }
 
 func TestLoadPerCommitEventsRejectsInvalidFreshness(t *testing.T) {
-	t.Setenv("BV_NO_CACHE", "")
-	t.Setenv("BV_ROBOT", "1")
-	t.Setenv("BV_CACHE_DIR", t.TempDir())
+	t.Setenv("AGLV_NO_CACHE", "")
+	t.Setenv("AGLV_ROBOT", "1")
+	t.Setenv("AGLV_CACHE_DIR", t.TempDir())
 	now := time.Now().UTC()
 	namespace := "freshness"
 	path, err := perCommitEventCachePath(true)

@@ -43,16 +43,16 @@ import (
 func main() {
 	values := make(map[string]string)
 	for _, name := range []string{
-		"BV_EXPORT_PATH", "BV_EXPORT_FORMAT", "BV_ISSUE_COUNT", "BV_TIMESTAMP",
-		"BV_HOOK_ARGV_VISIBLE", "BV_HOOK_ARGV_TEST_SECRET", "BV_HOOK_ARGV_OTHER_TOKEN",
+		"AGLV_EXPORT_PATH", "AGLV_EXPORT_FORMAT", "AGLV_ISSUE_COUNT", "AGLV_TIMESTAMP",
+		"AGLV_HOOK_ARGV_VISIBLE", "AGLV_HOOK_ARGV_TEST_SECRET", "AGLV_HOOK_ARGV_OTHER_TOKEN",
 		"A_ALIAS", "B_CHAIN", "C_OTHER", "D_CONTEXT", "E_ORDINARY", "F_ORDINARY_CHAIN", "GITHUB_TOKEN",
 	} {
 		values[name] = os.Getenv(name)
 	}
 	cwd, err := os.Getwd()
 	if err != nil { fmt.Fprintln(os.Stderr, err); os.Exit(1) }
-	_, exportErr := os.Stat(values["BV_EXPORT_PATH"])
-	output, err := os.Create(os.Getenv("BV_ARGV_PROBE_OUTPUT"))
+	_, exportErr := os.Stat(values["AGLV_EXPORT_PATH"])
+	output, err := os.Create(os.Getenv("AGLV_ARGV_PROBE_OUTPUT"))
 	if err != nil { fmt.Fprintln(os.Stderr, err); os.Exit(1) }
 	record := map[string]any{
 		"args": os.Args[1:], "env": values, "working_dir": cwd,
@@ -80,7 +80,7 @@ func argvProbeHook(program, output string, args ...string) map[string]any {
 	return map[string]any{
 		"name": "literal argv probe",
 		"argv": append([]string{program}, args...),
-		"env":  map[string]string{"BV_ARGV_PROBE_OUTPUT": output},
+		"env":  map[string]string{"AGLV_ARGV_PROBE_OUTPUT": output},
 	}
 }
 
@@ -111,8 +111,8 @@ func readHookArgvProbe(t *testing.T, path string) hookArgvProbeRecord {
 }
 
 func renameCompletedPagesExport(destination string) error {
-	source := os.Getenv("BV_EXPORT_PATH")
-	if source == "" || os.Getenv("BV_EXPORT_FORMAT") != "html" {
+	source := os.Getenv("AGLV_EXPORT_PATH")
+	if source == "" || os.Getenv("AGLV_EXPORT_FORMAT") != "html" {
 		return fmt.Errorf("post-export rename fixture did not receive the Pages context")
 	}
 	for _, name := range []string{"beads.sqlite3", "beads.sqlite3.config.json", "index.html", "coi-serviceworker.js", "README.md", "data/meta.json"} {
@@ -134,7 +134,7 @@ func renameCompletedPagesExport(destination string) error {
 // Approved post hooks must receive the finished bundle after its handle closes,
 // so publishing or archiving it continues to work on Unix and Windows alike.
 func TestHookArgvPostExportCanMoveCompletedBundle(t *testing.T) {
-	t.Setenv("BV_BUILD_HYBRID_WASM", "")
+	t.Setenv("AGLV_BUILD_HYBRID_WASM", "")
 	dir := hookProject(t)
 	program, err := os.Executable()
 	if err != nil {
@@ -170,12 +170,12 @@ func TestHookArgvExports(t *testing.T) {
 	stageViewerAssets(t, buildBvBinary(t))
 	const secret = "fake-argv-primary-secret-sentinel"
 	const otherSecret = "fake-argv-secondary-secret-sentinel"
-	t.Setenv("BV_HOOK_ARGV_TEST_SECRET", secret)
-	t.Setenv("BV_HOOK_ARGV_OTHER_TOKEN", otherSecret)
-	t.Setenv("BV_HOOK_ARGV_VISIBLE", "ordinary-argv-value")
+	t.Setenv("AGLV_HOOK_ARGV_TEST_SECRET", secret)
+	t.Setenv("AGLV_HOOK_ARGV_OTHER_TOKEN", otherSecret)
+	t.Setenv("AGLV_HOOK_ARGV_VISIBLE", "ordinary-argv-value")
 	literalArgs := []string{
-		"", "two words", "$BV_HOOK_ARGV_VISIBLE", "${BV_HOOK_ARGV_VISIBLE}",
-		"%BV_HOOK_ARGV_VISIBLE%", "argv-glob-*", "semi;colon", "and&&or||pipe|",
+		"", "two words", "$AGLV_HOOK_ARGV_VISIBLE", "${AGLV_HOOK_ARGV_VISIBLE}",
+		"%AGLV_HOOK_ARGV_VISIBLE%", "argv-glob-*", "semi;colon", "and&&or||pipe|",
 		"$(printf expanded)", "`printf expanded`", "> redirection-marker",
 		`quote"inside`, "apostrophe'inside", `trailing\`, "line\nbreak", "雪",
 	}
@@ -195,7 +195,7 @@ func TestHookArgvExports(t *testing.T) {
 					}
 					writeArgvHookFixture(t, dir, pre, post)
 					output := filepath.Join(dir, "unapproved-export")
-					args := append(hookExportArgs(kind, output), "--yes", "--hook-env", "BV_HOOK_ARGV_TEST_SECRET")
+					args := append(hookExportArgs(kind, output), "--yes", "--hook-env", "AGLV_HOOK_ARGV_TEST_SECRET")
 					stdout, stderr, err := runHookBV(t, dir, args...)
 					if err == nil || !strings.Contains(stdout+stderr, "not trusted") {
 						t.Fatalf("argv hooks escaped noninteractive approval: %v\n%s\n%s", err, stdout, stderr)
@@ -258,14 +258,14 @@ func TestHookArgvExports(t *testing.T) {
 						t.Errorf("hook ran at wrong export phase: %+v", record)
 					}
 					for key, want := range map[string]string{
-						"BV_EXPORT_PATH": output, "BV_EXPORT_FORMAT": format,
-						"BV_ISSUE_COUNT": "1", "BV_HOOK_ARGV_VISIBLE": "",
+						"AGLV_EXPORT_PATH": output, "AGLV_EXPORT_FORMAT": format,
+						"AGLV_ISSUE_COUNT": "1", "AGLV_HOOK_ARGV_VISIBLE": "",
 					} {
 						if record.Env[key] != want {
 							t.Errorf("context %s = %q, want %q", key, record.Env[key], want)
 						}
 					}
-					if _, err := time.Parse(time.RFC3339, record.Env["BV_TIMESTAMP"]); err != nil {
+					if _, err := time.Parse(time.RFC3339, record.Env["AGLV_TIMESTAMP"]); err != nil {
 						t.Errorf("argv hook lost timestamp context: %v", err)
 					}
 					gotDir, err := os.Stat(record.WorkingDir)
@@ -374,22 +374,22 @@ func TestHookArgvExports(t *testing.T) {
 			}{
 				{"none", nil, "", "", ""},
 				{"alias is not source consent", []string{"A_ALIAS", "E_ORDINARY"}, "", "", ""},
-				{"primary source only", []string{"BV_HOOK_ARGV_TEST_SECRET"}, secret, "", ""},
-				{"both sources", []string{"BV_HOOK_ARGV_TEST_SECRET", "BV_HOOK_ARGV_OTHER_TOKEN"}, secret, otherSecret, ""},
-				{"ordinary-looking source requires grant", []string{"BV_HOOK_ARGV_VISIBLE"}, "", "", "ordinary-argv-value"},
+				{"primary source only", []string{"AGLV_HOOK_ARGV_TEST_SECRET"}, secret, "", ""},
+				{"both sources", []string{"AGLV_HOOK_ARGV_TEST_SECRET", "AGLV_HOOK_ARGV_OTHER_TOKEN"}, secret, otherSecret, ""},
+				{"ordinary-looking source requires grant", []string{"AGLV_HOOK_ARGV_VISIBLE"}, "", "", "ordinary-argv-value"},
 			} {
 				t.Run("credential_grants/"+grant.name, func(t *testing.T) {
 					dir := hookProject(t)
 					marker := filepath.Join(dir, "environment.json")
-					hook := argvProbeHook(program, marker, "${BV_HOOK_ARGV_TEST_SECRET}")
+					hook := argvProbeHook(program, marker, "${AGLV_HOOK_ARGV_TEST_SECRET}")
 					env := hook["env"].(map[string]string)
-					env["A_ALIAS"] = "${BV_HOOK_ARGV_TEST_SECRET}"
+					env["A_ALIAS"] = "${AGLV_HOOK_ARGV_TEST_SECRET}"
 					env["B_CHAIN"] = "${A_ALIAS}"
-					env["C_OTHER"] = "${BV_HOOK_ARGV_OTHER_TOKEN}"
-					env["D_CONTEXT"] = "${BV_EXPORT_PATH}"
-					env["E_ORDINARY"] = "${BV_HOOK_ARGV_VISIBLE}"
+					env["C_OTHER"] = "${AGLV_HOOK_ARGV_OTHER_TOKEN}"
+					env["D_CONTEXT"] = "${AGLV_EXPORT_PATH}"
+					env["E_ORDINARY"] = "${AGLV_HOOK_ARGV_VISIBLE}"
 					env["F_ORDINARY_CHAIN"] = "${E_ORDINARY}"
-					env["GITHUB_TOKEN"] = "${BV_HOOK_ARGV_TEST_SECRET}"
+					env["GITHUB_TOKEN"] = "${AGLV_HOOK_ARGV_TEST_SECRET}"
 					writeArgvHookFixture(t, dir, []map[string]any{hook}, nil)
 					digest := reviewedHookDigest(t, dir)
 					output := filepath.Join(dir, "credential-export")
@@ -402,14 +402,14 @@ func TestHookArgvExports(t *testing.T) {
 						t.Fatalf("credential grant export failed: %v\n%s\n%s", err, stdout, stderr)
 					}
 					record := readHookArgvProbe(t, marker)
-					if !reflect.DeepEqual(record.Args, []string{"${BV_HOOK_ARGV_TEST_SECRET}"}) {
+					if !reflect.DeepEqual(record.Args, []string{"${AGLV_HOOK_ARGV_TEST_SECRET}"}) {
 						t.Errorf("credential source expanded inside literal argv: %#v", record.Args)
 					}
 					for key, want := range map[string]string{
-						"BV_HOOK_ARGV_TEST_SECRET": grant.wantMain, "A_ALIAS": grant.wantMain,
+						"AGLV_HOOK_ARGV_TEST_SECRET": grant.wantMain, "A_ALIAS": grant.wantMain,
 						"B_CHAIN": grant.wantMain, "GITHUB_TOKEN": grant.wantMain,
-						"BV_HOOK_ARGV_OTHER_TOKEN": grant.wantOther, "C_OTHER": grant.wantOther,
-						"D_CONTEXT": output, "BV_HOOK_ARGV_VISIBLE": grant.wantOrdinary,
+						"AGLV_HOOK_ARGV_OTHER_TOKEN": grant.wantOther, "C_OTHER": grant.wantOther,
+						"D_CONTEXT": output, "AGLV_HOOK_ARGV_VISIBLE": grant.wantOrdinary,
 						"E_ORDINARY": grant.wantOrdinary, "F_ORDINARY_CHAIN": grant.wantOrdinary,
 					} {
 						if record.Env[key] != want {

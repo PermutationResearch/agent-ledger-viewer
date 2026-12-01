@@ -438,7 +438,7 @@ func TestOrphanDetector_WindowMatchesIndex(t *testing.T) {
 	}
 	orphanSHA := head()
 
-	writeBead("closed") // 4: beads-only bookkeeping (br sync)
+	writeBead("closed") // 4: beads-only bookkeeping (agl sync)
 	runGit(t, repo, "add", ".beads/issues.jsonl")
 	runGit(t, repo, "commit", "-m", "chore: sync beads")
 

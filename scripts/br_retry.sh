@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Shipped with bv because --robot-next usage hints reference it. Origin: eidetic_engine_cli/scripts/br_retry.sh (same author), copied 2026-09-02.
-# Retry transient br JSONL partial-read failures caused by concurrent
-# br sync --flush-only rewrites.
+# Shipped with aglv because --robot-next usage hints reference it. Origin: eidetic_engine_cli/scripts/br_retry.sh (same author), copied 2026-09-02.
+# Retry transient agl JSONL partial-read failures caused by concurrent
+# agl sync --flush-only rewrites.
 
 set -uo pipefail
 
@@ -16,16 +16,16 @@ Examples:
   scripts/br_retry.sh stats --json
 
 Environment:
-  BR_RETRY_ATTEMPT_TIMEOUT_MS  Per-attempt br timeout budget (default: 10000)
-  BR_RETRY_TAIL_BYTES          Diagnostic stdout/stderr tail size (default: 1024)
-  BR_RETRY_TMPDIR              Retained diagnostic artifact directory (default: /tmp)
+  AGL_RETRY_ATTEMPT_TIMEOUT_MS  Per-attempt agl timeout budget (default: 10000)
+  AGL_RETRY_TAIL_BYTES          Diagnostic stdout/stderr tail size (default: 1024)
+  AGL_RETRY_TMPDIR              Retained diagnostic artifact directory (default: /tmp)
 
 Retries only transient Beads JSONL partial-write parse signatures:
   - CONFIG_ERROR / Invalid JSON at line N
   - invalid type: ..., expected struct Issue
 
-All stdout from the successful br invocation is passed through unchanged.
-The synthetic `actionable --json` mode runs `br ready --limit 0 --json` through
+All stdout from the successful agl invocation is passed through unchanged.
+The synthetic `actionable --json` mode runs `agl ready --limit 0 --json` through
 the same retry guard, then emits only open, unassigned, non-epic rows as a JSON
 array.
 Diagnostics are emitted to stderr as ee.beads_retry.v1 JSON lines.
@@ -70,14 +70,14 @@ file_tail() {
     if [ ! -s "$path" ]; then
         return 0
     fi
-    tail -c "$BR_RETRY_TAIL_BYTES" "$path"
+    tail -c "$AGL_RETRY_TAIL_BYTES" "$path"
 }
 
 run_br_once() {
     local stdout_file="$1"
     local stderr_file="$2"
     shift 2
-    python3 - "$BR_RETRY_ATTEMPT_TIMEOUT_MS" "$stdout_file" "$stderr_file" "$@" <<'PY'
+    python3 - "$AGL_RETRY_ATTEMPT_TIMEOUT_MS" "$stdout_file" "$stderr_file" "$@" <<'PY'
 import json
 import subprocess
 import sys
@@ -136,7 +136,7 @@ emit_event() {
     escaped_stderr_path="$(printf '%s' "$stderr_file" | json_escape)"
     printf '{"schema":"ee.beads_retry.v1","subcommand":%s,"attempts":%s,"last_error_class":%s,"last_error_excerpt":%s,"succeeded":%s,"recovered_after_ms":%s,"attempt_timeout_ms":%s,"attempt_elapsed_ms":%s,"timed_out":%s,"stdout_bytes":%s,"stderr_bytes":%s,"stdout_tail":%s,"stderr_tail":%s,"artifacts":[{"kind":"stdout","path":%s},{"kind":"stderr","path":%s}],"recovery":[{"priority":1,"kind":"retry_or_inspect_retained_artifacts","command":null,"message":"Inspect retained stdout/stderr artifacts before retrying if the source stays degraded."}],"degraded_codes":["%s"]}\n' \
         "$escaped_subcommand" "$attempts" "$escaped_error_class" "$escaped_excerpt" "$succeeded" "$recovered_ms" \
-        "$BR_RETRY_ATTEMPT_TIMEOUT_MS" "$attempt_elapsed_ms" "$timed_out" "$stdout_bytes" "$stderr_bytes" \
+        "$AGL_RETRY_ATTEMPT_TIMEOUT_MS" "$attempt_elapsed_ms" "$timed_out" "$stdout_bytes" "$stderr_bytes" \
         "$escaped_stdout_tail" "$escaped_stderr_tail" "$escaped_stdout_path" "$escaped_stderr_path" "$degraded_code" >&2
 }
 
@@ -201,8 +201,8 @@ if [ "$#" -lt 1 ]; then
     exit 2
 fi
 
-if ! command -v br >/dev/null 2>&1; then
-    echo "br_retry: br not found in PATH" >&2
+if ! command -v agl >/dev/null 2>&1; then
+    echo "br_retry: agl not found in PATH" >&2
     exit 127
 fi
 
@@ -211,11 +211,11 @@ if ! command -v python3 >/dev/null 2>&1; then
     exit 127
 fi
 
-BR_RETRY_ATTEMPT_TIMEOUT_MS="${BR_RETRY_ATTEMPT_TIMEOUT_MS:-10000}"
-BR_RETRY_TAIL_BYTES="${BR_RETRY_TAIL_BYTES:-1024}"
-BR_RETRY_TMPDIR="${BR_RETRY_TMPDIR:-/tmp}"
-positive_integer_or_die "BR_RETRY_ATTEMPT_TIMEOUT_MS" "$BR_RETRY_ATTEMPT_TIMEOUT_MS"
-positive_integer_or_die "BR_RETRY_TAIL_BYTES" "$BR_RETRY_TAIL_BYTES"
+AGL_RETRY_ATTEMPT_TIMEOUT_MS="${AGL_RETRY_ATTEMPT_TIMEOUT_MS:-10000}"
+AGL_RETRY_TAIL_BYTES="${AGL_RETRY_TAIL_BYTES:-1024}"
+AGL_RETRY_TMPDIR="${AGL_RETRY_TMPDIR:-/tmp}"
+positive_integer_or_die "AGL_RETRY_ATTEMPT_TIMEOUT_MS" "$AGL_RETRY_ATTEMPT_TIMEOUT_MS"
+positive_integer_or_die "AGL_RETRY_TAIL_BYTES" "$AGL_RETRY_TAIL_BYTES"
 
 filter_actionable=false
 subcommand="$1"
@@ -245,10 +245,10 @@ PY
 )"
     fi
 
-    stdout_file="$(mktemp "$BR_RETRY_TMPDIR/br-retry-stdout.XXXXXX")" || exit 2
-    stderr_file="$(mktemp "$BR_RETRY_TMPDIR/br-retry-stderr.XXXXXX")" || exit 2
+    stdout_file="$(mktemp "$AGL_RETRY_TMPDIR/br-retry-stdout.XXXXXX")" || exit 2
+    stderr_file="$(mktemp "$AGL_RETRY_TMPDIR/br-retry-stderr.XXXXXX")" || exit 2
 
-    run_result="$(run_br_once "$stdout_file" "$stderr_file" br "$@")"
+    run_result="$(run_br_once "$stdout_file" "$stderr_file" agl "$@")"
     status="$(printf '%s' "$run_result" | json_field status)"
     timed_out="$(printf '%s' "$run_result" | json_field timed_out)"
     attempt_elapsed_ms="$(printf '%s' "$run_result" | json_field elapsed_ms)"

@@ -21,9 +21,9 @@ import (
 	"github.com/charmbracelet/x/ansi"
 	json "github.com/goccy/go-json"
 
-	"github.com/Dicklesworthstone/beads_viewer/internal/env"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/metrics"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/model"
+	"github.com/PermutationResearch/agent-ledger-viewer/internal/env"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/metrics"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/model"
 )
 
 // beadsMetadata is the subset of .beads/metadata.json we care about.
@@ -435,14 +435,14 @@ func findAncestorBeadsDir(startPath string) (string, error) {
 }
 
 // maxRedirectBytes and maxRedirectDepth bound .beads/redirect resolution,
-// matching br's routing limits so bv and br agree on the target store.
+// matching br's routing limits so aglv and agl agree on the target store.
 const (
 	maxRedirectBytes = 4096
 	maxRedirectDepth = 10
 )
 
 // followBeadsRedirect resolves a .beads/redirect chain to its terminal beads
-// directory, mirroring `br where` so bv reads from the same store br writes to.
+// directory, mirroring `agl where` so aglv reads from the same store agl writes to.
 // When beadsDir has no redirect file, it is returned unchanged. A malformed
 // redirect (oversized, non-UTF-8, loop, missing target, or a target that is not
 // a .beads/_beads directory) is surfaced as an error rather than silently
@@ -660,7 +660,7 @@ func IsBDWorkspace(beadsDir string) bool {
 
 // PrepareWorkspaceForRead resolves the active JSONL file for the workspace.
 // For bd workspaces it can refresh .beads/issues.jsonl by running
-// `bd export -o .beads/issues.jsonl` before reading. For regular br workspaces
+// `bd export -o .beads/issues.jsonl` before reading. For regular agl workspaces
 // it falls through to FindJSONLPath.
 func PrepareWorkspaceForRead(repoPath string, refreshBDExport bool, warnFunc func(string)) (string, string, error) {
 	beadsDir, err := GetBeadsDir(repoPath)
@@ -676,7 +676,7 @@ func PrepareWorkspaceForRead(repoPath string, refreshBDExport bool, warnFunc fun
 
 // PrepareBeadsDirForRead resolves the active JSONL file for an explicit .beads
 // directory. In bd workspaces the compatibility export at .beads/issues.jsonl
-// is used (optionally refreshed). In regular br workspaces FindJSONLPath is
+// is used (optionally refreshed). In regular agl workspaces FindJSONLPath is
 // used as before.
 func PrepareBeadsDirForRead(beadsDir string, refreshBDExport bool, warnFunc func(string)) (string, error) {
 	return PrepareBeadsDirForReadContext(context.Background(), beadsDir, refreshBDExport, warnFunc)
@@ -1123,7 +1123,7 @@ func FindJSONLPathWithWarnings(beadsDir string, warnFunc func(msg string)) (stri
 	}
 
 	// Priority order for beads files:
-	// Current br stack: issues.jsonl -> beads.jsonl -> beads.base.jsonl
+	// Current agl stack: issues.jsonl -> beads.jsonl -> beads.base.jsonl
 	// Legacy bd workspaces remain readable through the beads.jsonl fallback.
 	preferredNames := PreferredJSONLNames
 	isBD := IsBDWorkspace(beadsDir)
@@ -1182,13 +1182,13 @@ func LoadIssues(repoPath string) ([]model.Issue, error) {
 const DefaultMaxBufferSize = 1024 * 1024 * 10
 
 // MaxLineSizeEnvVar overrides DefaultMaxBufferSize; the value is in megabytes.
-const MaxLineSizeEnvVar = "BV_MAX_LINE_SIZE_MB"
+const MaxLineSizeEnvVar = "AGLV_MAX_LINE_SIZE_MB"
 
 // maxLineSizeMB caps MaxLineSizeEnvVar so a typo cannot ask for terabytes.
 const maxLineSizeMB = 1024
 
 // MaxLineSizeFromEnv returns the maximum JSONL line size in bytes configured
-// through BV_MAX_LINE_SIZE_MB, or 0 when the variable is unset or invalid
+// through AGLV_MAX_LINE_SIZE_MB, or 0 when the variable is unset or invalid
 // (ParseOptions treats 0 as DefaultMaxBufferSize). Every loading path — TUI
 // and robot/datasource alike — must consult this so the documented variable
 // has one meaning.
@@ -1803,7 +1803,7 @@ func estimateIssueCap(size int64) int {
 }
 
 // resolveWarnHandler returns the effective warning sink: the caller's handler,
-// or the default stderr printer (suppressed under BV_ROBOT=1).
+// or the default stderr printer (suppressed under AGLV_ROBOT=1).
 func resolveWarnHandler(h func(string), warningCount *int) func(string) {
 	sink := h
 	if sink == nil {
@@ -1838,7 +1838,7 @@ func countLines(data []byte) int {
 }
 
 // MaxJSONLLineSizeBytes returns the effective default maximum JSONL line size
-// in bytes, honoring BV_MAX_LINE_SIZE_MB when set and falling back to
+// in bytes, honoring AGLV_MAX_LINE_SIZE_MB when set and falling back to
 // DefaultMaxBufferSize (10 MiB).
 func MaxJSONLLineSizeBytes() int {
 	if fromEnv := MaxLineSizeFromEnv(); fromEnv > 0 {

@@ -11,7 +11,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/Dicklesworthstone/beads_viewer/internal/env"
+	"github.com/PermutationResearch/agent-ledger-viewer/internal/env"
 	"gopkg.in/yaml.v3"
 )
 
@@ -109,7 +109,7 @@ func NewLoader(opts ...LoaderOption) *Loader {
 		opt(l)
 	}
 
-	// Set defaults unless explicitly overridden or isolated via BV_NO_SAVED_CONFIG
+	// Set defaults unless explicitly overridden or isolated via AGLV_NO_SAVED_CONFIG
 	if !l.explicitUserPath {
 		if noSavedConfigEnabled() {
 			l.userPath = ""
@@ -148,7 +148,7 @@ func (l *Loader) Load() error {
 		return fmt.Errorf("loading builtin recipes: %w", err)
 	}
 
-	// 2. Load user config (optional, no error if missing; skipped when BV_NO_SAVED_CONFIG is non-empty unless WithUserPath was explicitly supplied)
+	// 2. Load user config (optional, no error if missing; skipped when AGLV_NO_SAVED_CONFIG is non-empty unless WithUserPath was explicitly supplied)
 	userPath := l.userPath
 	if !l.explicitUserPath && noSavedConfigEnabled() {
 		userPath = ""

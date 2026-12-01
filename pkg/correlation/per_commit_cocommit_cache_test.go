@@ -67,9 +67,9 @@ func statusChangeSHAs(events []BeadEvent) []string {
 func TestPerCommitCoCommitDifferential(t *testing.T) {
 	root := repoRootForTest(t)
 
-	t.Setenv("BV_ROBOT", "1")
-	t.Setenv("BV_NO_CACHE", "")
-	t.Setenv("BV_CACHE_DIR", t.TempDir())
+	t.Setenv("AGLV_ROBOT", "1")
+	t.Setenv("AGLV_NO_CACHE", "")
+	t.Setenv("AGLV_CACHE_DIR", t.TempDir())
 
 	e := NewExtractor(root)
 	opts := ExtractOptions{}
@@ -96,14 +96,14 @@ func TestPerCommitCoCommitDifferential(t *testing.T) {
 	}
 
 	// Ground truth: cache disabled, always fetches every SHA from git.
-	t.Setenv("BV_NO_CACHE", "1")
+	t.Setenv("AGLV_NO_CACHE", "1")
 	full, fullFetched := run()
 	if int(fullFetched) != len(shas) {
 		t.Fatalf("full (cache off): fetched %d SHAs, want %d", fullFetched, len(shas))
 	}
 	t.Logf("full: %d correlated commits, %d SHAs fetched", len(full), fullFetched)
 
-	t.Setenv("BV_NO_CACHE", "")
+	t.Setenv("AGLV_NO_CACHE", "")
 
 	// COLD: empty disk cache. Must equal full and fetch every SHA.
 	cold, coldFetched := run()
@@ -244,9 +244,9 @@ func TestPruneAndBoundPerCommitCoCommitEntriesRejectsInvalidFreshness(t *testing
 }
 
 func TestLoadPerCommitCoCommitRejectsInvalidFreshness(t *testing.T) {
-	t.Setenv("BV_NO_CACHE", "")
-	t.Setenv("BV_ROBOT", "1")
-	t.Setenv("BV_CACHE_DIR", t.TempDir())
+	t.Setenv("AGLV_NO_CACHE", "")
+	t.Setenv("AGLV_ROBOT", "1")
+	t.Setenv("AGLV_CACHE_DIR", t.TempDir())
 	now := time.Now().UTC()
 	namespace := "freshness"
 	path, err := perCommitCoCommitCachePath(true)

@@ -43,7 +43,7 @@ type MarkdownRenderer struct {
 
 // NewMarkdownRenderer creates a new markdown renderer using built-in styles.
 // It uses Dracula style for dark terminals and a light style for light terminals.
-// Prefer NewMarkdownRendererWithTheme for consistent styling with the bv Theme.
+// Prefer NewMarkdownRendererWithTheme for consistent styling with the aglv Theme.
 func NewMarkdownRenderer(width int) *MarkdownRenderer {
 	isDark := lipgloss.HasDarkBackground()
 	if BVThemeOverride != "" {
@@ -268,7 +268,7 @@ func (mr *MarkdownRenderer) IsDarkMode() bool {
 	return mr.isDark
 }
 
-// buildStyleFromTheme creates a glamour StyleConfig that matches the bv Theme.
+// buildStyleFromTheme creates a glamour StyleConfig that matches the aglv Theme.
 func buildStyleFromTheme(theme Theme, isDark bool) ansi.StyleConfig {
 	// Extract hex colors from adaptive colors
 	primaryColor := extractHex(theme.Primary, isDark)

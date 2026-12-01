@@ -2,7 +2,7 @@ beads_reference/
 /bv
 /main
 *.test
-cmd/bv/bv
+cmd/aglv/bv
 .DS_Store
 
 # Build artifacts
@@ -69,7 +69,7 @@ target-*/
 
 # Wrangler local cache (account ids, deploy state)
 .wrangler/
-# br doctor per-run artifacts
+# agl doctor per-run artifacts
 .doctor/
 
 # Release gate run logs (scripts/release_gate.sh)

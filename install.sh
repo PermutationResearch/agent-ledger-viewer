@@ -2,8 +2,8 @@
 set -euo pipefail
 
 REPO_OWNER="Dicklesworthstone"
-REPO_NAME="beads_viewer"
-BIN_NAME="bv"
+REPO_NAME="agent-ledger-viewer"
+BIN_NAME="aglv"
 MIN_GO_VERSION="1.26.11"
 
 TMP_DIRS=()
@@ -82,8 +82,8 @@ check_path_and_warn() {
 }
 
 INSTALL_DIR="$(default_install_dir)"
-TARGET_VERSION="${BV_VERSION:-}"
-FROM_SOURCE="${BV_FROM_SOURCE:-0}"
+TARGET_VERSION="${AGLV_VERSION:-}"
+FROM_SOURCE="${AGLV_FROM_SOURCE:-0}"
 
 normalize_release_tag() {
     local raw="$1"
@@ -111,9 +111,9 @@ Options:
 
 Environment:
   INSTALL_DIR       Target directory for installed binary (default: auto-detected)
-  BV_VERSION        Same as --version <tag>
-  BV_SOURCE_REF     Optional git commit/tag to pin when building --from-source
-  BV_FROM_SOURCE    Set to 1 to force building from source
+  AGLV_VERSION        Same as --version <tag>
+  AGLV_SOURCE_REF     Optional git commit/tag to pin when building --from-source
+  AGLV_FROM_SOURCE    Set to 1 to force building from source
 EOF
 }
 
@@ -437,7 +437,7 @@ select_release_asset() {
         return
     fi
 
-    BV_RELEASE_JSON="$release_json" "$PYTHON_CMD" - "$platform" "$BIN_NAME" <<'PY'
+    AGLV_RELEASE_JSON="$release_json" "$PYTHON_CMD" - "$platform" "$BIN_NAME" <<'PY'
 import json
 import os
 import sys
@@ -470,7 +470,7 @@ def main():
         return 1
     platform = sys.argv[1]
     bin_name = sys.argv[2]
-    release_json = os.environ.get("BV_RELEASE_JSON", "")
+    release_json = os.environ.get("AGLV_RELEASE_JSON", "")
     if not release_json:
         sys.stderr.write("Missing release metadata\n")
         return 1
@@ -545,7 +545,7 @@ resolve_go_bin() {
     for dir in "${path_dirs[@]}"; do
         [ -n "$dir" ] && candidates+=("$dir/go")
     done
-    local fallback_spec="${BV_GO_FALLBACK_BINS-/opt/homebrew/bin/go:/usr/local/bin/go:/usr/local/go/bin/go}"
+    local fallback_spec="${AGLV_GO_FALLBACK_BINS-/opt/homebrew/bin/go:/usr/local/bin/go:/usr/local/go/bin/go}"
     if [ -n "$fallback_spec" ]; then
         IFS=':' read -r -a fallback_bins <<< "$fallback_spec"
         for candidate in "${fallback_bins[@]}"; do
@@ -679,7 +679,7 @@ try_binary_install() {
         return 1
     fi
 
-    # Get release info (pinned tag when --version/BV_VERSION is set, else latest)
+    # Get release info (pinned tag when --version/AGLV_VERSION is set, else latest)
     local release_json
     if [ -n "$TARGET_VERSION" ]; then
         if ! release_json=$(get_release_by_tag "$TARGET_VERSION"); then
@@ -809,11 +809,11 @@ try_binary_install() {
     # Verify before replacing a working installation, and never fall back to a
     # source build after an identity failure.
     local reported reported_version
-    if ! reported=$(unset BV_ROBOT BV_OUTPUT_FORMAT TOON_DEFAULT_FORMAT; "$binary_path" --version 2>&1); then
+    if ! reported=$(unset AGLV_ROBOT AGLV_OUTPUT_FORMAT TOON_DEFAULT_FORMAT; "$binary_path" --version 2>&1); then
         print_error "Downloaded binary could not report its version: $reported"
         exit 1
     fi
-    if [[ "$reported" =~ ^bv[[:space:]]+(v?[0-9]+\.[0-9]+\.[0-9]+([-+][0-9A-Za-z.-]+)?)$ ]]; then
+    if [[ "$reported" =~ ^aglv[[:space:]]+(v?[0-9]+\.[0-9]+\.[0-9]+([-+][0-9A-Za-z.-]+)?)$ ]]; then
         reported_version="${BASH_REMATCH[1]}"
     else
         print_error "Unexpected --version output from downloaded binary: $reported"
@@ -896,7 +896,7 @@ try_go_install() {
             fi
         fi
     else
-        local source_ref="${BV_SOURCE_REF:-}"
+        local source_ref="${AGLV_SOURCE_REF:-}"
         if [ -n "$source_ref" ]; then
             print_info "Fetching pinned source ref ${source_ref}..."
             if command -v git >/dev/null 2>&1; then
@@ -923,7 +923,7 @@ try_go_install() {
                 fi
             fi
         else
-            print_warn "No --version or BV_SOURCE_REF specified; fetching floating main branch (pass --version v0.26.1 or BV_SOURCE_REF=<sha> for a pinned build)."
+            print_warn "No --version or AGLV_SOURCE_REF specified; fetching floating main branch (pass --version v0.26.1 or AGLV_SOURCE_REF=<sha> for a pinned build)."
             print_info "Fetching source..."
 
             if command -v git >/dev/null 2>&1; then

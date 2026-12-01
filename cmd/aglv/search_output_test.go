@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Dicklesworthstone/beads_viewer/pkg/search"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/search"
 )
 
 func TestSearchMinScoreAndRankingIdentity(t *testing.T) {

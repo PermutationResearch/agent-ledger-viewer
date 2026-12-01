@@ -29,7 +29,7 @@ type argvProbeReceipt struct {
 // Re-execute the test binary directly so the argument oracle does not itself
 // depend on shell quoting, an installed interpreter, or platform echo rules.
 func TestHookArgvSubprocessProbe(t *testing.T) {
-	if os.Getenv("BV_HOOK_ARGV_PROBE") != "1" {
+	if os.Getenv("AGLV_HOOK_ARGV_PROBE") != "1" {
 		return
 	}
 	separator := -1
@@ -57,12 +57,12 @@ func TestHookArgvSubprocessProbe(t *testing.T) {
 		Env:        make(map[string]string),
 	}
 	for _, name := range []string{
-		"BV_EXPORT_PATH", "BV_EXPORT_FORMAT", "BV_ISSUE_COUNT", "BV_TIMESTAMP",
-		"BV_ARGV_FAKE_SECRET", "BV_ARGV_ALIAS", "BV_ARGV_CHAIN", "BV_ARGV_ORDINARY", "PATH",
+		"AGLV_EXPORT_PATH", "AGLV_EXPORT_FORMAT", "AGLV_ISSUE_COUNT", "AGLV_TIMESTAMP",
+		"AGLV_ARGV_FAKE_SECRET", "AGLV_ARGV_ALIAS", "AGLV_ARGV_CHAIN", "AGLV_ARGV_ORDINARY", "PATH",
 	} {
 		receipt.Env[name] = os.Getenv(name)
 	}
-	if marker := os.Getenv("BV_HOOK_ARGV_MARKER"); marker != "" {
+	if marker := os.Getenv("AGLV_HOOK_ARGV_MARKER"); marker != "" {
 		if err := os.WriteFile(marker, []byte("executed"), 0o600); err != nil {
 			os.Exit(44)
 		}
@@ -84,7 +84,7 @@ func argvProbeHook(t *testing.T, arguments ...string) Hook {
 		Argv:    append([]string{executable, "-test.run=" + argvProbeTest, "--"}, arguments...),
 		Timeout: 10 * time.Second,
 		OnError: "fail",
-		Env:     map[string]string{"BV_HOOK_ARGV_PROBE": "1"},
+		Env:     map[string]string{"AGLV_HOOK_ARGV_PROBE": "1"},
 	}
 }
 
@@ -240,25 +240,25 @@ func TestHookArgvYAMLAliasesPreserveLiteralArguments(t *testing.T) {
 }
 
 func TestHookArgvExecutionKeepsArgumentBoundariesAndEnvironment(t *testing.T) {
-	t.Setenv("BV_ARGV_FAKE_SECRET", "fake-argv-sentinel")
-	t.Setenv("BV_ARGV_ORDINARY", "ordinary-parent-value")
+	t.Setenv("AGLV_ARGV_FAKE_SECRET", "fake-argv-sentinel")
+	t.Setenv("AGLV_ARGV_ORDINARY", "ordinary-parent-value")
 	for _, grant := range []bool{false, true} {
 		t.Run(map[bool]string{false: "withheld", true: "granted"}[grant], func(t *testing.T) {
 			dir := t.TempDir()
 			arguments := []string{
 				"", "two words", `"quoted"`, `a\b\\`, "line one\nline two", "λ Unicode",
-				"$BV_EXPORT_PATH", "${BV_ARGV_FAKE_SECRET}", "%BV_EXPORT_PATH%", "*.json",
+				"$AGLV_EXPORT_PATH", "${AGLV_ARGV_FAKE_SECRET}", "%AGLV_EXPORT_PATH%", "*.json",
 				"; echo wrong > shell-marker", "& echo wrong > shell-marker", "| echo wrong > shell-marker",
 				"$(echo wrong > shell-marker)", "`echo wrong > shell-marker`", "> shell-marker", "a(b)c^d",
 			}
 			hook := argvProbeHook(t, arguments...)
-			hook.Env["BV_ARGV_ALIAS"] = "${BV_ARGV_FAKE_SECRET}"
-			hook.Env["BV_ARGV_CHAIN"] = "${BV_ARGV_ALIAS}"
+			hook.Env["AGLV_ARGV_ALIAS"] = "${AGLV_ARGV_FAKE_SECRET}"
+			hook.Env["AGLV_ARGV_CHAIN"] = "${AGLV_ARGV_ALIAS}"
 			config := &Config{Hooks: HooksByPhase{PreExport: []Hook{hook}}, projectDir: dir}
 			ctx := ExportContext{ExportPath: "report with spaces;and&syntax.md", ExportFormat: "markdown", IssueCount: 7, Timestamp: time.Unix(1700000000, 0).UTC()}
-			grants := []string{"BV_ARGV_ORDINARY"}
+			grants := []string{"AGLV_ARGV_ORDINARY"}
 			if grant {
-				grants = append(grants, "BV_ARGV_FAKE_SECRET")
+				grants = append(grants, "AGLV_ARGV_FAKE_SECRET")
 			}
 			executor := newApprovedExecutor(t, config, ctx, grants...)
 			if err := executor.RunPreExport(); err != nil {
@@ -273,8 +273,8 @@ func TestHookArgvExecutionKeepsArgumentBoundariesAndEnvironment(t *testing.T) {
 				t.Fatalf("arguments were interpreted or split:\nreceived %#v\nexpected %#v", receipt.Args, arguments)
 			}
 			for name, want := range map[string]string{
-				"BV_EXPORT_PATH": ctx.ExportPath, "BV_EXPORT_FORMAT": "markdown", "BV_ISSUE_COUNT": "7",
-				"BV_TIMESTAMP": ctx.Timestamp.Format(time.RFC3339), "BV_ARGV_ORDINARY": "ordinary-parent-value",
+				"AGLV_EXPORT_PATH": ctx.ExportPath, "AGLV_EXPORT_FORMAT": "markdown", "AGLV_ISSUE_COUNT": "7",
+				"AGLV_TIMESTAMP": ctx.Timestamp.Format(time.RFC3339), "AGLV_ARGV_ORDINARY": "ordinary-parent-value",
 			} {
 				if receipt.Env[name] != want {
 					t.Errorf("child environment %s=%q, want %q", name, receipt.Env[name], want)
@@ -284,7 +284,7 @@ func TestHookArgvExecutionKeepsArgumentBoundariesAndEnvironment(t *testing.T) {
 			if grant {
 				wantSecret = "fake-argv-sentinel"
 			}
-			for _, name := range []string{"BV_ARGV_FAKE_SECRET", "BV_ARGV_ALIAS", "BV_ARGV_CHAIN"} {
+			for _, name := range []string{"AGLV_ARGV_FAKE_SECRET", "AGLV_ARGV_ALIAS", "AGLV_ARGV_CHAIN"} {
 				if receipt.Env[name] != wantSecret {
 					t.Errorf("child credential %s=%q, want %q", name, receipt.Env[name], wantSecret)
 				}
@@ -300,7 +300,7 @@ func TestHookArgvUnapprovedAndChangedDeclarationsCannotRun(t *testing.T) {
 	dir := t.TempDir()
 	hook := argvProbeHook(t, "reviewed", "")
 	marker := filepath.Join(dir, "must-not-execute")
-	hook.Env["BV_HOOK_ARGV_MARKER"] = marker
+	hook.Env["AGLV_HOOK_ARGV_MARKER"] = marker
 	base := &Config{Hooks: HooksByPhase{PreExport: []Hook{hook}}, projectDir: dir}
 	options := approvedOptions(t, base)
 	for name, mutate := range map[string]func(*Config){
@@ -396,7 +396,7 @@ func TestHookArgvInvalidPostHookPreventsAllExecution(t *testing.T) {
 			dir := t.TempDir()
 			marker := filepath.Join(dir, "pre-hook-ran")
 			pre := argvProbeHook(t, "should-not-run")
-			pre.Env["BV_HOOK_ARGV_MARKER"] = marker
+			pre.Env["AGLV_HOOK_ARGV_MARKER"] = marker
 			invalid := tc.hook
 			invalid.OnError = "continue"
 			config := &Config{Hooks: HooksByPhase{PreExport: []Hook{pre}, PostExport: []Hook{invalid}}, projectDir: dir}

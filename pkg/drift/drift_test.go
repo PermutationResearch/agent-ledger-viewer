@@ -10,11 +10,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Dicklesworthstone/beads_viewer/internal/datasource"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/analysis"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/baseline"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/model"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/testutil"
+	"github.com/PermutationResearch/agent-ledger-viewer/internal/datasource"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/analysis"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/baseline"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/model"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/testutil"
 )
 
 func driftReuseFixture(now time.Time) []model.Issue {
@@ -2919,13 +2919,13 @@ func TestSourceInconsistencyAlerts_DirectionAwareSuggestedAction(t *testing.T) {
 		byID[a.IssueID] = a
 	}
 
-	if got := byID["BV-JSONL-ONLY"].SuggestedAction; !strings.HasPrefix(got, "Run 'br sync --import-only'") {
+	if got := byID["BV-JSONL-ONLY"].SuggestedAction; !strings.HasPrefix(got, "Run 'agl sync --import-only'") {
 		t.Fatalf("BV-JSONL-ONLY action should lead with --import-only, got %q", got)
 	}
-	if got := byID["BV-SQLITE-ONLY"].SuggestedAction; !strings.HasPrefix(got, "Run 'br sync --flush-only'") {
+	if got := byID["BV-SQLITE-ONLY"].SuggestedAction; !strings.HasPrefix(got, "Run 'agl sync --flush-only'") {
 		t.Fatalf("BV-SQLITE-ONLY action should lead with --flush-only, got %q", got)
 	}
-	if got := byID["BV-JSONL-NEWER"].SuggestedAction; !strings.HasPrefix(got, "Run 'br sync --import-only'") {
+	if got := byID["BV-JSONL-NEWER"].SuggestedAction; !strings.HasPrefix(got, "Run 'agl sync --import-only'") {
 		t.Fatalf("BV-JSONL-NEWER action should lead with --import-only when JSONL is newer, got %q", got)
 	}
 	if got := byID["BV-TIE"].SuggestedAction; !strings.Contains(got, "authoritative") || !strings.Contains(got, "--flush-only") || !strings.Contains(got, "--import-only") {
@@ -2966,7 +2966,7 @@ func TestSourceInconsistencyAlerts_DirectionAwareSuggestedAction(t *testing.T) {
 	if len(tombAlerts) != 2 {
 		t.Fatalf("expected 2 presence alerts, got %d", len(tombAlerts))
 	}
-	if strings.Contains(tombAlerts[0].SuggestedAction, "--flush-only") || !strings.HasPrefix(tombAlerts[0].SuggestedAction, "Run 'br sync --import-only'") {
+	if strings.Contains(tombAlerts[0].SuggestedAction, "--flush-only") || !strings.HasPrefix(tombAlerts[0].SuggestedAction, "Run 'agl sync --import-only'") {
 		t.Fatalf("newer JSONL deletion must recommend --import-only without --flush-only, got %q", tombAlerts[0].SuggestedAction)
 	}
 	if !strings.Contains(tombAlerts[1].SuggestedAction, "authoritative") {

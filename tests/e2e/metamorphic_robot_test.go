@@ -58,9 +58,9 @@ func runMetamorphicBV(t testing.TB, bv, dir string, args ...string) []byte {
 	cmd := exec.Command(bv, args...)
 	cmd.Dir = dir
 	cmd.Env = append(os.Environ(),
-		"BV_NO_BROWSER=1",
-		"BV_TEST_MODE=1",
-		"BV_NO_SAVED_CONFIG=1",
+		"AGLV_NO_BROWSER=1",
+		"AGLV_TEST_MODE=1",
+		"AGLV_NO_SAVED_CONFIG=1",
 		"SOURCE_DATE_EPOCH=1788264000",
 	)
 	out, err := cmd.CombinedOutput()
@@ -366,7 +366,7 @@ func TestMetamorphicRobot_MR4_StatusConservationAcrossTriagePlanBaselineDrift(t 
 		// --check-drift --robot-drift against identical state must see zero blocked_increase drift!
 		driftCmd := exec.Command(bv, "--check-drift", "--robot-drift")
 		driftCmd.Dir = dir
-		driftCmd.Env = append(os.Environ(), "BV_NO_BROWSER=1", "BV_TEST_MODE=1", "BV_NO_SAVED_CONFIG=1", "SOURCE_DATE_EPOCH=1788264000")
+		driftCmd.Env = append(os.Environ(), "AGLV_NO_BROWSER=1", "AGLV_TEST_MODE=1", "AGLV_NO_SAVED_CONFIG=1", "SOURCE_DATE_EPOCH=1788264000")
 		driftOut, _ := driftCmd.CombinedOutput()
 		if strings.Contains(string(driftOut), `"type": "blocked_increase"`) || strings.Contains(string(driftOut), `"type":"blocked_increase"`) {
 			rt.Fatalf("MR-4 drift check reported false blocked_increase against identical snapshot:\n%s", driftOut)
@@ -436,7 +436,7 @@ func TestMetamorphicRobot_MR5_SubdirAndCleanHeadAsOfIsomorphism(t *testing.T) {
 // TestWS5_CapacitySkipPhase2DriftAndArchivedBottlenecks exercises WS-5 fixes end-to-end
 // through the compiled CLI binary:
 //  1. --robot-capacity --agents=2 Graham (1969) bounds [graham_min_days, graham_max_days]
-//  2. BV_SKIP_PHASE2=1 --robot-insights skipping KCore, Articulation, Slack, and Phase-2 centralities
+//  2. AGLV_SKIP_PHASE2=1 --robot-insights skipping KCore, Articulation, Slack, and Phase-2 centralities
 //  3. .bv/drift.yaml sprint_blocked_days / sprint_inactive_days / stale_warning_days altering
 //     both --robot-burndown at_risk and --robot-alerts stale_issue outputs
 //  4. --robot-insights surfacing active open bottlenecks without closed-archive pollution
@@ -524,19 +524,19 @@ func TestWS5_CapacitySkipPhase2DriftAndArchivedBottlenecks(t *testing.T) {
 		t.Fatalf("expected ACT-BRIDGE in --robot-insights Articulation, got %+v", insResp.Articulation)
 	}
 
-	// 3. BV_SKIP_PHASE2=1 --robot-insights must mark Phase-2 metrics (including KCore, Articulation, Slack) skipped.
+	// 3. AGLV_SKIP_PHASE2=1 --robot-insights must mark Phase-2 metrics (including KCore, Articulation, Slack) skipped.
 	skipCmd := exec.Command(bv, "--robot-insights")
 	skipCmd.Dir = dir
 	skipCmd.Env = append(os.Environ(),
-		"BV_NO_BROWSER=1",
-		"BV_TEST_MODE=1",
-		"BV_NO_SAVED_CONFIG=1",
-		"BV_SKIP_PHASE2=1",
+		"AGLV_NO_BROWSER=1",
+		"AGLV_TEST_MODE=1",
+		"AGLV_NO_SAVED_CONFIG=1",
+		"AGLV_SKIP_PHASE2=1",
 		"SOURCE_DATE_EPOCH=1788264000",
 	)
 	skipOut, err := skipCmd.CombinedOutput()
 	if err != nil {
-		t.Fatalf("BV_SKIP_PHASE2=1 --robot-insights failed: %v\n%s", err, skipOut)
+		t.Fatalf("AGLV_SKIP_PHASE2=1 --robot-insights failed: %v\n%s", err, skipOut)
 	}
 	var skipIns struct {
 		Cores        []any    `json:"Cores"`
@@ -551,11 +551,11 @@ func TestWS5_CapacitySkipPhase2DriftAndArchivedBottlenecks(t *testing.T) {
 	}
 	for _, metric := range []string{"PageRank", "Betweenness", "Eigenvector", "HITS", "Cycles", "KCore", "Articulation", "Slack"} {
 		if skipIns.Status[metric].State != "skipped" {
-			t.Fatalf("BV_SKIP_PHASE2=1 expected status[%s].state == \"skipped\", got %q", metric, skipIns.Status[metric].State)
+			t.Fatalf("AGLV_SKIP_PHASE2=1 expected status[%s].state == \"skipped\", got %q", metric, skipIns.Status[metric].State)
 		}
 	}
 	if len(skipIns.Cores) != 0 || len(skipIns.Articulation) != 0 || len(skipIns.Slack) != 0 {
-		t.Fatalf("BV_SKIP_PHASE2=1 expected empty Cores/Articulation/Slack, got cores=%d art=%d slack=%d",
+		t.Fatalf("AGLV_SKIP_PHASE2=1 expected empty Cores/Articulation/Slack, got cores=%d art=%d slack=%d",
 			len(skipIns.Cores), len(skipIns.Articulation), len(skipIns.Slack))
 	}
 

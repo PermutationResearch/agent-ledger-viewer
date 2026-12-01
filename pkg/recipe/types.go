@@ -8,7 +8,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Dicklesworthstone/beads_viewer/pkg/model"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/model"
 )
 
 // Recipe defines a reusable view configuration for beads.
@@ -196,7 +196,7 @@ func (r *Recipe) NeedsTriageScores() bool {
 // Validate rejects recipes Apply cannot honour: unknown sort fields or
 // directions, malformed time filters, blank status values and a negative
 // max_items, plus unsupported presentation fields. Status is deliberately an
-// open vocabulary: br projects define custom workflow states such as "done" or
+// open vocabulary: agl projects define custom workflow states such as "done" or
 // "qa-review", so any nonblank value is accepted and matched case-insensitively
 // against the loaded issues.
 func (r *Recipe) Validate() error {

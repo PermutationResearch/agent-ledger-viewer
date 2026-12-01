@@ -19,12 +19,12 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 
-	"github.com/Dicklesworthstone/beads_viewer/pkg/agents"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/analysis"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/drift"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/model"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/recipe"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/ui"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/agents"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/analysis"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/drift"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/model"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/recipe"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/ui"
 )
 
 func TestDocsParity_CopiedRecipeHasEffectiveBehavior(t *testing.T) {
@@ -102,11 +102,11 @@ func TestDocsParity_CopiedRobotQueriesReturnMeaningfulResults(t *testing.T) {
 		stale    string
 		check    func([]any) bool
 	}{
-		{"README.md", "bv --robot-plan | jq ", ".tracks[].items[] | {id, unblocks}", func(rows []any) bool {
+		{"README.md", "aglv --robot-plan | jq ", ".tracks[].items[] | {id, unblocks}", func(rows []any) bool {
 			row, ok := rows[0].(map[string]any)
 			return ok && len(rows) == 1 && row["id"] == "ROOT" && reflect.DeepEqual(row["unblocks"], []any{"MID"})
 		}},
-		{"README.md", "bv --robot-insights | jq '.full_stats.core_number", ".cores | to_entries | sort_by(-.value)[:5]", func(rows []any) bool {
+		{"README.md", "aglv --robot-insights | jq '.full_stats.core_number", ".cores | to_entries | sort_by(-.value)[:5]", func(rows []any) bool {
 			entries, ok := rows[0].([]any)
 			if !ok || len(rows) != 1 || len(entries) != 3 {
 				return false
@@ -125,10 +125,10 @@ func TestDocsParity_CopiedRobotQueriesReturnMeaningfulResults(t *testing.T) {
 			}
 			return reflect.DeepEqual(keys, map[string]bool{"ROOT": true, "MID": true, "LEAF": true})
 		}},
-		{"README.md", "bv --robot-insights | jq '.Articulation", ".articulation", func(rows []any) bool {
+		{"README.md", "aglv --robot-insights | jq '.Articulation", ".articulation", func(rows []any) bool {
 			return reflect.DeepEqual(rows, []any{[]any{"MID"}})
 		}},
-		{"README.md", "bv --robot-priority | jq ", ".priority.recommendations[] | select(.confidence > 0.6)", func(rows []any) bool {
+		{"README.md", "aglv --robot-priority | jq ", ".priority.recommendations[] | select(.confidence > 0.6)", func(rows []any) bool {
 			// Default --robot-priority aligns with --robot-triage ready-leaf filtering:
 			// only actionable ROOT is recommended by default; blocked MID requires --robot-include-inactive.
 			if len(rows) != 1 {
@@ -141,7 +141,7 @@ func TestDocsParity_CopiedRobotQueriesReturnMeaningfulResults(t *testing.T) {
 			confidence, ok := row["confidence"].(float64)
 			return ok && confidence > 0.6 && row["issue_id"] == "ROOT"
 		}},
-		{"AGENTS.md", "bv --robot-triage | jq ", ".quick_ref", func(rows []any) bool {
+		{"AGENTS.md", "aglv --robot-triage | jq ", ".quick_ref", func(rows []any) bool {
 			row, ok := rows[0].(map[string]any)
 			if !ok || len(rows) != 1 || row["open_count"] != float64(3) || row["actionable_count"] != float64(1) {
 				return false
@@ -153,15 +153,15 @@ func TestDocsParity_CopiedRobotQueriesReturnMeaningfulResults(t *testing.T) {
 			pick, ok := picks[0].(map[string]any)
 			return ok && pick["id"] == "ROOT"
 		}},
-		{"SKILL.md", "bv --robot-plan | jq ", ".summary.highest_impact", func(rows []any) bool {
+		{"SKILL.md", "aglv --robot-plan | jq ", ".summary.highest_impact", func(rows []any) bool {
 			return reflect.DeepEqual(rows, []any{"ROOT"})
 		}},
-		{"SKILL.md", "bv --robot-triage | jq '.triage.recommendations[0]", ".recommendations[0]", func(rows []any) bool {
+		{"SKILL.md", "aglv --robot-triage | jq '.triage.recommendations[0]", ".recommendations[0]", func(rows []any) bool {
 			row, ok := rows[0].(map[string]any)
 			return ok && len(rows) == 1 && row["id"] == "ROOT" && row["claimable"] == true &&
 				reflect.DeepEqual(row["unblocks_ids"], []any{"MID"})
 		}},
-		{"SKILL.md", "bv --robot-triage --robot-include-inactive | jq '.triage.recommendations[0]", ".recommendations[0]", func(rows []any) bool {
+		{"SKILL.md", "aglv --robot-triage --robot-include-inactive | jq '.triage.recommendations[0]", ".recommendations[0]", func(rows []any) bool {
 			row, ok := rows[0].(map[string]any)
 			// Explicit planning diagnostics retain the original blocked bridge
 			// details without claiming it as ready work.
@@ -185,14 +185,14 @@ func TestDocsParity_CopiedRobotQueriesReturnMeaningfulResults(t *testing.T) {
 			if len(quoted) != 2 {
 				t.Fatalf("invalid copied jq expression: %s", parts[1])
 			}
-			cmd := exec.Command(bv, strings.Fields(strings.TrimPrefix(parts[0], "bv "))...)
+			cmd := exec.Command(bv, strings.Fields(strings.TrimPrefix(parts[0], "aglv "))...)
 			cmd.Dir = dir
 			cmd.Env = append(os.Environ(), "SOURCE_DATE_EPOCH=1788220800")
 			var stderr bytes.Buffer
 			cmd.Stderr = &stderr
 			payload, err := cmd.Output()
 			if err != nil {
-				t.Fatalf("copied bv command: %v\n%s", err, stderr.String())
+				t.Fatalf("copied aglv command: %v\n%s", err, stderr.String())
 			}
 			t.Logf("fixture=ROOT<-MID<-LEAF argv=%q SOURCE_DATE_EPOCH=1788220800 exit=0 stdout=%s stderr=%s", cmd.Args, payload, stderr.String())
 			query := exec.Command(jq, "-c", quoted[1])
@@ -322,7 +322,7 @@ func TestDocsParity_CopiedHistoryQueryPreservesUnits(t *testing.T) {
 		commits[step.event] = git(step.date, "rev-parse", "HEAD")
 	}
 	readme := repoFile(t, "README.md")
-	line := regexp.MustCompile(`(?m)^bv --robot-history \| jq '([^']+)'$`).FindStringSubmatch(readme)
+	line := regexp.MustCompile(`(?m)^aglv --robot-history \| jq '([^']+)'$`).FindStringSubmatch(readme)
 	if len(line) != 2 {
 		t.Fatal("README must contain a copyable robot-history query with explicit duration units")
 	}
@@ -473,7 +473,7 @@ func TestDocsParity_RecipeKeyDispatchesPicker(t *testing.T) {
 
 func TestDocsParity_InsightsMapDefaultMatchesRuntime(t *testing.T) {
 	readme := repoFile(t, "README.md")
-	row := regexp.MustCompile("(?m)^\\| `BV_INSIGHTS_MAP_LIMIT` \\|.*\\| `([0-9]+)` \\|$").FindStringSubmatch(readme)
+	row := regexp.MustCompile("(?m)^\\| `AGLV_INSIGHTS_MAP_LIMIT` \\|.*\\| `([0-9]+)` \\|$").FindStringSubmatch(readme)
 	if len(row) != 2 {
 		t.Fatal("README must give the actual numeric insights-map default")
 	}
@@ -491,7 +491,7 @@ func TestDocsParity_InsightsMapDefaultMatchesRuntime(t *testing.T) {
 	var environment []string
 	for _, item := range os.Environ() {
 		key := strings.SplitN(item, "=", 2)[0]
-		if key != "BEADS_DIR" && key != "BEADS_DB" && key != "BD_DB" && key != "BV_INSIGHTS_MAP_LIMIT" {
+		if key != "BEADS_DIR" && key != "BEADS_DB" && key != "BD_DB" && key != "AGLV_INSIGHTS_MAP_LIMIT" {
 			environment = append(environment, item)
 		}
 	}
@@ -504,7 +504,7 @@ func TestDocsParity_InsightsMapDefaultMatchesRuntime(t *testing.T) {
 			cmd.Dir = dir
 			cmd.Env = environment
 			if tc.value != "" {
-				cmd.Env = append(cmd.Env, "BV_INSIGHTS_MAP_LIMIT="+tc.value)
+				cmd.Env = append(cmd.Env, "AGLV_INSIGHTS_MAP_LIMIT="+tc.value)
 			}
 			var stderr bytes.Buffer
 			cmd.Stderr = &stderr
@@ -529,7 +529,7 @@ func TestDocsParity_ConfiguredCoverageThresholds(t *testing.T) {
 	workflow := repoFile(t, ".github/workflows/ci.yml")
 	document := repoFile(t, "docs/testing.md")
 	configured := make(map[string]string)
-	for _, row := range regexp.MustCompile(`github\.com/Dicklesworthstone/beads_viewer/(pkg/[a-z_]+)\) req=([0-9]+)`).FindAllStringSubmatch(workflow, -1) {
+	for _, row := range regexp.MustCompile(`github\.com/PermutationResearch/agent-ledger-viewer/(pkg/[a-z_]+)\) req=([0-9]+)`).FindAllStringSubmatch(workflow, -1) {
 		configured[row[1]] = row[2]
 	}
 	documented := make(map[string]string)
@@ -701,10 +701,10 @@ func TestReadme_NoUnpinnedPipedInstallers(t *testing.T) {
 		t.Fatal(err)
 	}
 	checkReadme := func(readme string) error {
-		if strings.Contains(readme, "beads_viewer/main/install") {
+		if strings.Contains(readme, "agent-ledger-viewer/main/install") {
 			return fmt.Errorf("README pipes an installer from the moving main branch; pin it to a commit SHA")
 		}
-		pinned := regexp.MustCompile(`(?:github\.com/Dicklesworthstone/beads_viewer/blob|raw\.githubusercontent\.com/Dicklesworthstone/beads_viewer)/([0-9a-f]{40})/(install\.(?:sh|ps1))`)
+		pinned := regexp.MustCompile(`(?:github\.com/PermutationResearch/agent-ledger-viewer/blob|raw\.githubusercontent\.com/PermutationResearch/agent-ledger-viewer)/([0-9a-f]{40})/(install\.(?:sh|ps1))`)
 		matches := pinned.FindAllStringSubmatch(readme, -1)
 		if len(matches) < 4 {
 			return fmt.Errorf("expected the install.sh and install.ps1 examples to be pinned to a 40-hex commit, found %d", len(matches))
@@ -776,9 +776,9 @@ func TestDocsParity_NoStaleBehaviourPhrases(t *testing.T) {
 		}
 	}
 	for _, must := range []string{
-		"BV_BACKGROUND_MODE", // startup default plus runtime promotion documented in the env table
-		"### Cache",          // disk cache location, TTL, invalidation, opt-out
-		"--no-hooks",         // the hooks opt-out
+		"AGLV_BACKGROUND_MODE", // startup default plus runtime promotion documented in the env table
+		"### Cache",            // disk cache location, TTL, invalidation, opt-out
+		"--no-hooks",           // the hooks opt-out
 	} {
 		if !strings.Contains(readme, must) {
 			t.Errorf("README lost the %q documentation", must)
@@ -830,9 +830,9 @@ func TestDocsParity_EnvVarsDocumented(t *testing.T) {
 		documented[m[1]] = true
 	}
 	exempt := map[string]string{
-		"BV_TEST_MODE":      "test harness switch, not a user setting",
-		"BV_BROWSER_LOG":    "test harness capture of browser opens",
-		"BV_SKIP_ENV_TESTS": "test harness switch",
+		"AGLV_TEST_MODE":      "test harness switch, not a user setting",
+		"AGLV_BROWSER_LOG":    "test harness capture of browser opens",
+		"AGLV_SKIP_ENV_TESTS": "test harness switch",
 	}
 	inCode := bvEnvVarsInCode(t)
 	if len(inCode) < 10 {
@@ -928,7 +928,7 @@ func TestDocsParity_KeyBindingsDocumented(t *testing.T) {
 // 9-15% larger for the nested ones (tests/artifacts/perf/toon_vs_json.md), so
 // any --robot-docs example that advertises a saving has to name a payload the
 // artifact records as a win. The old text ("saves ~30-50% tokens", with
-// `bv robot-triage --toon` as the saving example) fails this test.
+// `aglv robot-triage --toon` as the saving example) fails this test.
 func TestDocsParity_ToonAdviceMatchesMeasuredSizes(t *testing.T) {
 	artifact := repoFile(t, filepath.Join("tests", "artifacts", "perf", "toon_vs_json.md"))
 	// The artifact table records TOON/JSON ratios per command in the
@@ -1042,7 +1042,7 @@ func TestDocsParity_ToonFallbackDeclaresJSONOutputFormat(t *testing.T) {
 		"HOME=" + filepath.Join(dir, "nonexistent"),
 		"PATH=",
 		"TOON_TRU_BIN=" + filepath.Join(dir, "no-such-tru"),
-		"BV_NO_BROWSER=1", "BV_TEST_MODE=1", "TOON_STATS=1",
+		"AGLV_NO_BROWSER=1", "AGLV_TEST_MODE=1", "TOON_STATS=1",
 	}
 	var stderr bytes.Buffer
 	cmd.Stderr = &stderr
@@ -1069,7 +1069,7 @@ func TestDocsParity_ToonFallbackDeclaresJSONOutputFormat(t *testing.T) {
 }
 
 // TestDocsParity_RobotSchemaTypesMatchRuntime (bv-apal.3): README points agents
-// at `bv --robot-schema` as "the complete contract", so a declared JSON type
+// at `aglv --robot-schema` as "the complete contract", so a declared JSON type
 // that disagrees with what the command actually emits is a lie in the contract
 // an agent is told to trust. For each command exercised here, every schema
 // property that the real payload also carries must agree on array vs object vs
@@ -1202,7 +1202,7 @@ func TestDocsParity_RobotSchemaTypesMatchRuntime(t *testing.T) {
 // TestDocsParity_RobotWallProseMatchesArtifact (bv-apal.3 / bv-q0po): the
 // README's startup paragraph cites tests/artifacts/perf/robot_wall.json for
 // per-command wall times. That prose previously claimed a warm/cold split and
-// a `bv --version` figure the artifact does not contain. Rather than police
+// a `aglv --version` figure the artifact does not contain. Rather than police
 // wording, this pins the numbers: every fact the paragraph states about the
 // artifact must be derivable from the artifact itself.
 func TestDocsParity_RobotWallProseMatchesArtifact(t *testing.T) {
@@ -1255,9 +1255,9 @@ func TestDocsParity_RobotWallProseMatchesArtifact(t *testing.T) {
 			t.Errorf("README claims %q but robot_wall.json records one run per command with no warm/cold split", forbidden)
 		}
 	}
-	// The artifact does not time `bv --version`.
+	// The artifact does not time `aglv --version`.
 	if _, timed := byCommand["--version"]; !timed && regexp.MustCompile(`ms for \x60bv --version\x60`).MatchString(paragraph) {
-		t.Error("README gives a bv --version wall time, but robot_wall.json does not time it")
+		t.Error("README gives a aglv --version wall time, but robot_wall.json does not time it")
 	}
 
 	// The artifact writes "go1.25.5"; prose reads better as "Go 1.25.5", so
@@ -1341,7 +1341,7 @@ func TestDocsParity_RepoAgentsMDHasCurrentBlurb(t *testing.T) {
 		if !strings.Contains(detection.Content, agents.AgentBlurb) {
 			return fmt.Errorf("AGENTS.md does not contain the exact current agents.AgentBlurb text")
 		}
-		if strings.Contains(detection.Content, "br update <id> --status=in_progress") {
+		if strings.Contains(detection.Content, "agl update <id> --status=in_progress") {
 			return fmt.Errorf("AGENTS.md still contains stale '--status=in_progress' claim guidance instead of '--claim'")
 		}
 		return nil
@@ -1413,7 +1413,7 @@ func TestDocsParity_ReleaseAndProvenanceContracts(t *testing.T) {
 	if strings.Contains(provenance, "OpenAI File Downloader") || strings.Contains(provenance, "XaiImageApiFetch") {
 		t.Error("docs/PROVENANCE.md must never instruct borrowing a third-party User-Agent")
 	}
-	if !strings.Contains(provenance, "beads-viewer-updater") {
+	if !strings.Contains(provenance, "agent-ledger-viewer-updater") {
 		t.Error("docs/PROVENANCE.md must document honest project User-Agent identifiers")
 	}
 
@@ -1426,7 +1426,7 @@ func TestDocsParity_ReleaseAndProvenanceContracts(t *testing.T) {
 	}
 
 	readme := repoFile(t, "README.md")
-	if strings.Contains(readme, "codecov.io/gh/Dicklesworthstone/beads_viewer") {
+	if strings.Contains(readme, "codecov.io/gh/PermutationResearch/agent-ledger-viewer") {
 		t.Error("README.md must not display stale Codecov badge")
 	}
 
@@ -1592,7 +1592,7 @@ func TestDocsParity_RobotCapacityFormulaAndLabelScope(t *testing.T) {
 
 	capCmd := exec.Command(bv, "--robot-capacity", "--capacity-label", "backend", "--agents", "2")
 	capCmd.Dir = ws
-	capCmd.Env = append(os.Environ(), "BV_ROBOT_NOW="+now.Format(time.RFC3339))
+	capCmd.Env = append(os.Environ(), "AGLV_ROBOT_NOW="+now.Format(time.RFC3339))
 	capOut, err := capCmd.CombinedOutput()
 	if err != nil {
 		t.Fatalf("--robot-capacity failed: %v\n%s", err, capOut)
@@ -1611,7 +1611,7 @@ func TestDocsParity_RobotCapacityFormulaAndLabelScope(t *testing.T) {
 
 	fcCmd := exec.Command(bv, "--robot-forecast", "all", "--forecast-label", "backend")
 	fcCmd.Dir = ws
-	fcCmd.Env = append(os.Environ(), "BV_ROBOT_NOW="+now.Format(time.RFC3339))
+	fcCmd.Env = append(os.Environ(), "AGLV_ROBOT_NOW="+now.Format(time.RFC3339))
 	fcOut, err := fcCmd.CombinedOutput()
 	if err != nil {
 		t.Fatalf("--robot-forecast failed: %v\n%s", err, fcOut)
@@ -2042,7 +2042,7 @@ func TestDocsParity_RC40CrossDocumentTruthAndNegativeControls(t *testing.T) {
 		}
 	})
 
-	// 4. README.md --robot-label-flow critical_paths, --pages hooks, temporal hints, Freshness, BV_SEMANTIC_MODEL, BV_WORKER_LOG_LEVEL, Sprint & Time-Travel.
+	// 4. README.md --robot-label-flow critical_paths, --pages hooks, temporal hints, Freshness, AGLV_SEMANTIC_MODEL, AGLV_WORKER_LOG_LEVEL, Sprint & Time-Travel.
 	t.Run("readme_runtime_prose_reconciliations", func(t *testing.T) {
 		ws := t.TempDir()
 		writeIssuesJSONL(t, ws, strings.Join([]string{
@@ -2109,7 +2109,7 @@ func TestDocsParity_RC40CrossDocumentTruthAndNegativeControls(t *testing.T) {
 				"active non-closed, non-parked issues",
 				"FNV-1a token seed and search index cache filename",
 				"the interactive `--pages` wizard does run `.bv/hooks.yaml` unless `--no-hooks` is passed",
-				"| `BV_WORKER_LOG_LEVEL` | Log level for the background snapshot worker (`none`, `error`, `warn`, `info`, `debug`, `trace`). | `none` |",
+				"| `AGLV_WORKER_LOG_LEVEL` | Log level for the background snapshot worker (`none`, `error`, `warn`, `info`, `debug`, `trace`). | `none` |",
 				"unified help overlay",
 				"`[REOPENED]`",
 				"`Enter` jumps to the first sprint bead",
@@ -2189,14 +2189,14 @@ func TestDocsParity_RC40CrossDocumentTruthAndNegativeControls(t *testing.T) {
 				Observed:  err.Error(),
 			}))
 		}
-		staleAgents := strings.ReplaceAll(agentsDoc, "env.NoBrowser.IsSet() || env.TestMode.IsSet()", `os.Getenv("BV_NO_BROWSER") != "" || os.Getenv("BV_TEST_MODE") != ""`)
+		staleAgents := strings.ReplaceAll(agentsDoc, "env.NoBrowser.IsSet() || env.TestMode.IsSet()", `os.Getenv("AGLV_NO_BROWSER") != "" || os.Getenv("AGLV_TEST_MODE") != ""`)
 		if err := checkAgentsDoc(staleAgents); err == nil {
-			t.Fatal("negative control failed: raw os.Getenv(\"BV_NO_BROWSER\") example in AGENTS.md unexpectedly passed")
+			t.Fatal("negative control failed: raw os.Getenv(\"AGLV_NO_BROWSER\") example in AGENTS.md unexpectedly passed")
 		} else {
 			t.Logf("negative_control_pass %s", formatLog(rc40AuditLog{
 				FixtureID: "planted_raw_getenv_in_agents_md",
 				DocPath:   "AGENTS.md",
-				Expected:  "raw os.Getenv(\"BV_NO_BROWSER\") example rejected",
+				Expected:  "raw os.Getenv(\"AGLV_NO_BROWSER\") example rejected",
 				Observed:  err.Error(),
 			}))
 		}
@@ -2273,7 +2273,7 @@ func TestDocsParity_RC40CrossDocumentTruthAndNegativeControls(t *testing.T) {
 		}
 		covScript := repoFile(t, "scripts/coverage.sh")
 		covThresholds := make(map[string]string)
-		for _, row := range regexp.MustCompile(`github\.com/Dicklesworthstone/beads_viewer/(pkg/[a-z_]+)\) echo ([0-9]+) ;;`).FindAllStringSubmatch(covScript, -1) {
+		for _, row := range regexp.MustCompile(`github\.com/PermutationResearch/agent-ledger-viewer/(pkg/[a-z_]+)\) echo ([0-9]+) ;;`).FindAllStringSubmatch(covScript, -1) {
 			covThresholds[row[1]] = row[2]
 		}
 		checkTestingDoc := func(testDocText string) error {
@@ -2546,7 +2546,7 @@ func TestDocsParity_SortModesRecipeMetricsAndPostV028Examples(t *testing.T) {
 		defer checkCancel()
 		checkCmd := exec.CommandContext(checkCtx, bv, "--robot-check-dep", "A:C,A:B")
 		checkCmd.Dir = dir
-		checkCmd.Env = append(os.Environ(), "BV_NO_BROWSER=1", "BV_TEST_MODE=1", "SOURCE_DATE_EPOCH=1788220800")
+		checkCmd.Env = append(os.Environ(), "AGLV_NO_BROWSER=1", "AGLV_TEST_MODE=1", "SOURCE_DATE_EPOCH=1788220800")
 		var checkErr bytes.Buffer
 		checkCmd.Stderr = &checkErr
 		checkOut, err := checkCmd.Output()
@@ -2578,7 +2578,7 @@ func TestDocsParity_SortModesRecipeMetricsAndPostV028Examples(t *testing.T) {
 		defer whatIfCancel()
 		whatIfCmd := exec.CommandContext(whatIfCtx, bv, "--robot-whatif", "A,B")
 		whatIfCmd.Dir = dir
-		whatIfCmd.Env = append(os.Environ(), "BV_NO_BROWSER=1", "BV_TEST_MODE=1", "SOURCE_DATE_EPOCH=1788220800")
+		whatIfCmd.Env = append(os.Environ(), "AGLV_NO_BROWSER=1", "AGLV_TEST_MODE=1", "SOURCE_DATE_EPOCH=1788220800")
 		var whatIfErr bytes.Buffer
 		whatIfCmd.Stderr = &whatIfErr
 		whatIfOut, err := whatIfCmd.Output()
@@ -2602,7 +2602,7 @@ func TestDocsParity_SortModesRecipeMetricsAndPostV028Examples(t *testing.T) {
 		defer badCancel()
 		badCmd := exec.CommandContext(badCtx, bv, "--robot-whatif", "A,MISSING-999")
 		badCmd.Dir = dir
-		badCmd.Env = append(os.Environ(), "BV_NO_BROWSER=1", "BV_TEST_MODE=1", "SOURCE_DATE_EPOCH=1788220800")
+		badCmd.Env = append(os.Environ(), "AGLV_NO_BROWSER=1", "AGLV_TEST_MODE=1", "SOURCE_DATE_EPOCH=1788220800")
 		if badOut, err := badCmd.CombinedOutput(); err == nil {
 			t.Fatalf("negative control failed: --robot-whatif A,MISSING-999 exited 0:\n%s", badOut)
 		}

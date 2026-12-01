@@ -22,7 +22,7 @@ import (
 
 func TestCheckForUpdates_WithMockServer(t *testing.T) {
 	// Create realistic archive/checksum metadata for a mock GitHub API response.
-	binaryContent := []byte("#!/bin/sh\necho 'mock bv v99.0.0'")
+	binaryContent := []byte("#!/bin/sh\necho 'mock aglv v99.0.0'")
 
 	// Create tar.gz archive
 	var archiveBuf bytes.Buffer
@@ -30,7 +30,7 @@ func TestCheckForUpdates_WithMockServer(t *testing.T) {
 	tw := tar.NewWriter(gzw)
 
 	hdr := &tar.Header{
-		Name: "bv",
+		Name: "aglv",
 		Mode: 0o755,
 		Size: int64(len(binaryContent)),
 	}
@@ -62,18 +62,18 @@ func TestCheckForUpdates_WithMockServer(t *testing.T) {
 	mux.HandleFunc("/releases/latest", func(w http.ResponseWriter, _ *http.Request) {
 		release := Release{
 			TagName: "v99.0.0",
-			HTMLURL: "https://github.com/Dicklesworthstone/beads_viewer/releases/tag/v99.0.0",
+			HTMLURL: "https://github.com/PermutationResearch/agent-ledger-viewer/releases/tag/v99.0.0",
 			Assets: []Asset{
 				{
 					Name:               assetName,
-					BrowserDownloadURL: "https://github.com/Dicklesworthstone/beads_viewer/releases/download/v99.0.0/" + assetName,
+					BrowserDownloadURL: "https://github.com/PermutationResearch/agent-ledger-viewer/releases/download/v99.0.0/" + assetName,
 					Size:               int64(len(archiveBytes)),
 					Digest:             "sha256:" + archiveHash,
 					State:              "uploaded",
 				},
 				{
 					Name:               "checksums.txt",
-					BrowserDownloadURL: "https://github.com/Dicklesworthstone/beads_viewer/releases/download/v99.0.0/checksums.txt",
+					BrowserDownloadURL: "https://github.com/PermutationResearch/agent-ledger-viewer/releases/download/v99.0.0/checksums.txt",
 					Size:               int64(len(checksumContent)),
 					Digest:             "sha256:" + hex.EncodeToString(checksumHash[:]),
 					State:              "uploaded",
@@ -110,7 +110,7 @@ func TestCheckForUpdates_WithMockServer(t *testing.T) {
 	if tag != "v99.0.0" {
 		t.Errorf("expected tag v99.0.0, got %s", tag)
 	}
-	if url != "https://github.com/Dicklesworthstone/beads_viewer/releases/tag/v99.0.0" {
+	if url != "https://github.com/PermutationResearch/agent-ledger-viewer/releases/tag/v99.0.0" {
 		t.Errorf("expected release URL, got %s", url)
 	}
 }
@@ -120,7 +120,7 @@ func TestCheckUpdateAvailable_NoUpdateNeeded(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		release := Release{
 			TagName: "v0.0.1", // Lower than any real version
-			HTMLURL: "https://github.com/Dicklesworthstone/beads_viewer/releases/tag/v0.0.1",
+			HTMLURL: "https://github.com/PermutationResearch/agent-ledger-viewer/releases/tag/v0.0.1",
 		}
 		if err := json.NewEncoder(w).Encode(release); err != nil {
 			t.Errorf("encode release: %v", err)
@@ -186,7 +186,7 @@ func TestExtractBinary_NestedPath(t *testing.T) {
 	tw := tar.NewWriter(gzw)
 
 	hdr := &tar.Header{
-		Name: "some/nested/path/bv",
+		Name: "some/nested/path/aglv",
 		Mode: 0o755,
 		Size: int64(len(content)),
 	}
@@ -267,8 +267,8 @@ cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc  file3.tar.gz`
 // TestGetAssetName_HandlesVersionWithoutV verifies version without v prefix
 func TestGetAssetName_HandlesVersionWithoutV(t *testing.T) {
 	name := getAssetName("2.0.0")
-	if !strings.HasPrefix(name, "bv_2.0.0_") {
-		t.Errorf("expected asset name to start with bv_2.0.0_, got %s", name)
+	if !strings.HasPrefix(name, "aglv_2.0.0_") {
+		t.Errorf("expected asset name to start with aglv_2.0.0_, got %s", name)
 	}
 }
 

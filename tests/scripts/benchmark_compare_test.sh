@@ -13,11 +13,11 @@ trap 'echo "Retained benchmark comparison fixtures: $tmp"' EXIT
 # Three runs per benchmark, like a real -count=3 file, with a provenance header
 # and the goos/pkg lines go test prints; the comparison must ignore all of them.
 cat > "$tmp/base.txt" <<'EOF'
-# bv benchmark baseline
+# aglv benchmark baseline
 # generated_at: 2026-09-02T00:00:00Z
 goos: linux
 goarch: amd64
-pkg: github.com/Dicklesworthstone/beads_viewer/pkg/analysis
+pkg: github.com/PermutationResearch/agent-ledger-viewer/pkg/analysis
 BenchmarkRealData_FullTriage-64      100   1000000 ns/op   500 B/op   10 allocs/op
 BenchmarkRealData_FullTriage-64      100   1020000 ns/op   500 B/op   10 allocs/op
 BenchmarkRealData_FullTriage-64      100    990000 ns/op   500 B/op   10 allocs/op

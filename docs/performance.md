@@ -1,6 +1,6 @@
 # Performance Tuning Guide
 
-This guide explains `bv`'s performance characteristics, how to diagnose slow startup, and available tuning options.
+This guide explains `aglv`'s performance characteristics, how to diagnose slow startup, and available tuning options.
 
 ## Responsiveness acceptance
 
@@ -11,7 +11,7 @@ A 60fps frame target allows 16.67 ms per frame. The reference-host interaction S
 Build baseline binaries from the source state you want to compare, with this same harness present, then run on the same host:
 
 ```bash
-go build -o /absolute/retained/baseline-bv ./cmd/bv
+go build -o /absolute/retained/baseline-bv ./cmd/aglv
 go test -c -o /absolute/retained/baseline-ui.test ./pkg/ui
 # After the proposed change, choose a NEW output directory:
 bash scripts/benchmark.sh latency \
@@ -19,7 +19,7 @@ bash scripts/benchmark.sh latency \
   /absolute/retained/latency-run
 ```
 
-The runner retains temporary datasets, binaries, raw stdout/stderr, and samples. It runs four alternating baseline/current UI pairs, with 1,000 samples per workload and mode, and 200 alternating baseline/current CLI pairs per workload and cache mode. `BV_PERF_UI_SAMPLES` and `BV_PERF_CLI_SAMPLES` override these counts; both reject values below 200. Empirical nearest-rank p50/p95/p99 describe the observed cohorts. At 200 samples only two observations occupy the top 1%; repeated runs help expose noise but do not establish a population p99 confidence bound. Shared-host contention remains a limitation. Baseline SLO misses remain visible; the acceptance gate enforces the SLO on the current binary and requires valid samples and result parity from both.
+The runner retains temporary datasets, binaries, raw stdout/stderr, and samples. It runs four alternating baseline/current UI pairs, with 1,000 samples per workload and mode, and 200 alternating baseline/current CLI pairs per workload and cache mode. `AGLV_PERF_UI_SAMPLES` and `AGLV_PERF_CLI_SAMPLES` override these counts; both reject values below 200. Empirical nearest-rank p50/p95/p99 describe the observed cohorts. At 200 samples only two observations occupy the top 1%; repeated runs help expose noise but do not establish a population p99 confidence bound. Shared-host contention remains a limitation. Baseline SLO misses remain visible; the acceptance gate enforces the SLO on the current binary and requires valid samples and result parity from both.
 
 The verifier binds every record to its expected workload, size, cache or navigation mode, seed, and actual loaded issue count. Executable hashes must match the baseline/current roles in `source.sha256`. Host, Go version, OS, architecture, and `GOMAXPROCS` must agree, as must the UI's effective analysis configuration and terminal size. Fixture identities must agree across repetitions and modes; reusing one workload's results for a different slot fails verification. Baseline and current CLI sample counts must match.
 
@@ -165,7 +165,7 @@ terminal paint, universal 60fps, population tail bounds or search relevance.
 
 ## Graph Analysis Performance
 
-`bv` computes graph metrics in two phases, with the enabled metrics selected by configuration. The timing values below are historical rough examples without a frozen host/fixture identity; use the retained harness output for acceptance. Their computational complexity varies significantly:
+`aglv` computes graph metrics in two phases, with the enabled metrics selected by configuration. The timing values below are historical rough examples without a frozen host/fixture identity; use the retained harness output for acceptance. Their computational complexity varies significantly:
 
 | Metric | Complexity | 100 nodes | 500 nodes | 1000 nodes | 2000 nodes |
 |--------|-----------|-----------|-----------|------------|------------|
@@ -182,7 +182,7 @@ Profile the actual slow path. Betweenness can dominate graph analysis, while ind
 
 ## Two-Phase Startup Architecture
 
-`bv` computes graph metrics in two phases. This separates graph analysis from
+`aglv` computes graph metrics in two phases. This separates graph analysis from
 the event loop, but does not bound total TUI startup time: model construction
 also prepares views and computes alerts before the first render.
 
@@ -250,7 +250,7 @@ Cycle detection uses Tarjan's strongly connected components and extracts one rep
 
 ## Size-Based Algorithm Selection
 
-`bv` automatically adjusts algorithm selection based on graph size:
+`aglv` automatically adjusts algorithm selection based on graph size:
 
 ### Small Graphs (<100 nodes)
 - Exact betweenness; other enabled metrics retain their own convergence and availability rules
@@ -278,7 +278,7 @@ These are `ConfigForSize` defaults. The separate triage configuration uses 50 be
 
 ## Sampling-Based Betweenness Approximation
 
-For large graphs (500+ nodes), `bv` uses a sampling-based approximation of betweenness centrality instead of the exact O(V×E) algorithm:
+For large graphs (500+ nodes), `aglv` uses a sampling-based approximation of betweenness centrality instead of the exact O(V×E) algorithm:
 
 ### How It Works
 Instead of computing shortest paths from ALL nodes, we sample k pivot nodes and extrapolate:
@@ -305,10 +305,10 @@ The sampler traverses the graph from the selected pivots instead of every node. 
 
 ```bash
 # Show detailed startup timing breakdown
-bv --profile-startup
+aglv --profile-startup
 
 # Machine-readable timing (JSON)
-bv --profile-startup --profile-json
+aglv --profile-startup --profile-json
 ```
 
 **Historical illustrative profile (not a current output fixture or measured guarantee):**
@@ -345,28 +345,28 @@ Recommendations:
 ```bash
 # Force compute ALL metrics regardless of graph size
 # (May be slow for large graphs - use sparingly)
-bv --force-full-analysis
+aglv --force-full-analysis
 ```
 
 ## Troubleshooting Slow Startup
 
 ### Step 1: Profile Startup
 ```bash
-bv --profile-startup
+aglv --profile-startup
 ```
 
 Identify which phase/metric is slow.
 
 ### Step 2: Check Graph Size
 ```bash
-bv --robot-insights | jq '.Stats | {NodeCount, EdgeCount, Density}'
+aglv --robot-insights | jq '.Stats | {NodeCount, EdgeCount, Density}'
 ```
 
 At 500 nodes the default configuration starts sampling or skipping betweenness according to density. Inspect `.analysis_config` and `.status` for the actual choices.
 
 ### Step 3: Check for Cycles
 ```bash
-bv --robot-insights | jq '{Cycles, status: .status.Cycles}'
+aglv --robot-insights | jq '{Cycles, status: .status.Cycles}'
 ```
 
 This returns representative cycles and their computation status, not a count of every simple cycle in the graph.
@@ -383,7 +383,7 @@ If cycles are the bottleneck:
 
 If startup is slow and profiling shows unexpected behavior:
 ```bash
-bv --profile-startup --profile-json > profile.json
+aglv --profile-startup --profile-json > profile.json
 ```
 
 Include `profile.json` in your bug report.
@@ -432,7 +432,7 @@ These historical targets refer to Phase 1 startup, not a measured guarantee or a
 
 ## Timeout Configuration
 
-The following metrics have per-metric timeouts chosen by graph size (`ConfigForSize` in `pkg/analysis/config.go`); `BV_PHASE2_TIMEOUT_S` overrides their enabled timeouts:
+The following metrics have per-metric timeouts chosen by graph size (`ConfigForSize` in `pkg/analysis/config.go`); `AGLV_PHASE2_TIMEOUT_S` overrides their enabled timeouts:
 
 | Algorithm | < 100 nodes | < 500 nodes | < 2,000 nodes | ≥ 2,000 nodes | Rationale |
 |-----------|-------------|-------------|---------------|---------------|-----------|

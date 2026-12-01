@@ -1,4 +1,4 @@
-module github.com/Dicklesworthstone/beads_viewer
+module github.com/PermutationResearch/agent-ledger-viewer
 
 // Keep the source installers and documented minimum aligned with this version.
 go 1.26.11

@@ -24,7 +24,7 @@ func TestWorkflow_NewProjectSetup(t *testing.T) {
 	cmd.Dir = projectDir
 	out, err := cmd.CombinedOutput()
 	if err == nil {
-		t.Log("Note: bv succeeded without .beads (may auto-create or warn)")
+		t.Log("Note: aglv succeeded without .beads (may auto-create or warn)")
 	}
 	// Should either fail gracefully or return empty triage
 	if !strings.Contains(string(out), "no issues") && !strings.Contains(string(out), "beads") && err == nil {

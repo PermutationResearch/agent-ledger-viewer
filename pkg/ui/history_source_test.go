@@ -12,10 +12,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Dicklesworthstone/beads_viewer/internal/datasource"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/correlation"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/model"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/testutil"
+	"github.com/PermutationResearch/agent-ledger-viewer/internal/datasource"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/correlation"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/model"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/testutil"
 )
 
 func TestHistoryInputCapturePreservesRealGitReports(t *testing.T) {
@@ -135,7 +135,7 @@ func TestHistoryInputCapturePreservesRealGitReports(t *testing.T) {
 	if !m.historyReportIsCurrent() || m.historyView.report != refreshed.Report || m.historyLoading {
 		t.Fatal("actual current completion was not installed")
 	}
-	if path := os.Getenv("BV_HISTORY_REPORT_OUT"); path != "" {
+	if path := os.Getenv("AGLV_HISTORY_REPORT_OUT"); path != "" {
 		// Preserve raw volatile timestamps/durations. The external before/after
 		// comparison names only those existing wall-clock fields explicitly.
 		data, err := json.MarshalIndent([]*correlation.HistoryReport{loaded.Report, refreshed.Report}, "", "  ")
@@ -185,7 +185,7 @@ func writeFileAt(t *testing.T, path string, content []byte, mod time.Time) {
 // TestResolveHistoryCorrelationPath_PrefersJSONLOverDB is the bv #171 regression:
 // when the smart data-source selector hands the History view the SQLite DB path
 // (because beads.db is a few milliseconds newer than issues.jsonl after a normal
-// `br sync`), the correlator must still follow the git-tracked JSONL — git history
+// `agl sync`), the correlator must still follow the git-tracked JSONL — git history
 // of the binary DB yields zero lifecycle events, so every correlation would be
 // lost. resolveHistoryCorrelationPath redirects DB (or any non-JSONL) selections
 // to the sibling JSONL while leaving JSONL selections untouched.

@@ -1,5 +1,5 @@
 {
-  description = "bv - Terminal UI for the Beads issue tracker";
+  description = "aglv - Terminal UI for the Beads issue tracker";
 
   inputs = {
     # Go 1.26 support while retaining the existing Intel macOS package.
@@ -33,8 +33,8 @@
       in
       {
         packages = {
-          bv = buildGoModule {
-            pname = "bv";
+          aglv = buildGoModule {
+            pname = "aglv";
             version = bvVersion;
 
             src = ./.;
@@ -46,7 +46,7 @@
               GOWORK = "off";
             };
 
-            subPackages = [ "cmd/bv" ];
+            subPackages = [ "cmd/aglv" ];
 
             # CLI tests create isolated Git repositories and configure checkout
             # trust. Declare Git in the test environment instead of relying on
@@ -70,14 +70,14 @@
 
             postInstall = ''
               if [ "$(go version "$out/bin/bv")" != "$out/bin/bv: go${go.version}" ]; then
-                echo "Installed bv has an unexpected Go toolchain" >&2
+                echo "Installed aglv has an unexpected Go toolchain" >&2
                 exit 1
               fi
               go version -m "$out/bin/bv"
               expected_net="$(awk '$1 == "golang.org/x/net" { print $2 }' go.mod)"
               built_net="$(go version -m "$out/bin/bv" | awk '$1 == "dep" && $2 == "golang.org/x/net" { print $3 }')"
               if [ -z "$expected_net" ] || [ "$built_net" != "$expected_net" ]; then
-                echo "Installed bv does not contain the declared golang.org/x/net" >&2
+                echo "Installed aglv does not contain the declared golang.org/x/net" >&2
                 exit 1
               fi
             '';
@@ -85,21 +85,21 @@
             ldflags = [
               "-s"
               "-w"
-              "-X github.com/Dicklesworthstone/beads_viewer/pkg/version.version=v${bvVersion}"
+              "-X github.com/PermutationResearch/agent-ledger-viewer/pkg/version.version=v${bvVersion}"
             ];
 
             meta = with pkgs.lib; {
               description = "Terminal UI for the Beads issue tracker with graph-aware triage";
-              homepage = "https://github.com/Dicklesworthstone/beads_viewer";
+              homepage = "https://github.com/PermutationResearch/agent-ledger-viewer";
               license = {
                 fullName = "MIT License with OpenAI/Anthropic Rider";
                 shortName = "MIT+OpenAI-Anthropic-Rider";
-                url = "https://github.com/Dicklesworthstone/beads_viewer/blob/main/LICENSE";
+                url = "https://github.com/PermutationResearch/agent-ledger-viewer/blob/main/LICENSE";
                 free = false;
                 redistributable = false;
               };
               maintainers = [ ];
-              mainProgram = "bv";
+              mainProgram = "aglv";
               platforms = platforms.unix;
             };
           };
@@ -120,11 +120,11 @@
           ];
 
           shellHook = ''
-            echo "bv development environment"
+            echo "aglv development environment"
             echo "Go version: $(go version)"
             echo ""
             echo "Available commands:"
-            echo "  go build ./cmd/bv  - Build bv"
+            echo "  go build ./cmd/aglv  - Build aglv"
             echo "  go test ./...      - Run tests"
             echo "  nix build .#bv     - Build with Nix"
           '';

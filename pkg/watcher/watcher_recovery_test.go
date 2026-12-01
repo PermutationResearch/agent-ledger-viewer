@@ -524,8 +524,8 @@ func TestWatcherFallbackIsSingleAndOldRunsCannotRevive(t *testing.T) {
 // Also cover the actual fsnotify backend when the platform supports it. Unlike
 // the injected overflow tests, this verifies detachment/Close of a real watcher.
 func TestWatcherNativeBackendClosureResumesPolling(t *testing.T) {
-	t.Setenv("BV_FORCE_POLL", "")
-	t.Setenv("BV_FORCE_POLLING", "")
+	t.Setenv("AGLV_FORCE_POLL", "")
+	t.Setenv("AGLV_FORCE_POLLING", "")
 	path := filepath.Join(t.TempDir(), "selected.db")
 	if err := os.WriteFile(path, []byte("main"), 0o600); err != nil {
 		t.Fatal(err)

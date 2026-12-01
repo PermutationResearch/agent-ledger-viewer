@@ -34,7 +34,7 @@ func TestBuildHookEnvironmentCannotRecoverProtectedParentValues(t *testing.T) {
 	for _, windows := range []bool{false, true} {
 		t.Run(map[bool]string{false: "unix", true: "windows"}[windows], func(t *testing.T) {
 			parent := []string{
-				"PATH=/safe/bin", "NORMAL=ordinary", "BV_EXPORT_PATH=stale",
+				"PATH=/safe/bin", "NORMAL=ordinary", "AGLV_EXPORT_PATH=stale",
 				"FAKE_SECRET=sentinel-secret", "GITHUB_TOKEN=sentinel-token",
 				"SSH_AUTH_SOCK=sentinel-agent", "api_key=sentinel-api",
 				"PASSWORD=sentinel-password", "ACCESS_KEY=sentinel-access",
@@ -45,9 +45,9 @@ func TestBuildHookEnvironmentCannotRecoverProtectedParentValues(t *testing.T) {
 				"D": "${SSH_AUTH_SOCK}", "E": "${api_key}", "F": "${PASSWORD}",
 				"G": "${ACCESS_KEY}", "H": "${PRIVATE_KEY}", "I": "${MY_CREDENTIAL}",
 				"GITHUB_TOKEN": "${GITHUB_TOKEN}", "J": "${GITHUB_TOKEN}",
-				"NORMAL_COPY": "${NORMAL}", "OUTPUT": "${BV_EXPORT_PATH}",
+				"NORMAL_COPY": "${NORMAL}", "OUTPUT": "${AGLV_EXPORT_PATH}",
 			}
-			env, err := buildHookEnvironment(parent, []string{"BV_EXPORT_PATH=report.md"}, overrides, nil, windows)
+			env, err := buildHookEnvironment(parent, []string{"AGLV_EXPORT_PATH=report.md"}, overrides, nil, windows)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -63,7 +63,7 @@ func TestBuildHookEnvironmentCannotRecoverProtectedParentValues(t *testing.T) {
 			if _, exists := got["NORMAL"]; exists {
 				t.Fatal("ordinary-looking ambient values also require an explicit grant")
 			}
-			for key, want := range map[string]string{"B": "prefix::suffix", "NORMAL_COPY": "", "OUTPUT": "report.md", "BV_EXPORT_PATH": "report.md", "PATH": "/safe/bin"} {
+			for key, want := range map[string]string{"B": "prefix::suffix", "NORMAL_COPY": "", "OUTPUT": "report.md", "AGLV_EXPORT_PATH": "report.md", "PATH": "/safe/bin"} {
 				if got[key] != want {
 					t.Errorf("%s = %q, want %q", key, got[key], want)
 				}
@@ -91,7 +91,7 @@ func TestBuildHookEnvironmentKeepsOperationalDefaultsOnly(t *testing.T) {
 		"LocalAppData": `C:\Users\test\Local`, "=C:": `C:\work`, "=d:": `D:\work`,
 	}
 	withheld := []string{
-		"DATABASE_URL", "PIP_INDEX_URL", "http_proxy", "BV_PLAIN_DSN", "LC_PRIVATE", "XDG_RUNTIME_DIR", "XDG_CUSTOM",
+		"DATABASE_URL", "PIP_INDEX_URL", "http_proxy", "AGLV_PLAIN_DSN", "LC_PRIVATE", "XDG_RUNTIME_DIR", "XDG_CUSTOM",
 		"BASH_ENV", "ENV", "LD_PRELOAD", "DYLD_INSERT_LIBRARIES", "PYTHONPATH", "NODE_OPTIONS", "GOFLAGS",
 	}
 	for _, windows := range []bool{false, true} {
@@ -164,9 +164,9 @@ func TestBuildHookEnvironmentUnmarkedCredentialsRequireSourceGrant(t *testing.T)
 		} {
 			t.Run(map[bool]string{false: "unix", true: "windows"}[windows]+"/"+tc.name, func(t *testing.T) {
 				env, err := buildHookEnvironment([]string{
-					"DATABASE_URL=fake-dsn-sentinel", "PIP_INDEX_URL=fake-pip-sentinel", "BV_PLAIN_DSN=withheld-custom-sentinel",
+					"DATABASE_URL=fake-dsn-sentinel", "PIP_INDEX_URL=fake-pip-sentinel", "AGLV_PLAIN_DSN=withheld-custom-sentinel",
 				}, nil, map[string]string{
-					"A_DSN": "${DATABASE_URL}", "B_CHAIN": "${A_DSN}", "C_OTHER": "${BV_PLAIN_DSN}",
+					"A_DSN": "${DATABASE_URL}", "B_CHAIN": "${A_DSN}", "C_OTHER": "${AGLV_PLAIN_DSN}",
 				}, tc.grants, windows)
 				if err != nil {
 					t.Fatal(err)
@@ -380,9 +380,9 @@ func TestBuildHookEnvironmentPlatformCaseAndPrecedence(t *testing.T) {
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
-			parent := []string{"Path=original", "PATH=upper", "Gh_Token=granted", "BV_EXPORT_PATH=old", `=C:=C:\work`}
-			overrides := map[string]string{"After": "${PATH}", "Alias": "${gh_token}", "Context": "${BV_EXPORT_PATH}", "Drive": "${=C:}", "path": "project"}
-			env, err := buildHookEnvironment(parent, []string{"BV_EXPORT_PATH=context"}, overrides, []string{"GH_TOKEN"}, tc.windows)
+			parent := []string{"Path=original", "PATH=upper", "Gh_Token=granted", "AGLV_EXPORT_PATH=old", `=C:=C:\work`}
+			overrides := map[string]string{"After": "${PATH}", "Alias": "${gh_token}", "Context": "${AGLV_EXPORT_PATH}", "Drive": "${=C:}", "path": "project"}
+			env, err := buildHookEnvironment(parent, []string{"AGLV_EXPORT_PATH=context"}, overrides, []string{"GH_TOKEN"}, tc.windows)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -407,13 +407,13 @@ func TestBuildHookEnvironmentWindowsUnicodeCredentialFold(t *testing.T) {
 	// name leaves them unchanged. Windows lookup/dedup therefore recognizes a
 	// credential name that a classifier using only the original spelling misses.
 	parent := []string{
-		"BV_TOKEN=kelvin-token-sentinel",
-		"BV_API_KEY=kelvin-key-sentinel",
+		"AGLV_TOKEN=kelvin-token-sentinel",
+		"AGLV_API_KEY=kelvin-key-sentinel",
 		"SSH_AUTH_SOCK=kelvin-agent-sentinel",
 	}
 	overrides := map[string]string{
-		"TOKEN_ALIAS": "${BV_TOKEN}",
-		"KEY_ALIAS":   "${BV_API_KEY}",
+		"TOKEN_ALIAS": "${AGLV_TOKEN}",
+		"KEY_ALIAS":   "${AGLV_API_KEY}",
 		"SOCK_ALIAS":  "${SSH_AUTH_SOCK}",
 	}
 	tests := []struct {
@@ -423,9 +423,9 @@ func TestBuildHookEnvironmentWindowsUnicodeCredentialFold(t *testing.T) {
 		visible bool
 	}{
 		{name: "windows_withheld", windows: true},
-		{name: "windows_canonical_user_grants", windows: true, grants: []string{"BV_TOKEN", "BV_API_KEY", "SSH_AUTH_SOCK"}, visible: true},
+		{name: "windows_canonical_user_grants", windows: true, grants: []string{"AGLV_TOKEN", "AGLV_API_KEY", "SSH_AUTH_SOCK"}, visible: true},
 		{name: "unix_distinct_names", windows: false},
-		{name: "unix_ascii_grant_does_not_conflate_names", windows: false, grants: []string{"BV_TOKEN", "BV_API_KEY", "SSH_AUTH_SOCK"}},
+		{name: "unix_ascii_grant_does_not_conflate_names", windows: false, grants: []string{"AGLV_TOKEN", "AGLV_API_KEY", "SSH_AUTH_SOCK"}},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
@@ -544,13 +544,13 @@ func TestBuildHookEnvironmentSubprocess(t *testing.T) {
 	}
 	for _, grant := range []bool{false, true} {
 		t.Run(map[bool]string{false: "withheld", true: "granted"}[grant], func(t *testing.T) {
-			parent := append(os.Environ(), "BV_FAKE_SECRET=bounded-sentinel", "BV_HOOK_ENV_PROBE=1", "BV_ORDINARY=normal")
-			grants := []string{"BV_HOOK_ENV_PROBE", "BV_ORDINARY"}
+			parent := append(os.Environ(), "AGLV_FAKE_SECRET=bounded-sentinel", "AGLV_HOOK_ENV_PROBE=1", "AGLV_ORDINARY=normal")
+			grants := []string{"AGLV_HOOK_ENV_PROBE", "AGLV_ORDINARY"}
 			if grant {
-				grants = append(grants, "BV_FAKE_SECRET")
+				grants = append(grants, "AGLV_FAKE_SECRET")
 			}
 			env, err := buildHookEnvironment(parent, nil, map[string]string{
-				"BV_ALIAS": "${BV_FAKE_SECRET}", "BV_CHAIN": "${BV_ALIAS}",
+				"AGLV_ALIAS": "${AGLV_FAKE_SECRET}", "AGLV_CHAIN": "${AGLV_ALIAS}",
 			}, grants, runtime.GOOS == "windows")
 			if err != nil {
 				t.Fatal(err)
@@ -572,12 +572,12 @@ func TestBuildHookEnvironmentSubprocess(t *testing.T) {
 			if grant {
 				want = "bounded-sentinel"
 			}
-			for _, key := range []string{"BV_FAKE_SECRET", "BV_ALIAS", "BV_CHAIN"} {
+			for _, key := range []string{"AGLV_FAKE_SECRET", "AGLV_ALIAS", "AGLV_CHAIN"} {
 				if got[key] != want {
 					t.Errorf("child %s = %q, want %q", key, got[key], want)
 				}
 			}
-			if got["BV_ORDINARY"] != "normal" {
+			if got["AGLV_ORDINARY"] != "normal" {
 				t.Errorf("ordinary child environment lost: %v", got)
 			}
 		})
@@ -585,11 +585,11 @@ func TestBuildHookEnvironmentSubprocess(t *testing.T) {
 }
 
 func TestHookEnvironmentSubprocessProbe(t *testing.T) {
-	if os.Getenv("BV_HOOK_ENV_PROBE") != "1" {
+	if os.Getenv("AGLV_HOOK_ENV_PROBE") != "1" {
 		return
 	}
 	values := make(map[string]string)
-	for _, key := range []string{"BV_FAKE_SECRET", "BV_ALIAS", "BV_CHAIN", "BV_ORDINARY"} {
+	for _, key := range []string{"AGLV_FAKE_SECRET", "AGLV_ALIAS", "AGLV_CHAIN", "AGLV_ORDINARY"} {
 		values[key] = os.Getenv(key)
 	}
 	if err := json.NewEncoder(os.Stdout).Encode(values); err != nil {

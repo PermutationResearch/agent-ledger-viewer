@@ -1,15 +1,15 @@
 // Package debug provides conditional debug logging for bv.
 //
-// Debug logging is enabled by setting the BV_DEBUG environment variable:
+// Debug logging is enabled by setting the AGLV_DEBUG environment variable:
 //
-//	BV_DEBUG=1 bv --robot-triage
+//	AGLV_DEBUG=1 aglv --robot-triage
 //
 // When enabled, debug messages are written to stderr with timestamps.
 // When disabled (default), all debug functions are no-ops with zero overhead.
 //
 // Usage:
 //
-//	import "github.com/Dicklesworthstone/beads_viewer/pkg/debug"
+//	import "github.com/PermutationResearch/agent-ledger-viewer/pkg/debug"
 //
 //	func myFunc() {
 //	    debug.Log("processing %d items", count)
@@ -26,14 +26,14 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/Dicklesworthstone/beads_viewer/internal/env"
+	"github.com/PermutationResearch/agent-ledger-viewer/internal/env"
 )
 
 var (
-	// enabled is true when BV_DEBUG env var is set.
+	// enabled is true when AGLV_DEBUG env var is set.
 	// Uses atomic.Bool for thread-safe concurrent access.
 	enabled atomic.Bool
-	// logger writes to stderr with [BV_DEBUG] prefix.
+	// logger writes to stderr with [AGLV_DEBUG] prefix.
 	// Protected by loggerMu for safe concurrent initialization.
 	logger   *log.Logger
 	loggerMu sync.Mutex
@@ -42,7 +42,7 @@ var (
 func init() {
 	if env.Debug.Get() != "" {
 		enabled.Store(true)
-		logger = log.New(os.Stderr, "[BV_DEBUG] ", log.Ltime|log.Lmicroseconds)
+		logger = log.New(os.Stderr, "[AGLV_DEBUG] ", log.Ltime|log.Lmicroseconds)
 	}
 }
 
@@ -64,7 +64,7 @@ func SetEnabled(e bool) {
 	if e {
 		loggerMu.Lock()
 		if logger == nil {
-			logger = log.New(os.Stderr, "[BV_DEBUG] ", log.Ltime|log.Lmicroseconds)
+			logger = log.New(os.Stderr, "[AGLV_DEBUG] ", log.Ltime|log.Lmicroseconds)
 		}
 		loggerMu.Unlock()
 	}

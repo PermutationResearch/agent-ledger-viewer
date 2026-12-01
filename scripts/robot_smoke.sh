@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# robot_smoke.sh: build bv and run every documented robot command against a
+# robot_smoke.sh: build aglv and run every documented robot command against a
 # repository, failing on a non-zero exit, empty output, or (for JSON commands)
 # output that does not parse. Used by scripts/release_gate.sh; runnable alone.
 #
@@ -12,15 +12,15 @@ set -euo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
 target="${1:-$root}"
-export BV_NO_BROWSER=1 BV_TEST_MODE=1 BV_NO_SAVED_CONFIG=1 BV_NO_UPDATE_CHECK=1
+export AGLV_NO_BROWSER=1 AGLV_TEST_MODE=1 AGLV_NO_SAVED_CONFIG=1 AGLV_NO_UPDATE_CHECK=1
 
 tmp="$(mktemp -d "${TMPDIR:-/tmp}/bv-robot-smoke.XXXXXX")"
 trap 'printf "robot_smoke: retained artifacts at %s\n" "$tmp"' EXIT
 
 bv="${ROBOT_SMOKE_BV:-}"
-if [ -z "$bv" ]; then
+if [ -z "$aglv" ]; then
   bv="$tmp/bv"
-  (cd "$root" && go build -o "$bv" ./cmd/bv)
+  (cd "$root" && go build -o "$aglv" ./cmd/aglv)
 fi
 command -v jq >/dev/null || { echo "INCOMPLETE: robot_smoke: jq is required" >&2; exit 2; }
 
@@ -75,7 +75,7 @@ run_entries() {
     local start end ms out rc
     start=$(date +%s%N)
     set +e
-    out=$(cd "$dir" && timeout 180 "$bv" "${argv[@]}" 2>"$tmp/stderr")
+    out=$(cd "$dir" && timeout 180 "$aglv" "${argv[@]}" 2>"$tmp/stderr")
     rc=$?
     set -e
     end=$(date +%s%N); ms=$(( (end - start) / 1000000 ))
@@ -135,7 +135,7 @@ EOF
     git commit -qm "implement SMOKE-1 root task"
   )
   head_sha=$(git -C "$fixture" rev-parse HEAD)
-  (cd "$fixture" && "$bv" --save-baseline "smoke baseline" >/dev/null 2>"$tmp/stderr") || {
+  (cd "$fixture" && "$aglv" --save-baseline "smoke baseline" >/dev/null 2>"$tmp/stderr") || {
     echo "robot_smoke: failed to save synthetic baseline" >&2
     cat "$tmp/stderr" >&2
     failures=$((failures + 1))
@@ -170,7 +170,7 @@ EOF
   # Self-enforcing completeness check: every registered command in
   # --robot-capabilities must be covered by the smoke suite.
   expected_cmds="$tmp/expected_commands.txt"
-  (cd "$fixture" && "$bv" --robot-capabilities) | jq -r '.commands[].name' | sort -u > "$expected_cmds"
+  (cd "$fixture" && "$aglv" --robot-capabilities) | jq -r '.commands[].name' | sort -u > "$expected_cmds"
   actual_cmds="$tmp/actual_commands.txt"
   sort -u "$covered_cmds_file" > "$actual_cmds"
   missing=$(comm -23 "$expected_cmds" "$actual_cmds")

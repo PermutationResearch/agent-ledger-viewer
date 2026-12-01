@@ -10,7 +10,7 @@ import (
 )
 
 // writeBeads creates current-br JSONL and metadata. Without a real database it
-// remains an unbound snapshot; live tracker proofs initialize br separately.
+// remains an unbound snapshot; live tracker proofs initialize agl separately.
 func writeBeads(t *testing.T, dir, content string) {
 	t.Helper()
 	beadsDir := filepath.Join(dir, ".beads")

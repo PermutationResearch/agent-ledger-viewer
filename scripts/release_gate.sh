@@ -41,7 +41,7 @@ set -uo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$root" || exit 1
-export BV_NO_BROWSER=1 BV_TEST_MODE=1 BV_NO_SAVED_CONFIG=1 BV_NO_UPDATE_CHECK=1
+export AGLV_NO_BROWSER=1 AGLV_TEST_MODE=1 AGLV_NO_SAVED_CONFIG=1 AGLV_NO_UPDATE_CHECK=1
 export GOFLAGS="${GOFLAGS:-}"
 export GOWORK=off CGO_ENABLED=0 GOTOOLCHAIN=local
 
@@ -546,7 +546,7 @@ try:
         found, graph_wasm, missing = host_prerequisites()
         goreleaser_bin, pwsh_bin, node_bin = found["goreleaser"], found["pwsh"], found["node"]
         shellcheck_bin = shutil.which("shellcheck")
-        br_bin = shutil.which("br")
+        br_bin = shutil.which("agl")
         govulncheck_bin = shutil.which("govulncheck")
         govulncheck_status = "install_on_audit_v1.9.0"
         if govulncheck_bin:
@@ -572,7 +572,7 @@ try:
                 "pwsh": pwsh_bin or "missing (skip-200 in stage 10)",
                 "node": node_bin or "missing (skip-200 in stage 10)",
                 "shellcheck": shellcheck_bin or "missing (optional static lint)",
-                "br": br_bin or "missing (optional; live-tracker e2e tests skip)",
+                "agl": br_bin or "missing (optional; live-tracker e2e tests skip)",
             },
             "graph_wasm": graph_wasm,
             "missing_prerequisites": missing,
@@ -669,13 +669,13 @@ try:
                 fail(f"archive checksum mismatch: {archive.name} sha256={sha}")
             if archive.name.endswith(".zip"):
                 with zipfile.ZipFile(archive) as z:
-                    names = [n for n in z.namelist() if pathlib.PurePosixPath(n).name in ("bv", "bv.exe")]
-                    if len(names) != 1: fail(f"expected one bv binary in {archive.name}")
+                    names = [n for n in z.namelist() if pathlib.PurePosixPath(n).name in ("aglv", "aglv.exe")]
+                    if len(names) != 1: fail(f"expected one aglv binary in {archive.name}")
                     data = z.read(names[0])
             else:
                 with tarfile.open(archive, "r:gz") as t:
-                    members = [m for m in t.getmembers() if m.isfile() and pathlib.PurePosixPath(m.name).name in ("bv", "bv.exe")]
-                    if len(members) != 1: fail(f"expected one bv binary in {archive.name}")
+                    members = [m for m in t.getmembers() if m.isfile() and pathlib.PurePosixPath(m.name).name in ("aglv", "aglv.exe")]
+                    if len(members) != 1: fail(f"expected one aglv binary in {archive.name}")
                     data = t.extractfile(members[0]).read()
             binary = inspect_dir / f"binary-{i}"
             with open(binary, "xb") as f: f.write(data)
@@ -751,7 +751,7 @@ PY
 output="$(mktemp -d "${RELEASE_GATE_OUTPUT_DIR:-/tmp}/bv-release-gate-${ts}.XXXXXX")" || exit 1
 export RELEASE_GATE_RECEIPT="$output/receipt.json"
 diagnostic_env=()
-for name in BV_SKIP_ENV_TESTS BENCH_REFERENCE BENCH_DATASET BENCH_COUNT RELEASE_GATE_BENCH_PCT ROBOT_SMOKE_BV ROBOT_SMOKE_SYNTHETIC; do
+for name in AGLV_SKIP_ENV_TESTS BENCH_REFERENCE BENCH_DATASET BENCH_COUNT RELEASE_GATE_BENCH_PCT ROBOT_SMOKE_BV ROBOT_SMOKE_SYNTHETIC; do
   if [ -n "${!name:-}" ]; then diagnostic_env+=("$name=${!name}"); fi
 done
 receipt init "${diagnostic_env[@]}" || exit 1

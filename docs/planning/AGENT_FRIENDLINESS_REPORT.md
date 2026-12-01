@@ -1,7 +1,7 @@
 > **Status (2026-09-02): historical report, 2026-01-25**
-> Everything it lists as "planned, not implemented" (`--format`, `BV_OUTPUT_FORMAT`, TOON, `--robot-schema`) has since shipped; see README "Complete CLI Reference" for the current surface.
+> Everything it lists as "planned, not implemented" (`--format`, `AGLV_OUTPUT_FORMAT`, TOON, `--robot-schema`) has since shipped; see README "Complete CLI Reference" for the current surface.
 
-# Agent-Friendliness Report: beads_viewer (bv)
+# Agent-Friendliness Report: agent-ledger-viewer (aglv)
 
 **Bead ID**: bd-c5g (re-underwriting)
 **Date**: 2026-01-25
@@ -11,7 +11,7 @@
 
 **Status: EXCEPTIONAL AGENT-FRIENDLINESS MATURITY**
 
-bv is among the most agent-friendly tools in the suite:
+aglv is among the most agent-friendly tools in the suite:
 - 40+ `--robot-*` flags for comprehensive structured output
 - Full JSON output with usage hints and actionable commands
 - Comprehensive AGENTS.md documentation (23KB)
@@ -26,8 +26,8 @@ bv is among the most agent-friendly tools in the suite:
 | `--robot-*` flags | YES | 40+ specialized robot flags |
 | JSON output | YES | All robot commands output JSON |
 | `--format` flag | NO | Planned in RESEARCH_FINDINGS.md |
-| `BV_OUTPUT_FORMAT` env | NO | Planned |
-| `BV_PRETTY_JSON` env | YES | Enable pretty-printed JSON |
+| `AGLV_OUTPUT_FORMAT` env | NO | Planned |
+| `AGLV_PRETTY_JSON` env | YES | Enable pretty-printed JSON |
 | TOON integration | NO | Planned via tru binary |
 
 ### 1.2 Robot Command Categories
@@ -101,7 +101,7 @@ Contains:
 
 - RESEARCH_FINDINGS.md: 10KB TOON integration analysis
 - README.md: Comprehensive user guide
-- Robot help: `bv --robot-help`
+- Robot help: `aglv --robot-help`
 
 ## 3. Scorecard
 
@@ -122,7 +122,7 @@ Contains:
 From RESEARCH_FINDINGS.md:
 - Plan to use `tru` binary for encoding
 - `--format` flag planned
-- `BV_OUTPUT_FORMAT` env variable planned
+- `AGLV_OUTPUT_FORMAT` env variable planned
 - Expected 50-55% token savings
 
 ### Planned Integration
@@ -154,7 +154,7 @@ func Encode(payload any, format Format, w io.Writer) error {
 
 ### 5.1 High Priority (P1)
 
-None - bv is already exceptionally agent-friendly
+None - aglv is already exceptionally agent-friendly
 
 ### 5.2 Medium Priority (P2)
 
@@ -170,29 +170,29 @@ None - bv is already exceptionally agent-friendly
 
 ### Get Unified Triage
 ```bash
-bv --robot-triage
+aglv --robot-triage
 ```
 
 ### Get Top Recommendation
 ```bash
-bv --robot-next
+aglv --robot-next
 ```
 
 ### Analyze Dependencies
 ```bash
-bv --robot-blocker-chain bd-xxx
-bv --robot-impact-network bd-xxx
+aglv --robot-blocker-chain bd-xxx
+aglv --robot-impact-network bd-xxx
 ```
 
 ### Monitor for Changes
 ```bash
-bv --robot-drift
-bv --robot-alerts
+aglv --robot-drift
+aglv --robot-alerts
 ```
 
 ### Export Agent Brief
 ```bash
-bv --agent-brief /path/to/output/
+aglv --agent-brief /path/to/output/
 ```
 
 ## 7. Unique Agent-Friendly Features
@@ -204,7 +204,7 @@ bv --agent-brief /path/to/output/
 
 ## 8. Conclusion
 
-bv sets the gold standard for agent-friendliness with:
+aglv sets the gold standard for agent-friendliness with:
 - 40+ specialized robot flags covering all use cases
 - Usage hints embedded directly in output
 - Actionable commands ready for agent execution

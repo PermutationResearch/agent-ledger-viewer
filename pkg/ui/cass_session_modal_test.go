@@ -13,9 +13,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Dicklesworthstone/beads_viewer/pkg/cass"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/drift"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/model"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/cass"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/drift"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/model"
 	"github.com/charmbracelet/bubbles/list"
 	tea "github.com/charmbracelet/bubbletea"
 )
@@ -25,10 +25,10 @@ import (
 // Opt in with an existing, indexed bead ID and its workspace. This executes the
 // installed cass against its real archive; ordinary suites use no user data.
 func TestModel_CassInstalledSessionLookup(t *testing.T) {
-	id := os.Getenv("BV_CASS_LIVE_BEAD")
-	workspace := os.Getenv("BV_CASS_LIVE_WORKSPACE")
+	id := os.Getenv("AGLV_CASS_LIVE_BEAD")
+	workspace := os.Getenv("AGLV_CASS_LIVE_WORKSPACE")
 	if id == "" || workspace == "" {
-		t.Skip("requires BV_CASS_LIVE_BEAD and BV_CASS_LIVE_WORKSPACE")
+		t.Skip("requires AGLV_CASS_LIVE_BEAD and AGLV_CASS_LIVE_WORKSPACE")
 	}
 	path, err := exec.LookPath("cass")
 	if err != nil {
@@ -1221,13 +1221,13 @@ func TestModel_CassLookupUsesSearchOutcome(t *testing.T) {
 }
 
 // TestModel_CassLookupTimeoutIsReportedAndConfigurable (#212): a lookup that
-// outlives BV_CASS_SEARCH_TIMEOUT_MS reports a timeout with the budget used,
+// outlives AGLV_CASS_SEARCH_TIMEOUT_MS reports a timeout with the budget used,
 // not an "incomplete" lookup or an absence of sessions.
 func TestModel_CassLookupTimeoutIsReportedAndConfigurable(t *testing.T) {
 	t.Setenv("PATH", writeStubCass(t))
 	t.Setenv("CASS_STUB_EXIT", "0")
 	t.Setenv("CASS_STUB_SEARCH_SLEEP", "5")
-	t.Setenv("BV_CASS_SEARCH_TIMEOUT_MS", "300")
+	t.Setenv("AGLV_CASS_SEARCH_TIMEOUT_MS", "300")
 	m := NewModel([]model.Issue{{ID: "bv-slow", Title: "OAuth preview", Status: model.StatusOpen, IssueType: model.TypeTask}}, nil, "")
 	t.Cleanup(m.Stop)
 	m.width, m.height = 120, 40
@@ -1256,9 +1256,9 @@ func TestCassLookupBudget(t *testing.T) {
 		{"soon", defaultCassLookupBudget},
 		{"99999999999999999", maxCassLookupBudget},
 	} {
-		t.Setenv("BV_CASS_SEARCH_TIMEOUT_MS", tc.raw)
+		t.Setenv("AGLV_CASS_SEARCH_TIMEOUT_MS", tc.raw)
 		if got := cassLookupBudget(); got != tc.want {
-			t.Errorf("BV_CASS_SEARCH_TIMEOUT_MS=%q: budget %v, want %v", tc.raw, got, tc.want)
+			t.Errorf("AGLV_CASS_SEARCH_TIMEOUT_MS=%q: budget %v, want %v", tc.raw, got, tc.want)
 		}
 	}
 }
@@ -1272,7 +1272,7 @@ func TestModel_CassDetectionOnStartup(t *testing.T) {
 		t.Helper()
 		t.Setenv("PATH", path)
 		t.Setenv("CASS_STUB_EXIT", stubExit)
-		t.Setenv("BV_TEST_MODE", "")
+		t.Setenv("AGLV_TEST_MODE", "")
 		m := NewModel(issues, nil, "")
 		t.Cleanup(m.Stop)
 		m.width, m.height = 120, 40
@@ -1300,11 +1300,11 @@ func TestModel_CassDetectionOnStartup(t *testing.T) {
 	}
 }
 
-// TestModel_InitSkipsCassProbeInTestMode: BV_TEST_MODE (set by TestMain for
+// TestModel_InitSkipsCassProbeInTestMode: AGLV_TEST_MODE (set by TestMain for
 // every other test) must keep Init from executing cass.
 func TestModel_InitSkipsCassProbeInTestMode(t *testing.T) {
-	t.Setenv("BV_TEST_MODE", "1")
-	t.Setenv("BV_NO_UPDATE_CHECK", "1")
+	t.Setenv("AGLV_TEST_MODE", "1")
+	t.Setenv("AGLV_NO_UPDATE_CHECK", "1")
 	issues := []model.Issue{{ID: "A", Title: "Issue A", Status: model.StatusOpen, Priority: 1, IssueType: model.TypeTask}}
 	m := NewModel(issues, nil, "")
 	t.Cleanup(m.Stop)
@@ -1317,7 +1317,7 @@ func TestModel_InitSkipsCassProbeInTestMode(t *testing.T) {
 			n = 1
 		}
 	}
-	t.Setenv("BV_TEST_MODE", "")
+	t.Setenv("AGLV_TEST_MODE", "")
 	m2 := NewModel(issues, nil, "")
 	t.Cleanup(m2.Stop)
 	m2.analysis = nil
@@ -1472,13 +1472,13 @@ func TestOSC52CopyRefusesAnOversizedSelection(t *testing.T) {
 }
 
 // TestOSC52LiveTerminal is a manual end-to-end probe: run it inside a terminal
-// (or a tmux pane) with BV_OSC52_LIVE set to the text to copy, then inspect the
+// (or a tmux pane) with AGLV_OSC52_LIVE set to the text to copy, then inspect the
 // terminal's clipboard. It exercises the real writer and wrapping, which a
 // captured-pipe test cannot.
 func TestOSC52LiveTerminal(t *testing.T) {
-	payload := os.Getenv("BV_OSC52_LIVE")
+	payload := os.Getenv("AGLV_OSC52_LIVE")
 	if payload == "" {
-		t.Skip("set BV_OSC52_LIVE to run the live terminal probe")
+		t.Skip("set AGLV_OSC52_LIVE to run the live terminal probe")
 	}
 	if err := osc52Copy(payload); err != nil {
 		t.Fatalf("osc52Copy: %v", err)

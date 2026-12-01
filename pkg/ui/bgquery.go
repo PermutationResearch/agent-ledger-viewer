@@ -12,7 +12,7 @@ import (
 // console therefore renders with the dark palette until the user passes
 // --theme=light (issue #202).
 //
-// platformHasDarkBackground, defined per platform, is bv's own detection for
+// platformHasDarkBackground, defined per platform, is aglv's own detection for
 // that gap. The reply parsing lives here, without a build tag, so it is
 // exercised by the test suite on every platform rather than only where the
 // query itself can run.

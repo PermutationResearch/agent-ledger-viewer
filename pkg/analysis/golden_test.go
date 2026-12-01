@@ -7,7 +7,7 @@ import (
 	"sort"
 	"testing"
 
-	"github.com/Dicklesworthstone/beads_viewer/pkg/model"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/model"
 )
 
 // TestGraphFile represents a test graph file format.
@@ -67,7 +67,7 @@ func loadTestGraph(t *testing.T, path string) []model.Issue {
 	for _, edge := range graph.Edges {
 		from, to := edge[0], edge[1]
 		if from < len(graph.Nodes) && to < len(graph.Nodes) {
-			// Edge from->to means "from depends on to" in bv convention
+			// Edge from->to means "from depends on to" in aglv convention
 			dep := &model.Dependency{
 				IssueID:     graph.Nodes[from],
 				DependsOnID: graph.Nodes[to],

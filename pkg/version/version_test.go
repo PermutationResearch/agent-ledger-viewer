@@ -123,9 +123,9 @@ func flakeBVVersion(flake []byte) (string, error) {
 	if len(bindings) != 1 {
 		return "", fmt.Errorf("flake.nix must declare one literal bvVersion binding, found %d", len(bindings))
 	}
-	packageVersion := regexp.MustCompile(`(?m)^\s*bv\s*=\s*(?:pkgs\.)?buildGo(?:[0-9]+)?Module\s*\{\s*pname\s*=\s*"bv"\s*;\s*version\s*=\s*bvVersion\s*;`)
+	packageVersion := regexp.MustCompile(`(?m)^\s*aglv\s*=\s*(?:pkgs\.)?buildGo(?:[0-9]+)?Module\s*\{\s*pname\s*=\s*"aglv"\s*;\s*version\s*=\s*bvVersion\s*;`)
 	if !packageVersion.Match(flake) {
-		return "", fmt.Errorf("flake.nix bv package must use bvVersion as its version")
+		return "", fmt.Errorf("flake.nix aglv package must use bvVersion as its version")
 	}
 	return string(bindings[0][1]), nil
 }
@@ -135,8 +135,8 @@ func TestFlakeBVVersionScope(t *testing.T) {
   version = "1.26.11";
 });
 `
-	const application = `bv = buildGoModule {
-  pname = "bv";
+	const application = `aglv = buildGoModule {
+  pname = "aglv";
   version = bvVersion;
 };
 `
@@ -148,8 +148,8 @@ func TestFlakeBVVersionScope(t *testing.T) {
 		{"application drift remains visible", compiler + "bvVersion = \"0.26.2\";\n" + application, "0.26.2"},
 		{"missing application binding", compiler + application, ""},
 		{"duplicate application binding", "bvVersion = \"0.26.1\";\nbvVersion = \"0.26.2\";\n" + application, ""},
-		{"package ignores application binding", "bvVersion = \"0.26.1\";\n" + `bv = buildGoModule {
-  pname = "bv";
+		{"package ignores application binding", "bvVersion = \"0.26.1\";\n" + `aglv = buildGoModule {
+  pname = "aglv";
   version = "9.9.9";
 };`, ""},
 	}

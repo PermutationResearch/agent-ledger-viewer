@@ -8,9 +8,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Dicklesworthstone/beads_viewer/pkg/analysis"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/drift"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/model"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/analysis"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/drift"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/model"
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/lipgloss"
 	"github.com/charmbracelet/x/ansi"
@@ -640,7 +640,7 @@ func TestModel_PKeyIgnoredOutsideListAndDetail(t *testing.T) {
 func must2(tm tea.Model, _ tea.Cmd) tea.Model { return tm }
 
 func TestRenderSprintDashboard_RespectsDriftConfigThresholds(t *testing.T) {
-	t.Setenv("BV_NO_SAVED_CONFIG", "")
+	t.Setenv("AGLV_NO_SAVED_CONFIG", "")
 	now := time.Now().UTC()
 	tmpDir := t.TempDir()
 	beadsDir := filepath.Join(tmpDir, ".beads")
@@ -924,7 +924,7 @@ func TestAlertsPanel_TabSwitchesToHygieneSuggestionsAndSupportsJumpAndCopy(t *te
 			Summary:       "Very long potential duplicate summary that would wrap onto multiple rows without prefix-accurate truncation",
 			Reason:        "High Jaccard similarity across title and description tokens on compact terminals",
 			Confidence:    0.95,
-			ActionCommand: fmt.Sprintf("br update LONG-%02d --status=closed --reason='duplicate of REL-%02d'", i, i),
+			ActionCommand: fmt.Sprintf("agl update LONG-%02d --status=closed --reason='duplicate of REL-%02d'", i, i),
 		}
 	}
 	m.suggestionsCache = longSugs

@@ -4,8 +4,8 @@ import (
 	"context"
 	"testing"
 
-	"github.com/Dicklesworthstone/beads_viewer/pkg/model"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/testutil"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/model"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/testutil"
 	graph "gonum.org/v1/gonum/graph"
 	"gonum.org/v1/gonum/graph/simple"
 )
@@ -667,7 +667,7 @@ func TestPhase2_AllClosedWithCycleComputesEmptyCriticalPathAndSlack(t *testing.T
 }
 
 func TestPhase2_IncrementalCacheInvalidatesOnCycleStatusTransitionWithoutComputeCycles(t *testing.T) {
-	t.Setenv("BV_ROBOT", "0")
+	t.Setenv("AGLV_ROBOT", "0")
 	clearIncCache := func() {
 		incrementalGraphStatsCacheMu.Lock()
 		clear(incrementalGraphStatsCache)

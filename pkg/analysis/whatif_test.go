@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Dicklesworthstone/beads_viewer/pkg/model"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/model"
 )
 
 func TestWaitForPhase2ContextCancellationAndCompletion(t *testing.T) {
@@ -731,8 +731,8 @@ func TestExplanationStatus_Capped(t *testing.T) {
 // graph keeps cascade traversal small for all but one issue, making redundant
 // per-issue cache reads visible in the benchmark result.
 func BenchmarkTopWhatIfDeltas_StatsReuse(b *testing.B) {
-	b.Setenv("BV_ROBOT", "1")
-	b.Setenv("BV_CACHE_DIR", b.TempDir())
+	b.Setenv("AGLV_ROBOT", "1")
+	b.Setenv("AGLV_CACHE_DIR", b.TempDir())
 
 	const issueCount = 540
 	issues := make([]model.Issue, issueCount)
@@ -794,8 +794,8 @@ func BenchmarkTransitiveUnblocksChainBatch(b *testing.B) {
 // BenchmarkEnhancedPriorityBatch isolates batch analysis reuse from long
 // cascades: every dependent has only the root as its prerequisite.
 func BenchmarkEnhancedPriorityBatch(b *testing.B) {
-	b.Setenv("BV_ROBOT", "1")
-	b.Setenv("BV_CACHE_DIR", b.TempDir())
+	b.Setenv("AGLV_ROBOT", "1")
+	b.Setenv("AGLV_CACHE_DIR", b.TempDir())
 	analyzer := enhancedPriorityBatchFixture()
 	want := analyzer.GenerateEnhancedRecommendations()
 	if len(want) != 10 {
@@ -830,8 +830,8 @@ func enhancedPriorityBatchFixture() *Analyzer {
 }
 
 func TestEnhancedPriorityBatchRegression(t *testing.T) {
-	t.Setenv("BV_ROBOT", "1")
-	t.Setenv("BV_CACHE_DIR", t.TempDir())
+	t.Setenv("AGLV_ROBOT", "1")
+	t.Setenv("AGLV_CACHE_DIR", t.TempDir())
 	analyzer := enhancedPriorityBatchFixture()
 	// Pin metric policy as well as scoring time for the output golden. The
 	// separate benchmark retains the ordinary size-tiered production policy.

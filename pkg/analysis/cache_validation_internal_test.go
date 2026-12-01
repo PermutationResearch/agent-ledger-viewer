@@ -11,13 +11,13 @@ import (
 
 	json "github.com/goccy/go-json"
 
-	"github.com/Dicklesworthstone/beads_viewer/pkg/model"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/model"
 )
 
 func TestRobotDiskCache_XFetchFreshEntryReused(t *testing.T) {
-	t.Setenv("BV_ROBOT", "1")
-	t.Setenv("BV_NO_CACHE", "")
-	t.Setenv("BV_CACHE_DIR", t.TempDir())
+	t.Setenv("AGLV_ROBOT", "1")
+	t.Setenv("AGLV_NO_CACHE", "")
+	t.Setenv("AGLV_CACHE_DIR", t.TempDir())
 	t.Setenv("BEADS_DB", "")
 	t.Setenv("BEADS_DIR", filepath.Join(t.TempDir(), "missing-beads-dir"))
 	t.Setenv(EnvSourceDateEpoch, "")
@@ -200,9 +200,9 @@ func TestMemoryCachesRejectIncompleteAnalysisStates(t *testing.T) {
 // not touch other entries, create files, or fsync anything. The put after the
 // upcoming recompute is the only write on that path.
 func TestRobotDiskCache_MissWithoutPruneDoesNotRewriteFile(t *testing.T) {
-	t.Setenv("BV_ROBOT", "1")
+	t.Setenv("AGLV_ROBOT", "1")
 	cacheDir := t.TempDir()
-	t.Setenv("BV_CACHE_DIR", cacheDir)
+	t.Setenv("AGLV_CACHE_DIR", cacheDir)
 	// Point staleness at an isolated, static .beads so the host cwd cannot
 	// influence the check.
 	beadsDir := filepath.Join(t.TempDir(), ".beads")
@@ -264,9 +264,9 @@ func TestRobotDiskCache_MissWithoutPruneDoesNotRewriteFile(t *testing.T) {
 }
 
 func TestRobotDiskCacheAcceptsWriterProducedSelfLoopDensityAboveOne(t *testing.T) {
-	t.Setenv("BV_ROBOT", "1")
-	t.Setenv("BV_NO_CACHE", "")
-	t.Setenv("BV_CACHE_DIR", t.TempDir())
+	t.Setenv("AGLV_ROBOT", "1")
+	t.Setenv("AGLV_NO_CACHE", "")
+	t.Setenv("AGLV_CACHE_DIR", t.TempDir())
 	beadsDir := filepath.Join(t.TempDir(), ".beads")
 	if err := os.MkdirAll(beadsDir, 0o755); err != nil {
 		t.Fatal(err)
@@ -306,10 +306,10 @@ func TestRobotDiskCacheAcceptsWriterProducedSelfLoopDensityAboveOne(t *testing.T
 // clears the shared dir), the legacy v2 single-file cache is retired, and a
 // direct lookup of an expired key reaps its own file.
 func TestRobotDiskCache_PutPrunesExpiredEntriesAndLegacyFile(t *testing.T) {
-	t.Setenv("BV_ROBOT", "1")
-	t.Setenv("BV_NO_CACHE", "")
+	t.Setenv("AGLV_ROBOT", "1")
+	t.Setenv("AGLV_NO_CACHE", "")
 	cacheDir := t.TempDir()
-	t.Setenv("BV_CACHE_DIR", cacheDir)
+	t.Setenv("AGLV_CACHE_DIR", cacheDir)
 	beadsDir := filepath.Join(t.TempDir(), ".beads")
 	if err := os.MkdirAll(beadsDir, 0o755); err != nil {
 		t.Fatal(err)

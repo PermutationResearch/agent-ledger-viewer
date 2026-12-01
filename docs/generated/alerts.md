@@ -13,7 +13,7 @@
 | `velocity_drop` | Closes in the last window fell by the percentage or more versus the previous window, which must contain at least the baseline count of closes | Warning | `velocity_drop_pct` (50), `velocity_window_days` (7), `velocity_min_baseline` (5) |
 | `source_inconsistency` | Live SQLite (`beads.db`) and local JSONL (`issues.jsonl`) tracker sources disagree on issue presence, status, priority, title, dependencies, assignee, labels, or defer_until | Warning | `source_drift_alert` (true), `source_drift_max_alerts` (10) |
 
-**Drift checks** (compare the current graph with the baseline saved by `bv --save-baseline`):
+**Drift checks** (compare the current graph with the baseline saved by `aglv --save-baseline`):
 
 | Type | Trigger | Severity | `.bv/drift.yaml` keys (default) |
 |------|---------|----------|----------------------------------|

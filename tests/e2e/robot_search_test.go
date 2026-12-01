@@ -15,7 +15,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Dicklesworthstone/beads_viewer/pkg/model"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/model"
 )
 
 type relevanceQuery struct {
@@ -262,10 +262,10 @@ func TestRobotSearchJudgedRelevance(t *testing.T) {
 	// only to child processes so independent scales can run concurrently without
 	// changing the test process environment or reducing the evaluation matrix.
 	environment := append(os.Environ(),
-		"BEADS_DIR=", "BEADS_DB=", "BD_DB=", "BV_SEARCH_MODE=",
-		"BV_SEARCH_PRESET=", "BV_SEARCH_WEIGHTS=", "BV_SEMANTIC_MODEL=",
+		"BEADS_DIR=", "BEADS_DB=", "BD_DB=", "AGLV_SEARCH_MODE=",
+		"AGLV_SEARCH_PRESET=", "AGLV_SEARCH_WEIGHTS=", "AGLV_SEMANTIC_MODEL=",
 		"SOURCE_DATE_EPOCH="+fmt.Sprint(fixture.ReferenceTime.Unix()),
-		"BV_SEMANTIC_EMBEDDER=hash", "BV_SEMANTIC_DIM=2048",
+		"AGLV_SEMANTIC_EMBEDDER=hash", "AGLV_SEMANTIC_DIM=2048",
 	)
 	runSearch := func(dir string, args ...string) scopedRun {
 		cmd := exec.Command(bv, args...)
@@ -301,7 +301,7 @@ func TestRobotSearchJudgedRelevance(t *testing.T) {
 			t.Error(err)
 			return
 		}
-		if path := os.Getenv("BV_SEARCH_RELEVANCE_REPORT"); path != "" {
+		if path := os.Getenv("AGLV_SEARCH_RELEVANCE_REPORT"); path != "" {
 			file, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600)
 			if err != nil {
 				t.Errorf("create new relevance report: %v", err)
@@ -653,8 +653,8 @@ func TestRobotSearchScopeAndCache(t *testing.T) {
 
 func TestRobotSearchPrefixBeforeCandidateCutoff(t *testing.T) {
 	bv := buildBvBinary(t)
-	t.Setenv("BV_SEMANTIC_EMBEDDER", "hash")
-	t.Setenv("BV_SEMANTIC_DIM", "2048")
+	t.Setenv("AGLV_SEMANTIC_EMBEDDER", "hash")
+	t.Setenv("AGLV_SEMANTIC_DIM", "2048")
 	for _, query := range []struct{ prefix, word, title string }{
 		{"certif", "certificate", "Certificate rotation"},
 		{"normaliz", "normalization", "Normalization of Unicode"},
@@ -775,9 +775,9 @@ func TestRobotSearchCLIOverridesInvalidEnvironment(t *testing.T) {
 	writeIssuesJSONL(t, dir, `{"id":"auth-1","title":"Authentication","status":"open","priority":1,"issue_type":"task"}`+"\n")
 	weights := `{"text":1,"pagerank":0,"status":0,"impact":0,"priority":0,"recency":0}`
 	for _, mode := range []string{"text", "invalid"} {
-		t.Setenv("BV_SEARCH_MODE", mode)
-		t.Setenv("BV_SEARCH_PRESET", "impact-first")
-		t.Setenv("BV_SEARCH_WEIGHTS", "invalid JSON")
+		t.Setenv("AGLV_SEARCH_MODE", mode)
+		t.Setenv("AGLV_SEARCH_PRESET", "impact-first")
+		t.Setenv("AGLV_SEARCH_WEIGHTS", "invalid JSON")
 		r := runScoped(t, bv, dir, "--search", "Authentication", "--robot-search", "--search-mode", "hybrid", "--search-preset", "bug-hunting", "--search-weights", weights)
 		if r.exit != nil {
 			t.Fatalf("overridden environment rejected: %+v", r)
@@ -799,13 +799,13 @@ func TestRobotSearchCLIOverridesInvalidEnvironment(t *testing.T) {
 	if r.exit == nil || !strings.Contains(r.stderr, "invalid search mode") {
 		t.Errorf("unoverridden invalid mode accepted: %+v", r)
 	}
-	t.Setenv("BV_SEARCH_MODE", "text")
-	t.Setenv("BV_SEARCH_WEIGHTS", "")
+	t.Setenv("AGLV_SEARCH_MODE", "text")
+	t.Setenv("AGLV_SEARCH_WEIGHTS", "")
 	r = runScoped(t, bv, dir, "--search", "Authentication", "--robot-search", "--search-preset", "bug-hunting")
 	if r.exit != nil || string(r.payload["mode"]) != `"hybrid"` || string(r.payload["preset"]) != `"bug-hunting"` {
 		t.Errorf("explicit preset did not override inherited mode: exit=%v stdout=%s stderr=%s", r.exit, r.stdout, r.stderr)
 	}
-	t.Setenv("BV_SEARCH_PRESET", "not-a-preset")
+	t.Setenv("AGLV_SEARCH_PRESET", "not-a-preset")
 	r = runScoped(t, bv, dir, "--search", "Authentication", "--robot-search", "--search-mode", "text")
 	if r.exit != nil {
 		t.Errorf("explicit text mode rejected irrelevant inherited preset: %+v", r)
@@ -922,8 +922,8 @@ func TestRobotSearchContract(t *testing.T) {
 	cmd := exec.Command(bv, "--search", "interstellarkraken", "--robot-search")
 	cmd.Dir = env
 	cmd.Env = append(os.Environ(),
-		"BV_SEMANTIC_EMBEDDER=hash",
-		"BV_SEMANTIC_DIM=2048",
+		"AGLV_SEMANTIC_EMBEDDER=hash",
+		"AGLV_SEMANTIC_DIM=2048",
 	)
 	out, err := cmd.CombinedOutput()
 	if err != nil {

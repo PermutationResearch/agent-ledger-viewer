@@ -66,8 +66,8 @@ This matrix identifies **12 high-impact optimization opportunities** based on CP
 
 | ID | Opportunity | Location | Est. Savings | Effort | Score |
 |----|-------------|----------|--------------|--------|-------|
-| **O1** | JSON pretty-print opt-out | `cmd/bv/main.go:2524` | 10-25ms | Low | **4.5** |
-| **O2** | Selective Phase 2 waiting | `cmd/bv/main.go:2418` | 50-200ms | Medium | **4.0** |
+| **O1** | JSON pretty-print opt-out | `cmd/aglv/main.go:2524` | 10-25ms | Low | **4.5** |
+| **O2** | Selective Phase 2 waiting | `cmd/aglv/main.go:2418` | 50-200ms | Medium | **4.0** |
 | **O3** | Memoize GetOpenBlockers/GetBlockerDepth | `pkg/analysis/triage.go:608,1073,1352` | 15-30ms | Low | **4.0** |
 | **O4** | High-perf JSON library (sonic/go-json) | `pkg/loader/loader.go:324-350` | 65-120ms | Medium | **3.5** |
 
@@ -113,7 +113,7 @@ encoder.SetIndent("", "  ")  // Always pretty-prints
 **Solution:**
 ```go
 encoder := json.NewEncoder(os.Stdout)
-if os.Getenv("BV_PRETTY_JSON") == "1" {
+if os.Getenv("AGLV_PRETTY_JSON") == "1" {
     encoder.SetIndent("", "  ")
 }
 // Default: compact JSON for agents
@@ -217,7 +217,7 @@ benchstat before.txt after.txt
 
 | Metric | Current | Target | Method |
 |--------|---------|--------|--------|
-| `--robot-triage` latency | 295-910ms | <100ms | `time bv --robot-triage` |
+| `--robot-triage` latency | 295-910ms | <100ms | `time aglv --robot-triage` |
 | Peak memory (1000 issues) | ~244MB | <150MB | `go test -memprofile` |
 | Allocations (triage) | ~660 allocs/op | <300 allocs/op | `go test -benchmem` |
 | GC pause contribution | 38% CPU | <15% CPU | pprof |

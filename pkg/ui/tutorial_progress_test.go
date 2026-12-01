@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Dicklesworthstone/beads_viewer/pkg/model"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/model"
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/lipgloss"
 )
@@ -85,8 +85,8 @@ func TestTutorialProgressManager_SaveLoad(t *testing.T) {
 	// Create temp directory for testing
 	tmpDir := t.TempDir()
 	t.Setenv("HOME", tmpDir)
-	t.Setenv("XDG_CONFIG_HOME", "")    // exercise the ~/.config fallback path
-	t.Setenv("BV_NO_SAVED_CONFIG", "") // TestMain disables persistence; opt back in
+	t.Setenv("XDG_CONFIG_HOME", "")      // exercise the ~/.config fallback path
+	t.Setenv("AGLV_NO_SAVED_CONFIG", "") // TestMain disables persistence; opt back in
 
 	// Create a manager
 	pm := &tutorialProgressManager{
@@ -139,8 +139,8 @@ func TestTutorialProgressManager_SaveLoad(t *testing.T) {
 func TestTutorialProgressManager_LoadNonexistent(t *testing.T) {
 	tmpDir := t.TempDir()
 	t.Setenv("HOME", tmpDir)
-	t.Setenv("XDG_CONFIG_HOME", "")    // exercise the ~/.config fallback path
-	t.Setenv("BV_NO_SAVED_CONFIG", "") // TestMain disables persistence; opt back in
+	t.Setenv("XDG_CONFIG_HOME", "")      // exercise the ~/.config fallback path
+	t.Setenv("AGLV_NO_SAVED_CONFIG", "") // TestMain disables persistence; opt back in
 
 	pm := &tutorialProgressManager{
 		progress: &TutorialProgress{
@@ -161,8 +161,8 @@ func TestTutorialProgressManager_LoadNonexistent(t *testing.T) {
 func TestTutorialProgressManager_LoadInvalidJSON(t *testing.T) {
 	tmpDir := t.TempDir()
 	t.Setenv("HOME", tmpDir)
-	t.Setenv("XDG_CONFIG_HOME", "")    // exercise the ~/.config fallback path
-	t.Setenv("BV_NO_SAVED_CONFIG", "") // TestMain disables persistence; opt back in
+	t.Setenv("XDG_CONFIG_HOME", "")      // exercise the ~/.config fallback path
+	t.Setenv("AGLV_NO_SAVED_CONFIG", "") // TestMain disables persistence; opt back in
 
 	// Create invalid JSON file
 	configPath := filepath.Join(tmpDir, ".config", "bv", "tutorial-progress.json")
@@ -337,8 +337,8 @@ func TestTutorialModel_SaveProgress(t *testing.T) {
 	// Create temp directory for testing
 	tmpDir := t.TempDir()
 	t.Setenv("HOME", tmpDir)
-	t.Setenv("XDG_CONFIG_HOME", "")    // exercise the ~/.config fallback path
-	t.Setenv("BV_NO_SAVED_CONFIG", "") // TestMain disables persistence; opt back in
+	t.Setenv("XDG_CONFIG_HOME", "")      // exercise the ~/.config fallback path
+	t.Setenv("AGLV_NO_SAVED_CONFIG", "") // TestMain disables persistence; opt back in
 
 	// Reset singleton for test isolation
 	progressManager = nil
@@ -373,8 +373,8 @@ func TestTutorialModel_LoadProgress(t *testing.T) {
 	// Create temp directory for testing
 	tmpDir := t.TempDir()
 	t.Setenv("HOME", tmpDir)
-	t.Setenv("XDG_CONFIG_HOME", "")    // exercise the ~/.config fallback path
-	t.Setenv("BV_NO_SAVED_CONFIG", "") // TestMain disables persistence; opt back in
+	t.Setenv("XDG_CONFIG_HOME", "")      // exercise the ~/.config fallback path
+	t.Setenv("AGLV_NO_SAVED_CONFIG", "") // TestMain disables persistence; opt back in
 
 	// Reset singleton
 	progressManager = nil
@@ -410,8 +410,8 @@ func TestTutorialModel_HasViewedPage(t *testing.T) {
 	// Create temp directory for testing
 	tmpDir := t.TempDir()
 	t.Setenv("HOME", tmpDir)
-	t.Setenv("XDG_CONFIG_HOME", "")    // exercise the ~/.config fallback path
-	t.Setenv("BV_NO_SAVED_CONFIG", "") // TestMain disables persistence; opt back in
+	t.Setenv("XDG_CONFIG_HOME", "")      // exercise the ~/.config fallback path
+	t.Setenv("AGLV_NO_SAVED_CONFIG", "") // TestMain disables persistence; opt back in
 
 	// Reset singleton
 	progressManager = nil
@@ -457,8 +457,8 @@ func TestTutorialModel_SaveProgress_AllViewed(t *testing.T) {
 	// Create temp directory for testing
 	tmpDir := t.TempDir()
 	t.Setenv("HOME", tmpDir)
-	t.Setenv("XDG_CONFIG_HOME", "")    // exercise the ~/.config fallback path
-	t.Setenv("BV_NO_SAVED_CONFIG", "") // TestMain disables persistence; opt back in
+	t.Setenv("XDG_CONFIG_HOME", "")      // exercise the ~/.config fallback path
+	t.Setenv("AGLV_NO_SAVED_CONFIG", "") // TestMain disables persistence; opt back in
 
 	// Reset singleton
 	progressManager = nil
@@ -485,7 +485,7 @@ func TestTutorialModel_SaveProgress_AllViewed(t *testing.T) {
 
 // =============================================================================
 // Persistence wiring through the TUI model (E3): load on open, mark on page
-// change, save on close, resume last page, BV_NO_SAVED_CONFIG disables.
+// change, save on close, resume last page, AGLV_NO_SAVED_CONFIG disables.
 // =============================================================================
 
 // isolatedTutorialProgress points tutorial persistence at a fresh
@@ -496,7 +496,7 @@ func isolatedTutorialProgress(t *testing.T) string {
 	t.Helper()
 	xdg := t.TempDir()
 	t.Setenv("XDG_CONFIG_HOME", xdg)
-	t.Setenv("BV_NO_SAVED_CONFIG", "")
+	t.Setenv("AGLV_NO_SAVED_CONFIG", "")
 	resetTutorialProgressSingleton(t)
 	return filepath.Join(xdg, "bv", "tutorial-progress.json")
 }
@@ -697,7 +697,7 @@ func TestTutorial_CorruptProgressIgnored(t *testing.T) {
 func TestTutorial_NoSavedConfigWritesNothing(t *testing.T) {
 	xdg := t.TempDir()
 	t.Setenv("XDG_CONFIG_HOME", xdg)
-	t.Setenv("BV_NO_SAVED_CONFIG", "1")
+	t.Setenv("AGLV_NO_SAVED_CONFIG", "1")
 	resetTutorialProgressSingleton(t)
 
 	// Seed a real progress file: with persistence disabled it must be ignored.
@@ -715,7 +715,7 @@ func TestTutorial_NoSavedConfigWritesNothing(t *testing.T) {
 
 	m := newTutorialTestModel(t)
 	if got := m.tutorialModel.currentPage; got != 0 {
-		t.Fatalf("BV_NO_SAVED_CONFIG must not resume from disk, currentPage=%d", got)
+		t.Fatalf("AGLV_NO_SAVED_CONFIG must not resume from disk, currentPage=%d", got)
 	}
 	m = pressTutorialKey(t, m, "`")
 	m = pressTutorialKey(t, m, "l")
@@ -736,7 +736,7 @@ func TestTutorial_NoSavedConfigWritesNothing(t *testing.T) {
 		t.Fatalf("read seed: %v", err)
 	}
 	if string(data) != string(seedBytes) {
-		t.Fatalf("seed file was rewritten under BV_NO_SAVED_CONFIG:\n%s", data)
+		t.Fatalf("seed file was rewritten under AGLV_NO_SAVED_CONFIG:\n%s", data)
 	}
 }
 

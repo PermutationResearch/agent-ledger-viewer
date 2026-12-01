@@ -25,13 +25,13 @@ func TestPrepareBrowserOpen_ResolvesPathAndEnvAtPrepareTime(t *testing.T) {
 
 	binDir := t.TempDir()
 	log := filepath.Join(binDir, "browser.log")
-	writeExecutable(t, binDir, browserCommand, "#!/bin/sh\nset -eu\nprintf '%s|%s\\n' \"$*\" \"${BV_STAMP:-}\" >> \"$BV_BROWSER_LOG\"\n")
+	writeExecutable(t, binDir, browserCommand, "#!/bin/sh\nset -eu\nprintf '%s|%s\\n' \"$*\" \"${AGLV_STAMP:-}\" >> \"$AGLV_BROWSER_LOG\"\n")
 
-	t.Setenv("BV_NO_BROWSER", "")
-	t.Setenv("BV_TEST_MODE", "")
+	t.Setenv("AGLV_NO_BROWSER", "")
+	t.Setenv("AGLV_TEST_MODE", "")
 	t.Setenv("PATH", binDir)
-	t.Setenv("BV_BROWSER_LOG", log)
-	t.Setenv("BV_STAMP", "first")
+	t.Setenv("AGLV_BROWSER_LOG", log)
+	t.Setenv("AGLV_STAMP", "first")
 
 	cmd, err := prepareBrowserOpen("http://127.0.0.1:9")
 	if err != nil {
@@ -44,9 +44,9 @@ func TestPrepareBrowserOpen_ResolvesPathAndEnvAtPrepareTime(t *testing.T) {
 	// Change the world the way the next test would: empty PATH, different
 	// log, different stamp, browser disabled.
 	t.Setenv("PATH", t.TempDir())
-	t.Setenv("BV_BROWSER_LOG", filepath.Join(t.TempDir(), "other.log"))
-	t.Setenv("BV_STAMP", "second")
-	t.Setenv("BV_NO_BROWSER", "1")
+	t.Setenv("AGLV_BROWSER_LOG", filepath.Join(t.TempDir(), "other.log"))
+	t.Setenv("AGLV_STAMP", "second")
+	t.Setenv("AGLV_NO_BROWSER", "1")
 
 	if err := cmd.Start(); err != nil {
 		t.Fatalf("Start with prepared command: %v", err)
@@ -70,9 +70,9 @@ func TestPrepareBrowserOpen_ResolvesPathAndEnvAtPrepareTime(t *testing.T) {
 }
 
 func TestPrepareBrowserOpen_DisabledByEnv(t *testing.T) {
-	for _, v := range []string{"BV_NO_BROWSER", "BV_TEST_MODE"} {
-		t.Setenv("BV_NO_BROWSER", "")
-		t.Setenv("BV_TEST_MODE", "")
+	for _, v := range []string{"AGLV_NO_BROWSER", "AGLV_TEST_MODE"} {
+		t.Setenv("AGLV_NO_BROWSER", "")
+		t.Setenv("AGLV_TEST_MODE", "")
 		t.Setenv(v, "1")
 		cmd, err := prepareBrowserOpen("http://127.0.0.1:9")
 		if err != nil || cmd != nil {

@@ -1,5 +1,5 @@
 #!/bin/bash
-# Coverage script for bv.
+# Coverage script for aglv.
 #
 # Notes:
 # - Must work on macOS default bash (3.2), so avoid associative arrays.
@@ -14,9 +14,9 @@
 
 set -euo pipefail
 
-ORIG_BV_NO_BROWSER="${BV_NO_BROWSER:-}"
-ORIG_BV_TEST_MODE="${BV_TEST_MODE:-}"
-export BV_NO_BROWSER=1 BV_TEST_MODE=1 BV_NO_SAVED_CONFIG=1 BV_NO_UPDATE_CHECK=1
+ORIG_BV_NO_BROWSER="${AGLV_NO_BROWSER:-}"
+ORIG_BV_TEST_MODE="${AGLV_TEST_MODE:-}"
+export AGLV_NO_BROWSER=1 AGLV_TEST_MODE=1 AGLV_NO_SAVED_CONFIG=1 AGLV_NO_UPDATE_CHECK=1
 
 COVERAGE_DIR="${COVERAGE_DIR:-coverage}"
 COVERAGE_FILE="${COVERAGE_DIR}/coverage.out"
@@ -33,14 +33,14 @@ mkdir -p "$COVERAGE_DIR"
 
 threshold_for_pkg() {
 	case "$1" in
-		github.com/Dicklesworthstone/beads_viewer/pkg/analysis) echo 75 ;;
-		github.com/Dicklesworthstone/beads_viewer/pkg/export) echo 69 ;;
-		github.com/Dicklesworthstone/beads_viewer/pkg/recipe) echo 90 ;;
-		github.com/Dicklesworthstone/beads_viewer/pkg/ui) echo 55 ;;
-		github.com/Dicklesworthstone/beads_viewer/pkg/loader) echo 80 ;;
-		github.com/Dicklesworthstone/beads_viewer/pkg/updater) echo 55 ;;
-		github.com/Dicklesworthstone/beads_viewer/pkg/watcher) echo 60 ;;
-		github.com/Dicklesworthstone/beads_viewer/pkg/workspace) echo 85 ;;
+		github.com/PermutationResearch/agent-ledger-viewer/pkg/analysis) echo 75 ;;
+		github.com/PermutationResearch/agent-ledger-viewer/pkg/export) echo 69 ;;
+		github.com/PermutationResearch/agent-ledger-viewer/pkg/recipe) echo 90 ;;
+		github.com/PermutationResearch/agent-ledger-viewer/pkg/ui) echo 55 ;;
+		github.com/PermutationResearch/agent-ledger-viewer/pkg/loader) echo 80 ;;
+		github.com/PermutationResearch/agent-ledger-viewer/pkg/updater) echo 55 ;;
+		github.com/PermutationResearch/agent-ledger-viewer/pkg/watcher) echo 60 ;;
+		github.com/PermutationResearch/agent-ledger-viewer/pkg/workspace) echo 85 ;;
 		*) echo "" ;;
 	esac
 }
@@ -88,7 +88,7 @@ pkg_total_coverage() {
 		{
 			file = $1
 			sub(/:.*/, "", file)          # strip :line.col,line.col
-			if (file !~ /^github.com\/Dicklesworthstone\/beads_viewer\/pkg\//) {
+			if (file !~ /^github.com\/Dicklesworthstone\/agent-ledger-viewer\/pkg\//) {
 				next
 			}
 			stmts = $2
@@ -145,9 +145,9 @@ generate_html() {
     go tool cover -html="$COVERAGE_FILE" -o "$HTML_FILE"
     echo "Report generated: $HTML_FILE"
 
-    # Open in browser unless caller set BV_NO_BROWSER / BV_TEST_MODE
+    # Open in browser unless caller set AGLV_NO_BROWSER / AGLV_TEST_MODE
     if [ -n "$ORIG_BV_NO_BROWSER" ] || [ -n "$ORIG_BV_TEST_MODE" ]; then
-        echo "Browser launch suppressed (BV_NO_BROWSER/BV_TEST_MODE): $HTML_FILE"
+        echo "Browser launch suppressed (AGLV_NO_BROWSER/AGLV_TEST_MODE): $HTML_FILE"
     elif command -v open &> /dev/null; then
         open "$HTML_FILE"
     elif command -v xdg-open &> /dev/null; then

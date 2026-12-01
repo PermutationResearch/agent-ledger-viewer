@@ -13,7 +13,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/Dicklesworthstone/beads_viewer/pkg/loader"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/loader"
 	json "github.com/goccy/go-json"
 	_ "modernc.org/sqlite"
 )

@@ -5,11 +5,11 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/Dicklesworthstone/beads_viewer/internal/env"
+	"github.com/PermutationResearch/agent-ledger-viewer/internal/env"
 )
 
 // canonicalRobotFlags is the authoritative sorted list of primary robot command
-// flags. TestRobotRegistry_TotalContract in cmd/bv asserts 1:1 parity against
+// flags. TestRobotRegistry_TotalContract in cmd/aglv asserts 1:1 parity against
 // RobotRegistry.PrimaryRobotFlagNames() so non-"--robot-*" commands (such as
 // --bead-history) can never drift out of sync with early TTY suppression.
 var canonicalRobotFlags = []string{

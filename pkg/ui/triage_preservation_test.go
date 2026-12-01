@@ -12,8 +12,8 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/x/ansi"
 
-	"github.com/Dicklesworthstone/beads_viewer/pkg/analysis"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/model"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/analysis"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/model"
 )
 
 func writeTempBeadsFile(t *testing.T, dir string, issue model.Issue) string {
@@ -204,7 +204,7 @@ func TestReloadKeepsPriorityHintUntilPhase2(t *testing.T) {
 		{
 			name: "file_reload",
 			setup: func(t *testing.T) *Model {
-				t.Setenv("BV_BACKGROUND_MODE", "0")
+				t.Setenv("AGLV_BACKGROUND_MODE", "0")
 				dir := t.TempDir()
 				t.Chdir(dir)
 				path := filepath.Join(dir, "issues.jsonl")

@@ -15,7 +15,7 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/Dicklesworthstone/beads_viewer/pkg/util/topk"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/util/topk"
 )
 
 const (

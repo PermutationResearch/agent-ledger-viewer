@@ -64,9 +64,9 @@ automatically to an installation that bypasses it.
 
 ## Dashboard assets
 
-The static dashboard that `bv --export-pages` produces ships a set of
+The static dashboard that `aglv --export-pages` produces ships a set of
 third-party JavaScript libraries, two WebAssembly modules, and two fonts from
-`pkg/export/viewer_assets/vendor/`. They are embedded into the `bv` binary via
+`pkg/export/viewer_assets/vendor/`. They are embedded into the `aglv` binary via
 explicit tracked-only `//go:embed` globs in `pkg/export/viewer_embed.go`
 (excluding dev-only `graph-demo.html` and `hybrid_scorer.test.js`, and never
 embedding ignored `wasm/` outputs) and copied into every exported bundle, so a
@@ -133,9 +133,9 @@ Install the dated compiler and target, cache the locked dependencies, and
 provide the two release binaries using `WASM_BINDGEN` and `WASM_OPT`. The
 build itself makes no network requests. Manual artifact fetches must identify
 this project honestly in `User-Agent` (for example
-`beads_viewer-agent (+https://github.com/Dicklesworthstone/beads_viewer)`,
-matching the self-updater's `beads-viewer-update-check` and
-`beads-viewer-updater` client identifiers in `pkg/updater/updater.go`; never
+`beads_viewer-agent (+https://github.com/PermutationResearch/agent-ledger-viewer)`,
+matching the self-updater's `agent-ledger-viewer-update-check` and
+`agent-ledger-viewer-updater` client identifiers in `pkg/updater/updater.go`; never
 impersonate another product's or company's client). The reviewed upstream archives
 were fetched from immutable release URLs and checked against GitHub's release
 digests:

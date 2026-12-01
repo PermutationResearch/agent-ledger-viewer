@@ -8,11 +8,11 @@ import (
 	"sync"
 	"time"
 
-	"github.com/Dicklesworthstone/beads_viewer/internal/env"
-	"github.com/Dicklesworthstone/beads_viewer/pkg/debug"
+	"github.com/PermutationResearch/agent-ledger-viewer/internal/env"
+	"github.com/PermutationResearch/agent-ledger-viewer/pkg/debug"
 )
 
-// savedConfigDisabled reports whether BV_NO_SAVED_CONFIG is set, in which case
+// savedConfigDisabled reports whether AGLV_NO_SAVED_CONFIG is set, in which case
 // bv neither reads nor writes anything under the user config directory.
 func savedConfigDisabled() bool {
 	return env.NoSavedConfig.Get() != ""
@@ -68,7 +68,7 @@ func TutorialProgressPath() string {
 	return filepath.Join(home, ".config", "bv", "tutorial-progress.json")
 }
 
-// Load reads tutorial progress from disk. With BV_NO_SAVED_CONFIG set it
+// Load reads tutorial progress from disk. With AGLV_NO_SAVED_CONFIG set it
 // leaves the in-memory state untouched and reads nothing.
 func (m *tutorialProgressManager) Load() error {
 	m.mu.Lock()
@@ -115,7 +115,7 @@ func (m *tutorialProgressManager) Load() error {
 	return nil
 }
 
-// Save writes tutorial progress to disk. With BV_NO_SAVED_CONFIG set nothing
+// Save writes tutorial progress to disk. With AGLV_NO_SAVED_CONFIG set nothing
 // is written and the in-memory state stays dirty.
 func (m *tutorialProgressManager) Save() error {
 	m.mu.Lock()

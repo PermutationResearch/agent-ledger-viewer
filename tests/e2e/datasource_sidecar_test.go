@@ -16,13 +16,13 @@ import (
 	"github.com/charmbracelet/x/ansi"
 )
 
-// GH#555: keep the real interactive bv process alive while br repeatedly
+// GH#555: keep the real interactive bv process alive while agl repeatedly
 // reads and writes the same SQLite family. The datasource unit regression
 // additionally pins a SQLite transaction and checks WAL snapshot freshness.
 func TestInteractiveSQLiteSessionWithBeadsRust(t *testing.T) {
-	br := os.Getenv("BR_TEST_BIN")
+	br := os.Getenv("AGL_TEST_BIN")
 	if br == "" {
-		t.Skip("set BR_TEST_BIN to run the cross-engine TUI regression")
+		t.Skip("set AGL_TEST_BIN to run the cross-engine TUI regression")
 	}
 	skipIfNoScript(t)
 	dir := t.TempDir()
@@ -53,7 +53,7 @@ func TestInteractiveSQLiteSessionWithBeadsRust(t *testing.T) {
 		cmd = exec.CommandContext(ctx, "script", "-q", "-e", "-f", "-c", launch, "/dev/null")
 	}
 	cmd.Dir = dir
-	cmd.Env = append(os.Environ(), "BEADS_DIR="+beadsDir, "TERM=xterm-256color", "BV_NO_BROWSER=1", "BV_TUI_AUTOCLOSE_MS=0")
+	cmd.Env = append(os.Environ(), "BEADS_DIR="+beadsDir, "TERM=xterm-256color", "AGLV_NO_BROWSER=1", "AGLV_TUI_AUTOCLOSE_MS=0")
 	input, err := cmd.StdinPipe()
 	if err != nil {
 		t.Fatal(err)
@@ -92,7 +92,7 @@ func TestInteractiveSQLiteSessionWithBeadsRust(t *testing.T) {
 	}
 	for i := 0; i < 8; i++ {
 		runBR("list", "--json")
-		runBR("create", fmt.Sprintf("while bv is interactive %d", i))
+		runBR("create", fmt.Sprintf("while aglv is interactive %d", i))
 		select {
 		case err := <-done:
 			t.Fatalf("interactive session exited during writes: %v", err)
@@ -123,7 +123,7 @@ func TestInteractiveSQLiteSessionWithBeadsRust(t *testing.T) {
 }
 
 // Sidecar files that live beside issues.jsonl and used to hijack loading when
-// fresher: br's base snapshots, a leftover legacy export, bv's own sprints.jsonl
+// fresher: br's base snapshots, a leftover legacy export, aglv's own sprints.jsonl
 // and correlation_feedback.jsonl, and bd's memories/interactions.
 func writeSidecarBeadsDir(t *testing.T, repoDir string) {
 	t.Helper()
@@ -166,7 +166,7 @@ func runBVCapture(t *testing.T, bv, dir string, args ...string) (stdout, stderr 
 	cmd.Stdout = &out
 	cmd.Stderr = &errb
 	err = cmd.Run()
-	t.Logf("bv %s: exit=%v stderr=%q", strings.Join(args, " "), err, errb.String())
+	t.Logf("aglv %s: exit=%v stderr=%q", strings.Join(args, " "), err, errb.String())
 	return out.String(), errb.String(), err
 }
 

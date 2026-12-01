@@ -211,17 +211,17 @@ func TestSuggestProjectName(t *testing.T) {
 		{
 			name:       "punctuation only falls back",
 			bundlePath: "/path/to/!!!",
-			want:       "beads-viewer-pages",
+			want:       "agent-ledger-viewer-pages",
 		},
 		{
 			name:       "root path falls back",
 			bundlePath: string(filepath.Separator),
-			want:       "beads-viewer-pages",
+			want:       "agent-ledger-viewer-pages",
 		},
 		{
 			name:       "generic output at filesystem root falls back",
 			bundlePath: string(filepath.Separator) + "dist",
-			want:       "beads-viewer-pages",
+			want:       "agent-ledger-viewer-pages",
 		},
 	}
 
